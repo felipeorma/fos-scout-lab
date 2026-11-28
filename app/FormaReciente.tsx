@@ -4,16 +4,20 @@ import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from
 import { numberLocale, t, tf } from "@/lib/i18n";
 import { buildPlayerReport, cohortOf, type DataRow, type PlayerReport } from "@/lib/scouting";
 import { cohortLabel } from "./estudio/datos";
-import { compararForma, filaConLaForma } from "@/lib/formaReciente";
+import { compararForma, filaConLaForma, formaFrenteAlRival, indicesDeLaForma, nivelDelRival } from "@/lib/formaReciente";
+import { conSigno, PUNTOS_POR_XGD, type FuerzaDeClub } from "@/lib/fuerzaDelClub";
 import { fetchForma, type ApiCompetition, type FormaReciente as DatosDeForma } from "@/lib/remoteData";
 import { similarityMetricGroup } from "@/lib/similarityMetricGroups";
 import { ChipDeCambio, FilaDeMetrica, FranjaDeCifras, tonosDeColor } from "./KitNight";
+import { fuerzasDeCompeticion } from "./useFuerzaDeClubes";
 
 const VENTANAS = [3, 5, 10] as const;
 /** Las cohortes que son variantes del mismo puesto (pivote / interior, extremo / extremo directo). */
 const familia = (cohorte: string) => ({ DMF: "MID", B2B: "MID", DWING: "WING" } as Record<string, string>)[cohorte] ?? cohorte;
 /** Por debajo, la forma es una señal y no un nivel: se avisa. */
 const MINUTOS_PARA_FIARSE = 450;
+/** Por debajo de esta diferencia de xG por partido, sus rivales son los de un calendario normal. */
+const RIVALES_COMO_SIEMPRE = 0.15;
 
 /**
  * La forma reciente: sus últimos 3, 5 o 10 partidos con su club, medidos
@@ -59,6 +63,18 @@ export function FormaReciente({ informe, filas, indice, minutosMin, elegidas, po
     return () => { vivo = false; };
   }, [clave, fuente.competicion, fuente.equipo, fuente.jugador, ventana]);
 
+  // La fuerza de los equipos de su liga (la misma de la fuerza del club), para
+  // saber contra quién jugó: no es lo mismo rendir ante el primero que ante el último.
+  const idLiga = `${fuente.competicion.competition_id}|${fuente.competicion.season_id}`;
+  const [fuerzas, setFuerzas] = useState<{ id: string; mapa: Map<string, FuerzaDeClub> } | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    fuerzasDeCompeticion(fuente.competicion)
+      .then((mapa) => { if (vivo) setFuerzas({ id: idLiga, mapa }); })
+      .catch(() => { if (vivo) setFuerzas({ id: idLiga, mapa: new Map() }); });
+    return () => { vivo = false; };
+  }, [idLiga, fuente.competicion]);
+
   const vigentes = datos?.clave === clave ? datos : null;
   const forma = vigentes?.forma ?? null;
   const comparacion = useMemo(() => {
@@ -83,6 +99,14 @@ export function FormaReciente({ informe, filas, indice, minutosMin, elegidas, po
       fuera: familia(cohortOf(principal)) !== familia(informe.cohort),
     };
   }, [forma, informe.cohort]);
+  const frente = useMemo(() => {
+    const mapa = fuerzas?.id === idLiga ? fuerzas.mapa : null;
+    return forma?.partidos.length && mapa?.size ? formaFrenteAlRival(forma.partidos, mapa, fuente.equipo) : null;
+  }, [forma, fuerzas, idLiga, fuente.equipo]);
+  const indices = comparacion ? indicesDeLaForma(comparacion.cambios) : null;
+  // Bajo «Ajustado por rival»: cuánto se movió y por qué, en corto.
+  const rivales = !frente ? "" : frente.diferencia >= RIVALES_COMO_SIEMPRE ? t("más duros")
+    : frente.diferencia <= -RIVALES_COMO_SIEMPRE ? t("más flojos") : t("normales");
   const textoDePuestos = (puestos: Array<{ puesto: string; minutos: number }> = []) =>
     (puestos.length > 1 ? puestos.map((p) => `${p.puesto} ${p.minutos}′`).join(" · ") : puestos[0]?.puesto ?? "");
 
@@ -111,14 +135,18 @@ export function FormaReciente({ informe, filas, indice, minutosMin, elegidas, po
         {forma && !forma.partidos.length && <p className="forma-nota">{tf("No aparece en los partidos de {e} de esta temporada.", { e: fuente.equipo })}</p>}
         {forma && forma.partidos.length > 0 && <>
           <FranjaDeCifras className="forma-franja" celdas={[
-            { etiqueta: t("Partidos"), valor: forma.partidos.length },
-            { etiqueta: t("Minutos"), valor: `${forma.minutos.toLocaleString(numberLocale())}′` },
+            { etiqueta: t("Minutos"), valor: `${forma.minutos.toLocaleString(numberLocale())}′`, bajada: tf("{n} partidos", { n: forma.partidos.length }) },
             ...(puesto ? [{ etiqueta: t("Puesto"), valor: puesto.principal, bajada: tf("{n} de {t} partidos", { n: puesto.partidos, t: forma.partidos.length }) }] : []),
+            { etiqueta: t("Índice"), valor: indices ? Math.round(indices.reciente) : "—", bajada: indices ? tf("temporada {s}", { s: Math.round(indices.temporada) }) : undefined },
+            ...(frente && indices ? [{ etiqueta: t("Ajustado por rival"), valor: Math.round(indices.reciente + frente.ajuste), bajada: `${conSigno(frente.ajuste, 1)} · ${rivales}` }] : []),
             { etiqueta: t("Suben 10+"), valor: comparacion ? sube : "—" },
             { etiqueta: t("Bajan 10+"), valor: comparacion ? baja : "—" },
           ]} />
           <ol className="forma-partidos">
-            {forma.partidos.map((p) => <li key={p.partido}><b>{fecha(p.fecha)}</b><span>{p.rival}</span>
+            {forma.partidos.map((p, i) => <li key={p.partido}><b>{fecha(p.fecha)}</b><span>{p.rival}</span>
+              {frente?.rivales[i] && <i data-nivel={nivelDelRival(frente.rivales[i])}
+                title={tf("{p}º de {n} de la liga en fuerza: {x} xG sin penaltis por partido, a favor menos en contra", { p: frente.rivales[i].puesto, n: frente.rivales[i].equipos, x: conSigno(frente.rivales[i].xgd) })}>
+                {tf("{p}º", { p: frente.rivales[i].puesto })}</i>}
               {p.puestos?.length ? <em title={t("Puesto en el partido")}>{textoDePuestos(p.puestos)}</em> : null}<small>{`${p.minutos}′`}</small></li>)}
           </ol>
           {puesto?.fuera && <p className="forma-nota aviso">{tf("Jugó sobre todo de {p}, fuera de su grupo en la ficha: se le sigue midiendo contra los {c}.", { p: puesto.principal, c: cohortLabel(informe.cohort).toLocaleLowerCase(numberLocale()) })}</p>}
@@ -137,6 +165,9 @@ export function FormaReciente({ informe, filas, indice, minutosMin, elegidas, po
         <p>
           {forma && forma.partidos.length > 0 && tf("{m}′ en {n} partidos, medidos contra la misma cohorte que la ficha.", { m: forma.minutos.toLocaleString(numberLocale()), n: forma.partidos.length })}
           {` ${conMedia ? t("La barra es su percentil en esos partidos; la marca, el de la media de sus temporadas.") : t("La barra es su percentil en esos partidos; la marca, el de la temporada.")}`}
+          {frente && ` ${tf("Junto a cada rival, su puesto en la liga por xG sin penaltis a favor menos en contra. Sus rivales promedian {m} por partido; los de un calendario normal de {e}, {b}. El ajuste por rival usa el mismo coeficiente que la fuerza del club ({k} puntos por 1,0 de xG): enfrentar a un rival más fuerte es como jugar en un club más débil.", { m: conSigno(frente.media), e: fuente.equipo, b: conSigno(frente.base), k: PUNTOS_POR_XGD.toLocaleString(numberLocale()) })}`}
+          {frente && frente.conDato < (forma?.partidos.length ?? 0) && ` ${tf("{n} rivales no tienen dato de fuerza y no cuentan en el ajuste.", { n: (forma?.partidos.length ?? 0) - frente.conDato })}`}
+          {indices && ` ${t("El índice es la media de esos percentiles; el de la temporada, sobre las mismas métricas.")}`}
           {comparacion && comparacion.sinDato > 0 && ` ${tf("{n} métricas del radar no tienen dato por partido (las ajustadas por posesión y las de SkillCorner): quedan fuera.", { n: comparacion.sinDato })}`}
           {notaDeDatos && ` ${notaDeDatos}`}
         </p>
