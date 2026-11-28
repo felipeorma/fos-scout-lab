@@ -24,6 +24,7 @@ import { PeriodoDelJugador, textoDelPeriodo, type Periodo, type TemporadaDelPeri
 import { BarraDelJugador } from "./BarraDelJugador";
 import { useHistorialDeNavegacion } from "./useHistorialDeNavegacion";
 import { useFuerzaDeClubes } from "./useFuerzaDeClubes";
+import { fuenteDeFormaDe } from "./useFormaDelJugador";
 import { conSigno, fuerzaDelJugador } from "@/lib/fuerzaDelClub";
 import { SeguimientoPage } from "./SeguimientoPage";
 import { FormaReciente } from "./FormaReciente";
@@ -470,7 +471,7 @@ export default function ScoutStudio() {
     return mapa;
   }, [reportRows]);
   // La fuerza de los clubes de cada base cargada (lib/fuerzaDelClub): para el Ranking y la ficha.
-  const fuerzaDeClubes = useFuerzaDeClubes(basesActivas, catalogoSb, paginaMontada(RANK_PAGE) || paginaMontada(CARD_PAGE));
+  const fuerzaDeClubes = useFuerzaDeClubes(basesActivas, catalogoSb, paginaMontada(RANK_PAGE) || paginaMontada(CARD_PAGE) || paginaMontada(SIMILARITY_PAGE));
   const historial = useHistorialDeNavegacion(reportPage, claveDelJugador, (pagina, jugador) => {
     setReportPage(pagina as ReportPage);
     const indice = indicePorClave.get(jugador);
@@ -560,15 +561,7 @@ export default function ScoutStudio() {
    * catálogo de StatsBomb, su club y su nombre. Solo si esa temporada viene de
    * StatsBomb (un Excel de Wyscout no tiene partidos que pedir).
    */
-  const fuenteDeForma = useMemo(() => {
-    const liga = temporadaDeReferencia?.ligas[0];
-    if (!temporadaDeReferencia || !liga || !filaElegida) return null;
-    if (!String(filaElegida["Data sources"] ?? "").includes(`StatsBomb · ${liga}`)) return null;
-    const sinEspacios = (texto: string) => texto.replace(/\s+/g, "");
-    const competicion = catalogoSb.find((c) => c.name === liga && sinEspacios(String(c.season ?? "")) === sinEspacios(temporadaDeReferencia.etiqueta));
-    if (!competicion?.competition_id || !competicion.season_id) return null;
-    return { competicion, equipo: temporadaDeReferencia.equipoPorLiga[liga] || temporadaDeReferencia.equipo, jugador: String(filaElegida.Player ?? "") };
-  }, [temporadaDeReferencia, filaElegida, catalogoSb]);
+  const fuenteDeForma = useMemo(() => fuenteDeFormaDe(filaElegida, temporadaDeReferencia, catalogoSb), [temporadaDeReferencia, filaElegida, catalogoSb]);
   // Las barras conservan una sola marca: la anterior con métricas más reciente de las elegidas.
   const temporadaPrevia = seleccionDeTemporadas.anteriores.find((temporada) => !temporada.aMano) ?? null;
   const aniosDelInforme = seleccionDeTemporadas.anios;
@@ -2825,6 +2818,8 @@ export default function ScoutStudio() {
               <div className={`similarity-page-host ${(printRun ? printRun.includes(SIMILARITY_PAGE) : reportPage === SIMILARITY_PAGE) ? "" : "is-hidden"}`}>
                 <SimilarityStudio
                   aiControlsHidden={aiControlsHidden}
+                  fuerzaDe={fuerzaDeClubes.fuerzaDe}
+                  catalogoSb={catalogoSb}
                   procedenciaPorFila={origenes}
                   feedOpta={feedOpta}
                   medirEnSuLiga={medirContra === "liga"}

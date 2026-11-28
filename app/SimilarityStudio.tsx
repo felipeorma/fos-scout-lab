@@ -30,7 +30,12 @@ import {
   type SimilarityMetricWeights,
   type SimilarityPlayer,
 } from "@/lib/similarity";
-import { cohortOf, extractSeason, temporadasDeFila, type CellValue, type DataRow, type SourceDataset } from "@/lib/scouting";
+import { buildPlayerReport, cohortOf, extractSeason, temporadasDeFila, type CellValue, type DataRow, type SourceDataset, type TemporadaDeJugador } from "@/lib/scouting";
+import { conSigno, fuerzaDelJugador, type FuerzaDelJugador } from "@/lib/fuerzaDelClub";
+import { indicesDeLaForma, medirLaForma } from "@/lib/formaReciente";
+import type { BuscadorDeFuerza } from "./useFuerzaDeClubes";
+import { fuenteDeFormaDe, useFormaDelJugador } from "./useFormaDelJugador";
+import type { ContextoDelJugador } from "./SimilarityReport";
 import { formatPlayerPositions, selectedCohortPosition, type PlayerPosition } from "@/lib/positions";
 import { similarityMetricGroup } from "@/lib/similarityMetricGroups";
 import { createEmptyTransfermarktProfile, profileStorageKey, readStoredJson, type TransfermarktProfile } from "@/lib/transfermarkt";
@@ -111,10 +116,22 @@ type SimilarityStudioProps = {
   onCargarCompeticion?: (competicion: ApiCompetition) => Promise<void> | void;
   /** Cargar una temporada suya para el objetivo (entra en su período, como en la ficha). */
   onCargarParaElObjetivo?: (competicion: ApiCompetition) => void;
+  /** La fuerza de los clubes de cada liga y temporada cargada (lib/fuerzaDelClub). */
+  fuerzaDe?: BuscadorDeFuerza | null;
+  /** El catálogo de StatsBomb: para pedir la forma reciente de los dos. */
+  catalogoSb?: ApiCompetition[];
 };
 
 const CLAVE_ESTILO_RADAR = "fos-similitud-estilo-radar-v1";
 const SIN_BASES: SourceDataset[] = [];
+const SIN_CATALOGO: ApiCompetition[] = [];
+/** Los partidos de la forma en la hoja: los mismos cinco que la ficha enseña por defecto. */
+const VENTANA_DE_FORMA = 5;
+/** Sus temporadas dentro de unos años (todas si ninguna cae dentro), de la más reciente a la más antigua. */
+const temporadasEn = (temporadas: TemporadaDeJugador[], anios: number[] | null) => {
+  const dentro = anios === null ? temporadas : temporadas.filter((temporada) => anios.includes(temporada.anio));
+  return [...(dentro.length ? dentro : temporadas)].sort((a, b) => b.anio - a.anio);
+};
 type Origen = { ligas: string[]; anios: number[]; claves?: string[] };
 /** El mismo jugador en otras filas: por nombre y, si las dos lo traen, por nacimiento. */
 const mismoJugador = (a: DataRow | undefined, b: DataRow) => {
@@ -171,7 +188,7 @@ function blobToDataUrl(blob: Blob) {
   });
 }
 
-export function SimilarityStudio({ rows, selectedIndex, sourceName, lang = "es", aiControlsHidden = false, metricLabels = null, minimumMinutes: minutosBase, onMinimumMinutes, reportCohort = "AUTO", procedenciaPorFila = null, feedOpta = null, conEncaje = false, medirEnSuLiga = false, theme, targetProfile, recipientName, recipientLogoUrl, onTargetProfileChange, onRecipientNameChange, onRecipientLogoChange, onOpenReports, periodo = null, periodoPendiente = false, aniosDelPeriodo = null, preguntaDelObjetivo = null, temporadasDelObjetivoEnLaHoja = "", basesActivas = SIN_BASES, procedencias = [], catalogoParaCargar = [], cargando = false, onCargarCompeticion, onCargarParaElObjetivo }: SimilarityStudioProps) {
+export function SimilarityStudio({ rows, selectedIndex, sourceName, lang = "es", aiControlsHidden = false, metricLabels = null, minimumMinutes: minutosBase, onMinimumMinutes, reportCohort = "AUTO", procedenciaPorFila = null, feedOpta = null, conEncaje = false, medirEnSuLiga = false, theme, targetProfile, recipientName, recipientLogoUrl, onTargetProfileChange, onRecipientNameChange, onRecipientLogoChange, onOpenReports, periodo = null, periodoPendiente = false, aniosDelPeriodo = null, preguntaDelObjetivo = null, temporadasDelObjetivoEnLaHoja = "", basesActivas = SIN_BASES, procedencias = [], catalogoParaCargar = [], cargando = false, onCargarCompeticion, onCargarParaElObjetivo, fuerzaDe = null, catalogoSb = SIN_CATALOGO }: SimilarityStudioProps) {
   /** Si una competición del catálogo ya está cargada (no está entre las que faltan). */
   const estaCargada = (competicion: ApiCompetition) => !catalogoParaCargar.some((c) => c.competition_id === competicion.competition_id && c.season_id === competicion.season_id);
   /*
@@ -554,6 +571,80 @@ export function SimilarityStudio({ rows, selectedIndex, sourceName, lang = "es",
   /** Si se pidieron otras temporadas y todavía no están, o con ellas no llega (minutos, métricas). */
   const estadoDelComparable = !comparableConOtrasTemporadas ? "" : !cruceDelComparable ? "calculando" : comparableEnSuPeriodo ? "" : "no-llega";
   const selectedCandidate = comparableEnSuPeriodo ?? candidatoDelRanking;
+
+  /*
+   * La fuerza de su club y su forma reciente, para leer el parecido con
+   * contexto: un lateral de un equipo que domina sale mejor de lo que es
+   * (lib/fuerzaDelClub), y uno que viene bajando no es el de la temporada.
+   * Las filas de un período son copias: sus temporadas se leen de la fila de
+   * la base del mismo jugador.
+   */
+  const basePorNombre = useMemo(() => {
+    const mapa = new Map<string, DataRow[]>();
+    for (const fila of rows) {
+      const nombre = String(fila.Player ?? "");
+      mapa.set(nombre, [...(mapa.get(nombre) ?? []), fila]);
+    }
+    return mapa;
+  }, [rows]);
+  const filaBaseDe = useCallback(
+    (fila: DataRow | undefined) => (fila ? (basePorNombre.get(String(fila.Player ?? "")) ?? []).find((base) => mismoJugador(fila, base)) ?? null : null),
+    [basePorNombre],
+  );
+  const fuerzasDeLaLista = useMemo(() => {
+    const mapa = new Map<number, FuerzaDelJugador>();
+    if (!fuerzaDe) return mapa;
+    for (const candidato of candidates.slice(0, 150)) {
+      const temporadas = temporadasEn(temporadasDeFila(filaBaseDe(filasDeBusqueda[candidato.index]) ?? undefined), aniosDelPeriodo);
+      const fuerza = fuerzaDelJugador(temporadas, fuerzaDe);
+      if (fuerza) mapa.set(candidato.index, fuerza);
+    }
+    return mapa;
+  }, [candidates, filasDeBusqueda, filaBaseDe, fuerzaDe, aniosDelPeriodo]);
+  const temporadasDelObjetivo = useMemo(() => temporadasEn(temporadasDeFila(objetivoDeLaBase), aniosDelPeriodo), [objetivoDeLaBase, aniosDelPeriodo]);
+  const temporadasDelComparableEnUso = useMemo(
+    () => temporadasEn(temporadasDelComparable, aniosDelComparable.length ? aniosDelComparable : aniosDelPeriodo),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [temporadasDelComparable, aniosDelComparable.join(","), aniosDelPeriodo],
+  );
+  const fuenteDelObjetivo = useMemo(() => fuenteDeFormaDe(objetivoDeLaBase, temporadasDelObjetivo[0], catalogoSb), [objetivoDeLaBase, temporadasDelObjetivo, catalogoSb]);
+  const fuenteDelComparable = useMemo(
+    () => (selectedCandidate ? fuenteDeFormaDe(filaBaseDelComparable, temporadasDelComparableEnUso[0], catalogoSb) : null),
+    [selectedCandidate, filaBaseDelComparable, temporadasDelComparableEnUso, catalogoSb],
+  );
+  const formaDelObjetivo = useFormaDelJugador(fuenteDelObjetivo, VENTANA_DE_FORMA);
+  const formaDelComparable = useFormaDelJugador(fuenteDelComparable, VENTANA_DE_FORMA);
+  /** Club y forma de uno de los dos, como los lee la hoja. Se miden con el mismo grupo y las mismas métricas que la comparación. */
+  const contextoDe = useCallback((indice: number | undefined, temporadas: TemporadaDeJugador[], datos: ReturnType<typeof useFormaDelJugador>): ContextoDelJugador | undefined => {
+    const fuerza = fuerzaDe ? fuerzaDelJugador(temporadas, fuerzaDe) : null;
+    const club = fuerza?.clubes[0] ? { xgd: fuerza.xgd, puesto: fuerza.clubes[0].puesto, equipos: fuerza.clubes[0].equipos, varios: fuerza.clubes.length > 1 } : undefined;
+    let forma: ContextoDelJugador["forma"];
+    if (search && indice !== undefined && datos.forma?.partidos.length) {
+      const elegidas = rolMetricas ? null : metricLabels;
+      const opciones = porLiga ? { clavesPorFila: porLiga.ligasPorFila } : undefined;
+      const minutos = Math.max(0, optionalNumber(minimumMinutes) ?? 0);
+      const temporada = buildPlayerReport(filasDeBusqueda, indice, minutos, search.target.cohort, elegidas, { rescate: true, porLiga: opciones });
+      const comparacion = temporada ? medirLaForma(filasDeBusqueda, indice, minutos, search.target.cohort, elegidas, opciones, temporada.metrics, datos.forma.fila) : null;
+      const indices = comparacion ? indicesDeLaForma(comparacion.cambios) : null;
+      if (indices) forma = {
+        partidos: datos.forma.partidos.length,
+        reciente: Math.round(indices.reciente),
+        temporada: Math.round(indices.temporada),
+        ajustado: datos.frente ? Math.round(indices.reciente + datos.frente.ajuste) : undefined,
+      };
+    }
+    return club || forma ? { club, forma } : undefined;
+  }, [fuerzaDe, search, rolMetricas, metricLabels, porLiga, minimumMinutes, filasDeBusqueda]);
+  const contextoDelObjetivo = useMemo(
+    () => contextoDe(indiceDeBusqueda, temporadasDelObjetivo, formaDelObjetivo),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [contextoDe, indiceDeBusqueda, temporadasDelObjetivo, formaDelObjetivo.forma, formaDelObjetivo.frente],
+  );
+  const contextoDelComparable = useMemo(
+    () => (candidatoDelRanking ? contextoDe(candidatoDelRanking.index, temporadasDelComparableEnUso, formaDelComparable) : undefined),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [contextoDe, candidatoDelRanking, temporadasDelComparableEnUso, formaDelComparable.forma, formaDelComparable.frente],
+  );
   const etiquetasDe = (temporadas: Array<{ etiqueta: string; anio: number }>, anios: number[]) =>
     temporadas.filter((temporada) => anios.includes(temporada.anio)).map((temporada) => temporada.etiqueta).sort().join(" + ");
   const temporadasDelComparableEnLaHoja = comparableEnSuPeriodo ? etiquetasDe(temporadasDelComparable, aniosDelComparable) : etiquetasDe(temporadasDelComparable, aniosPorDefecto);
@@ -631,6 +722,7 @@ export function SimilarityStudio({ rows, selectedIndex, sourceName, lang = "es",
         position: posicionMostrada(search.target.position, search.target.cohort),
         age: search.target.age,
         temporadas: temporadasDelObjetivoEnLaHoja || undefined,
+        contexto: contextoDelObjetivo,
         passport: search.target.passport,
         color: targetColor,
         labelColor: targetLabelColor,
@@ -648,6 +740,7 @@ export function SimilarityStudio({ rows, selectedIndex, sourceName, lang = "es",
         position: posicionMostrada(selectedCandidate.position, selectedCandidate.cohort),
         age: selectedCandidate.age === null ? "—" : String(selectedCandidate.age),
         temporadas: temporadasDelComparableEnLaHoja || undefined,
+        contexto: contextoDelComparable,
         passport: selectedCandidate.passport,
         color: candidateColor,
         labelColor: candidateLabelColor,
@@ -686,6 +779,8 @@ export function SimilarityStudio({ rows, selectedIndex, sourceName, lang = "es",
   }, [
     procedenciaDeBusqueda,
     indiceDeBusqueda,
+    contextoDelObjetivo,
+    contextoDelComparable,
     lang,
     estiloRadar,
     temporadasDelObjetivoEnLaHoja,
@@ -1261,10 +1356,19 @@ export function SimilarityStudio({ rows, selectedIndex, sourceName, lang = "es",
                 </div>
               </>}
             </section>
-            {candidates.length ? <div className="similarity-table-wrap"><table className="similarity-table"><thead><tr><th>#</th><th>{t("Jugador")}</th><th>{t("Posiciones")}</th><th>{t("Edad")}</th><th>{t("Minutos")}</th><th>{t("Pasaporte")}</th>{conEncaje && <th title={tf("Cuánto se parece el estilo de su club al de {equipo}", { equipo: EQUIPO_PROPIO })}>{t("Encaje")}</th>}{encajeEquipo.activo && <th>{equipoEncaje}</th>}<th title={t("Parecido corregido por cobertura; debajo, el bruto y la cobertura")}>{t("Similitud")}</th><th /></tr></thead><tbody>{candidates.slice(0, 150).map((candidate, index) => <tr key={candidate.index} className={selectedCandidate?.index === candidate.index ? "selected" : ""} onClick={() => chooseCandidate(candidate, true)}>
+            {candidates.length ? <div className="similarity-table-wrap"><table className="similarity-table"><thead><tr><th>#</th><th>{t("Jugador")}</th><th>{t("Posiciones")}</th><th>{t("Edad")}</th><th>{t("Minutos")}</th><th>{t("Pasaporte")}</th>{fuerzaDe && <th title={t("Fuerza de su club: su puesto en la liga por xG sin penaltis a favor menos en contra, y esa diferencia por partido")}>{t("Club")}</th>}{conEncaje && <th title={tf("Cuánto se parece el estilo de su club al de {equipo}", { equipo: EQUIPO_PROPIO })}>{t("Encaje")}</th>}{encajeEquipo.activo && <th>{equipoEncaje}</th>}<th title={t("Parecido corregido por cobertura; debajo, el bruto y la cobertura")}>{t("Similitud")}</th><th /></tr></thead><tbody>{candidates.slice(0, 150).map((candidate, index) => <tr key={candidate.index} className={selectedCandidate?.index === candidate.index ? "selected" : ""} onClick={() => chooseCandidate(candidate, true)}>
               <td>{String(index + 1).padStart(2, "0")}</td>
               <td><b>{candidate.name}</b><small>{[candidate.team, ...ligasDeFila(candidate.index).map((liga) => (opta(liga) ? `${liga} · Opta ${opta(liga)}` : liga))].join(" · ")}</small></td>
               <td><PositionRoles positions={candidate.positions} /></td><td>{candidate.age ?? "—"}</td><td>{Math.round(candidate.minutes).toLocaleString(numberLocale())}</td><td>{candidate.passport}</td>
+              {fuerzaDe && <td className="similarity-club">{(() => {
+                const fuerza = fuerzasDeLaLista.get(candidate.index);
+                const club = fuerza?.clubes[0];
+                if (!fuerza || !club) return <small>—</small>;
+                return <span title={fuerza.clubes.map((c) => tf("{e} {x} xG/partido ({p}º de {n})", { e: c.equipo, x: conSigno(c.xgd), p: c.puesto, n: c.equipos })).join(" · ")}>
+                  <b>{fuerza.clubes.length > 1 ? conSigno(fuerza.xgd) : tf("{p}º de {n}", { p: club.puesto, n: club.equipos })}</b>
+                  <small>{fuerza.clubes.length > 1 ? tf("{n} clubes", { n: fuerza.clubes.length }) : tf("{x} xG", { x: conSigno(club.xgd) })}</small>
+                </span>;
+              })()}</td>}
               {conEncaje && <td><CeldaEncaje encaje={encaje(candidate.team)} cargando={estilos.cargando} /></td>}
               {encajeEquipo.activo && <td><CeldaEncajeEquipo encaje={encajeEquipo.para(candidate.index)} cargandoSitio={encajeEquipo.cargandoSitio} /></td>}
               <td><span className="similarity-score-pill">{candidate.ajustado}%</span><small className={candidate.coverage < 60 ? "similarity-bruto baja" : "similarity-bruto"}>{tf("bruto {n}% · cobertura {c}%", { n: candidate.similarity, c: candidate.coverage })}</small></td>

@@ -9,6 +9,7 @@ import { formatPlayerPositions } from "@/lib/positions";
 import { framePhotoTransform, opaqueBounds } from "@/lib/photoFraming";
 import { similarityMetricDensity } from "@/lib/reportPageLayout";
 import { formatCell } from "@/lib/scouting";
+import { conSigno } from "@/lib/fuerzaDelClub";
 import { type SimilarityMetricComparison } from "@/lib/similarity";
 import { SIMILARITY_METRIC_GROUPS, similarityMetricGroup } from "@/lib/similarityMetricGroups";
 import { numberLocale, t, tDefault, tf } from "@/lib/i18n";
@@ -23,6 +24,14 @@ const STAR_PATH = "M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25
 const STAR_DIM = [56, 66, 88];
 const STAR_GOLD = [250, 204, 21];
 const STAR_INCANDESCENT = [255, 240, 158];
+
+/** Contexto para leer el parecido: la fuerza de su club y su forma reciente. Las hojas guardadas antes no lo traen. */
+export type ContextoDelJugador = {
+  /** xG sin penaltis a favor menos en contra por partido; el puesto, el de su club más reciente. */
+  club?: { xgd: number; puesto: number; equipos: number; varios: boolean };
+  /** Índice en sus últimos partidos, el de la temporada sobre las mismas métricas y el ajustado por la fuerza de sus rivales. */
+  forma?: { partidos: number; reciente: number; temporada: number; ajustado?: number };
+};
 
 export type SimilarityReportPlayer = {
   profile: TransfermarktProfile;
@@ -39,6 +48,7 @@ export type SimilarityReportPlayer = {
   photoFit?: "auto" | "contain" | "cover";
   /** Las temporadas con las que entra ("2025 + 2026"). Las hojas guardadas antes no lo traen. */
   temporadas?: string;
+  contexto?: ContextoDelJugador;
 };
 
 export type SimilarityReportPayload = {
@@ -234,6 +244,12 @@ function HeaderPlayer({ player, label, side }: { player: SimilarityReportPlayer;
       {player.temporadas && <small className="duel-header-temporadas">{player.temporadas.includes("+")
         ? tf("Temporadas {t} · media por minutos", { t: player.temporadas })
         : tf("Temporada {t}", { t: player.temporadas })}</small>}
+      {player.contexto?.club && <small className="duel-header-contexto">{player.contexto.club.varios
+        ? tf("Sus clubes: {x} xG/partido", { x: conSigno(player.contexto.club.xgd) })
+        : tf("Su club: {p}º de {n} · {x} xG/partido", { p: player.contexto.club.puesto, n: player.contexto.club.equipos, x: conSigno(player.contexto.club.xgd) })}</small>}
+      {player.contexto?.forma && <small className="duel-header-contexto">{player.contexto.forma.ajustado !== undefined
+        ? tf("Últimos {n}: índice {r} (temporada {s}) · ajustado por rival {a}", { n: player.contexto.forma.partidos, r: player.contexto.forma.reciente, s: player.contexto.forma.temporada, a: player.contexto.forma.ajustado })
+        : tf("Últimos {n}: índice {r} (temporada {s})", { n: player.contexto.forma.partidos, r: player.contexto.forma.reciente, s: player.contexto.forma.temporada })}</small>}
       {profile.marketValue && <strong className="duel-header-value">{profile.marketValue}<ReportImage src={TRANSFERMARKT_LOGO} alt="Transfermarkt" className="duel-header-tm" /></strong>}
     </div>
   </div>;

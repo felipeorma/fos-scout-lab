@@ -1,15 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { numberLocale, t, tf } from "@/lib/i18n";
-import { buildPlayerReport, cohortOf, type DataRow, type PlayerReport } from "@/lib/scouting";
+import { cohortOf, type DataRow, type PlayerReport } from "@/lib/scouting";
 import { cohortLabel } from "./estudio/datos";
-import { compararForma, filaConLaForma, formaFrenteAlRival, indicesDeLaForma, nivelDelRival } from "@/lib/formaReciente";
-import { conSigno, PUNTOS_POR_XGD, type FuerzaDeClub } from "@/lib/fuerzaDelClub";
-import { fetchForma, type ApiCompetition, type FormaReciente as DatosDeForma } from "@/lib/remoteData";
+import { indicesDeLaForma, medirLaForma, nivelDelRival } from "@/lib/formaReciente";
+import { conSigno, PUNTOS_POR_XGD } from "@/lib/fuerzaDelClub";
+import type { ApiCompetition } from "@/lib/remoteData";
 import { similarityMetricGroup } from "@/lib/similarityMetricGroups";
 import { ChipDeCambio, FilaDeMetrica, FranjaDeCifras, tonosDeColor } from "./KitNight";
-import { fuerzasDeCompeticion } from "./useFuerzaDeClubes";
+import { useFormaDelJugador } from "./useFormaDelJugador";
 import { Escudo } from "./Escudo";
 
 const VENTANAS = [3, 5, 10] as const;
@@ -53,38 +53,13 @@ export function FormaReciente({ informe, filas, indice, minutosMin, elegidas, po
   firmas?: ReactNode;
 }) {
   const [ventana, setVentana] = useState<number>(5);
-  const [datos, setDatos] = useState<{ clave: string; forma: DatosDeForma | null; error: string } | null>(null);
-  const clave = `${fuente.competicion.competition_id}|${fuente.competicion.season_id}|${fuente.equipo}|${fuente.jugador}|${ventana}`;
-
-  useEffect(() => {
-    let vivo = true;
-    fetchForma(fuente.competicion, fuente.equipo, fuente.jugador, ventana)
-      .then((forma) => { if (vivo) setDatos({ clave, forma, error: "" }); })
-      .catch((error: unknown) => { if (vivo) setDatos({ clave, forma: null, error: error instanceof Error ? error.message : String(error) }); });
-    return () => { vivo = false; };
-  }, [clave, fuente.competicion, fuente.equipo, fuente.jugador, ventana]);
-
-  // La fuerza de los equipos de su liga (la misma de la fuerza del club), para
-  // saber contra quién jugó: no es lo mismo rendir ante el primero que ante el último.
-  const idLiga = `${fuente.competicion.competition_id}|${fuente.competicion.season_id}`;
-  const [fuerzas, setFuerzas] = useState<{ id: string; mapa: Map<string, FuerzaDeClub> } | null>(null);
-  useEffect(() => {
-    let vivo = true;
-    fuerzasDeCompeticion(fuente.competicion)
-      .then((mapa) => { if (vivo) setFuerzas({ id: idLiga, mapa }); })
-      .catch(() => { if (vivo) setFuerzas({ id: idLiga, mapa: new Map() }); });
-    return () => { vivo = false; };
-  }, [idLiga, fuente.competicion]);
-
-  const vigentes = datos?.clave === clave ? datos : null;
-  const forma = vigentes?.forma ?? null;
-  const comparacion = useMemo(() => {
-    if (!forma || !forma.partidos.length || !filas[indice]) return null;
-    const copia = [...filas];
-    copia[indice] = filaConLaForma(filas[indice], forma.fila);
-    const reciente = buildPlayerReport(copia, indice, minutosMin, informe.cohort, elegidas, { rescate: true, porLiga });
-    return reciente ? compararForma(informe.metrics, reciente.metrics) : null;
-  }, [forma, filas, indice, minutosMin, informe, elegidas, porLiga]);
+  // Sus partidos y la fuerza de cada rival (la misma de la fuerza del club):
+  // no es lo mismo rendir ante el primero que ante el último.
+  const { cargando, error, forma, frente } = useFormaDelJugador(fuente, ventana);
+  const comparacion = useMemo(
+    () => (forma?.partidos.length ? medirLaForma(filas, indice, minutosMin, informe.cohort, elegidas, porLiga, informe.metrics, forma.fila) : null),
+    [forma, filas, indice, minutosMin, informe, elegidas, porLiga],
+  );
 
   // En qué puesto jugó: el de más minutos en la ventana, en cuántos partidos
   // fue su puesto principal y si cae fuera del grupo con que se le mide.
@@ -100,10 +75,6 @@ export function FormaReciente({ informe, filas, indice, minutosMin, elegidas, po
       fuera: familia(cohortOf(principal)) !== familia(informe.cohort),
     };
   }, [forma, informe.cohort]);
-  const frente = useMemo(() => {
-    const mapa = fuerzas?.id === idLiga ? fuerzas.mapa : null;
-    return forma?.partidos.length && mapa?.size ? formaFrenteAlRival(forma.partidos, mapa, fuente.equipo) : null;
-  }, [forma, fuerzas, idLiga, fuente.equipo]);
   const indices = comparacion ? indicesDeLaForma(comparacion.cambios) : null;
   // Bajo «Ajustado por rival»: cuánto se movió y por qué, en corto.
   const rivales = !frente ? "" : frente.diferencia >= RIVALES_COMO_SIEMPRE ? t("más duros")
@@ -131,8 +102,8 @@ export function FormaReciente({ informe, filas, indice, minutosMin, elegidas, po
       </header>
 
       <div className="forma-hoja-cuerpo">
-        {!vigentes && <p className="forma-nota" aria-live="polite">{t("Bajando sus partidos de StatsBomb… la primera vez tarda unos segundos por partido.")}</p>}
-        {vigentes?.error && <p className="forma-nota aviso">{tf("No se pudo leer su forma: {e}", { e: vigentes.error })}</p>}
+        {cargando && <p className="forma-nota" aria-live="polite">{t("Bajando sus partidos de StatsBomb… la primera vez tarda unos segundos por partido.")}</p>}
+        {error && <p className="forma-nota aviso">{tf("No se pudo leer su forma: {e}", { e: error })}</p>}
         {forma && !forma.partidos.length && <p className="forma-nota">{tf("No aparece en los partidos de {e} de esta temporada.", { e: fuente.equipo })}</p>}
         {forma && forma.partidos.length > 0 && <>
           <FranjaDeCifras className="forma-franja" celdas={[

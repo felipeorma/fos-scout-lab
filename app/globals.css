@@ -7876,6 +7876,9 @@ body.print-layout-check .app-shell[data-tema] .pizarra-duelos > ol { grid-templa
 .similarity-temporadas-objetivo { grid-column: 1 / -1; display: grid; gap: 4px; }
 .app-shell .similarity-hoja-barra .similarity-temporadas-comparable { flex: 1 1 100%; display: grid; gap: 4px; padding-top: 8px; border-top: 1px solid var(--line); }
 .duel-header-temporadas { opacity: .8; }
+.duel-header-contexto { font-variant-numeric: tabular-nums; opacity: .8; }
+.similarity-table td.similarity-club b, .similarity-table td.similarity-club small { display: block; white-space: nowrap; }
+.similarity-table td.similarity-club small { margin-top: 2px; color: var(--muted); font-size: 7.5px; }
 @media (prefers-reduced-motion: reduce) { .temporada-chip { transition: none; } }
 .temporadas-cargables { display: grid; gap: 6px; margin-top: 4px; }
 .temporada-chip.cargable { border-style: dashed; }

@@ -1,4 +1,4 @@
-import type { DataRow, RadarMetric } from "./scouting.ts";
+import { buildPlayerReport, type DataRow, type RadarMetric } from "./scouting.ts";
 import { PUNTOS_POR_XGD, type FuerzaDeClub } from "./fuerzaDelClub.ts";
 
 /**
@@ -119,4 +119,20 @@ export function indicesDeLaForma(cambios: CambioDeForma[]): { reciente: number; 
   if (!cambios.length) return null;
   const media = (valores: number[]) => valores.reduce((total, valor) => total + valor, 0) / valores.length;
   return { reciente: media(cambios.map((c) => c.reciente)), temporada: media(cambios.map((c) => c.temporada)) };
+}
+
+/**
+ * Mide sus últimos partidos como la temporada: pone su fila de la forma en el
+ * lugar de la suya y rehace el informe contra la misma cohorte, con las
+ * mismas métricas. Devuelve la comparación métrica a métrica.
+ */
+export function medirLaForma(
+  filas: DataRow[], indice: number, minutosMin: number, cohorte: string, elegidas: string[] | null | undefined,
+  porLiga: { clavesPorFila: string[][] } | undefined, temporada: RadarMetric[], fila: Record<string, number>,
+) {
+  if (!filas[indice]) return null;
+  const copia = [...filas];
+  copia[indice] = filaConLaForma(filas[indice], fila);
+  const reciente = buildPlayerReport(copia, indice, minutosMin, cohorte, elegidas, { rescate: true, porLiga });
+  return reciente ? compararForma(temporada, reciente.metrics) : null;
 }
