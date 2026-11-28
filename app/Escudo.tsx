@@ -69,17 +69,19 @@ export function useEscudo(equipo: string, liga = ""): string | null {
  * iniciales: para las cabeceras, donde un hueco se nota. En las listas, mejor
  * nada que cuarenta círculos iguales.
  */
-export function Escudo({ equipo, liga = "", tamano = 18, respaldo = false, className = "" }: {
+export function Escudo({ equipo, liga = "", tamano = 18, respaldo = false, className = "", alImprimir = false }: {
   equipo: string;
   liga?: string;
   tamano?: number;
   respaldo?: boolean;
   className?: string;
+  /** En una hoja que se imprime: se baja ya, sin esperar a que se vea en pantalla. */
+  alImprimir?: boolean;
 }) {
   const logo = useEscudo(equipo, liga);
   if (logo) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img className={`escudo ${className}`.trim()} src={logo} width={tamano} height={tamano} style={{ width: tamano, height: tamano }} alt="" loading="lazy" />;
+    return <img className={`escudo ${className}`.trim()} src={logo} width={tamano} height={tamano} style={{ width: tamano, height: tamano }} alt="" loading={alImprimir ? "eager" : "lazy"} />;
   }
   if (!respaldo || !equipo) return null;
   const iniciales = equipo.replace(/\b(FC|CF|SC|AFC|CD|FK|IF|BK|IK)\b/gi, "").trim().split(/\s+/).map((p) => p[0]).slice(0, 2).join("").toUpperCase();

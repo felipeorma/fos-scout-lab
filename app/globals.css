@@ -7998,9 +7998,10 @@ body.print-layout-check .app-shell[data-tema] .pizarra-duelos > ol { grid-templa
 .forma-hoja-cuerpo { display: grid; gap: 14px; padding: 18px 30px 22px; }
 .forma-franja { border: 1px solid var(--report-line); border-radius: 12px; }
 .forma-partidos { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.forma-partidos li { display: flex; align-items: baseline; gap: 6px; padding: 4px 10px; border: 1px solid var(--report-line); border-radius: 999px; color: var(--report-muted); font-size: 11px; }
+.forma-partidos li { display: flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--report-line); border-radius: 999px; color: var(--report-muted); font-size: 11px; }
 .forma-partidos b { color: var(--report-ink); font-weight: 600; }
 .forma-partidos small { font-variant-numeric: tabular-nums; }
+.forma-partidos .escudo { flex: none; margin-right: -2px; object-fit: contain; }
 .forma-partidos i { color: var(--report-muted); font-size: 10px; font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; }
 .forma-partidos i[data-nivel="duro"] { color: var(--report-ink); font-weight: 800; }
 .forma-partidos i[data-nivel="flojo"] { color: var(--report-faint); }

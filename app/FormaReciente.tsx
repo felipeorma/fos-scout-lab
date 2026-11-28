@@ -10,6 +10,7 @@ import { fetchForma, type ApiCompetition, type FormaReciente as DatosDeForma } f
 import { similarityMetricGroup } from "@/lib/similarityMetricGroups";
 import { ChipDeCambio, FilaDeMetrica, FranjaDeCifras, tonosDeColor } from "./KitNight";
 import { fuerzasDeCompeticion } from "./useFuerzaDeClubes";
+import { Escudo } from "./Escudo";
 
 const VENTANAS = [3, 5, 10] as const;
 /** Las cohortes que son variantes del mismo puesto (pivote / interior, extremo / extremo directo). */
@@ -143,7 +144,8 @@ export function FormaReciente({ informe, filas, indice, minutosMin, elegidas, po
             { etiqueta: t("Bajan 10+"), valor: comparacion ? baja : "—" },
           ]} />
           <ol className="forma-partidos">
-            {forma.partidos.map((p, i) => <li key={p.partido}><b>{fecha(p.fecha)}</b><span>{p.rival}</span>
+            {forma.partidos.map((p, i) => <li key={p.partido}><b>{fecha(p.fecha)}</b>
+              <Escudo equipo={p.rival} liga={fuente.competicion.name} tamano={14} respaldo alImprimir /><span>{p.rival}</span>
               {frente?.rivales[i] && <i data-nivel={nivelDelRival(frente.rivales[i])}
                 title={tf("{p}º de {n} de la liga en fuerza: {x} xG sin penaltis por partido, a favor menos en contra", { p: frente.rivales[i].puesto, n: frente.rivales[i].equipos, x: conSigno(frente.rivales[i].xgd) })}>
                 {tf("{p}º", { p: frente.rivales[i].puesto })}</i>}
