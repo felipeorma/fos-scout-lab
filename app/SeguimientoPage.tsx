@@ -1,25 +1,39 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { numberLocale, t, tf } from "@/lib/i18n";
-import { LISTA_POR_DEFECTO, anotar, borrarLista, crearLista, dejarDeSeguir, juntar, leerEstado, mover, renombrarLista } from "@/lib/seguimiento";
+import { LISTA_POR_DEFECTO, anotar, type EntradaDeSeguimiento, borrarLista, crearLista, dejarDeSeguir, juntar, leerEstado, mover, renombrarLista } from "@/lib/seguimiento";
 import { cambiarSeguimiento, useSeguimiento } from "./useSeguimiento";
 import { BotonExportar } from "./BotonExportar";
-import { ArrowDownToLine, ChevronRight, Plus, Trash, Upload, X } from "./Icons";
+import { ArrowDownToLine, ChevronRight, Plus, Printer, Trash, Upload, X } from "./Icons";
+import { Escudo } from "./Escudo";
+
+/** Jugadores por hoja Legal: con notas de tres o cuatro líneas, caben sin encoger la letra. */
+const POR_HOJA = 10;
 
 /**
  * Las listas de seguimiento: a quién se está siguiendo, por qué y cómo se le
  * midió cuando se le marcó. Se marca con la estrella de la barra del jugador
  * o del Ranking; aquí se ordenan en listas, se anotan y se abren.
  *
- * Es una página de trabajo, no una hoja del informe: se exporta a CSV (para
- * el director o el staff) y como copia para llevarla a otro ordenador.
+ * Es una página de trabajo: se exporta a CSV y como copia para llevarla a
+ * otro ordenador. Para el staff, además, se imprime: una hoja Legal por
+ * lista (o solo la elegida), con cada jugador, cómo se le midió y la nota
+ * entera. En pantalla las hojas no se ven; salen al imprimir, con el tema del
+ * informe, y una lista larga sigue en otra hoja.
  */
-export function SeguimientoPage({ estaEnLaBase, onAbrir, onComparar }: {
+export function SeguimientoPage({ estaEnLaBase, onAbrir, onComparar, onImprimir, estilo, oscuro = false, firmas }: {
   /** Si el jugador está en las bases cargadas (si no, no se puede abrir). */
   estaEnLaBase: (clave: string) => boolean;
   onAbrir: (clave: string) => void;
   onComparar: (clave: string) => void;
+  /** Abre la impresión con esta página. */
+  onImprimir?: () => void;
+  /** El tema del informe, como la ficha. */
+  estilo?: CSSProperties;
+  oscuro?: boolean;
+  /** Autor y destinatario, como en el pie de la ficha. */
+  firmas?: ReactNode;
 }) {
   const estado = useSeguimiento();
   const [elegida, setElegida] = useState(LISTA_POR_DEFECTO);
@@ -27,9 +41,22 @@ export function SeguimientoPage({ estaEnLaBase, onAbrir, onComparar }: {
   const [renombrando, setRenombrando] = useState<string | null>(null);
   const [aviso, setAviso] = useState("");
   const archivo = useRef<HTMLInputElement>(null);
+  const [queImprimir, setQueImprimir] = useState<"todas" | "esta">("todas");
   const lista = estado.listas.includes(elegida) ? elegida : LISTA_POR_DEFECTO;
   const entradas = estado.entradas.filter((e) => e.lista === lista).sort((a, b) => b.anadido - a.anadido);
   const fecha = (ms: number) => (ms ? new Date(ms).toLocaleDateString(numberLocale(), { day: "numeric", month: "short", year: "numeric" }) : "—");
+
+  // Las hojas para el staff: cada lista con jugadores, de diez en diez.
+  const porAnadido = (a: EntradaDeSeguimiento, b: EntradaDeSeguimiento) => b.anadido - a.anadido;
+  const hojas = (queImprimir === "esta" ? [lista] : estado.listas).flatMap((nombre) => {
+    const suyas = estado.entradas.filter((e) => e.lista === nombre).sort(porAnadido);
+    const partes = Math.ceil(suyas.length / POR_HOJA);
+    return Array.from({ length: partes }, (_, parte) => ({
+      nombre, total: suyas.length, parte: parte + 1, partes, desde: parte * POR_HOJA, entradas: suyas.slice(parte * POR_HOJA, (parte + 1) * POR_HOJA),
+    }));
+  });
+  const hoy = new Date().toLocaleDateString(numberLocale(), { day: "numeric", month: "long", year: "numeric" });
+  const nombreDeLista = (nombre: string) => (nombre === LISTA_POR_DEFECTO ? t(LISTA_POR_DEFECTO) : nombre);
 
   const crear = (evento: FormEvent) => {
     evento.preventDefault();
@@ -58,7 +85,8 @@ export function SeguimientoPage({ estaEnLaBase, onAbrir, onComparar }: {
     }
   };
 
-  return <section className="seguimiento-page" data-hoja-vacia={estado.entradas.length ? undefined : ""}>
+  return <>
+  <section className="seguimiento-page" data-hoja-vacia={estado.entradas.length ? undefined : ""}>
     <header>
       <div>
         <span>{t("LISTAS DE SEGUIMIENTO")}</span>
@@ -102,6 +130,16 @@ export function SeguimientoPage({ estaEnLaBase, onAbrir, onComparar }: {
         <button type="button" className="button secondary compact" onClick={() => archivo.current?.click()}><Upload size={13} />{t("Importar copia")}</button>
         <input ref={archivo} type="file" accept="application/json,.json" hidden onChange={(evento) => { void importarCopia(evento.target.files?.[0]); evento.target.value = ""; }} />
       </div>
+      {onImprimir && <div className="seguimiento-imprimir">
+        <span>{t("Hoja para el staff")}</span>
+        <div className="rank-tabs" role="radiogroup" aria-label={t("Qué listas imprimir")}>
+          {([["todas", t("Todas las listas")], ["esta", t("Solo esta lista")]] as const).map(([valor, texto]) => (
+            <button key={valor} type="button" role="radio" aria-checked={queImprimir === valor} className={queImprimir === valor ? "on" : undefined} onClick={() => setQueImprimir(valor)}>{texto}</button>
+          ))}
+        </div>
+        <button type="button" className="button secondary compact" disabled={!hojas.length} onClick={onImprimir}><Printer size={13} />{t("Imprimir / PDF")}</button>
+        <small>{hojas.length ? tf("{n} hojas tamaño legal, con las notas completas.", { n: hojas.length }) : t("Nada que imprimir: esta lista está vacía.")}</small>
+      </div>}
       {aviso && <p className="seguimiento-aviso" role="status">{aviso}</p>}
     </div>
 
@@ -129,5 +167,39 @@ export function SeguimientoPage({ estaEnLaBase, onAbrir, onComparar }: {
         </li>;
       })}
     </ol> : <p className="seguimiento-vacia">{t("Esta lista está vacía. Marca jugadores con la estrella de la barra del jugador o del Ranking.")}</p>}
-  </section>;
+  </section>
+
+  {hojas.length > 0 && <div className="seguimiento-hojas">
+    {hojas.map((hoja) => <div key={`${hoja.nombre}|${hoja.parte}`} className="legal-page-shell">
+      <article className="scout-report jordhy-report seguimiento-hoja" style={estilo} data-oscuro={oscuro ? "" : undefined} aria-label={tf("Lista de seguimiento: {l}", { l: nombreDeLista(hoja.nombre) })}>
+        <header className="seguimiento-hoja-cabecera">
+          <span>{t("LISTA DE SEGUIMIENTO")}</span>
+          <h2>{nombreDeLista(hoja.nombre)}</h2>
+          <p>{[hoja.total === 1 ? t("1 jugador") : tf("{n} jugadores", { n: hoja.total }), hoy, hoja.partes > 1 ? tf("hoja {i} de {k}", { i: hoja.parte, k: hoja.partes }) : ""].filter(Boolean).join(" · ")}</p>
+        </header>
+        <ol className="seguimiento-hoja-lista">
+          {hoja.entradas.map((e, i) => <li key={e.clave}>
+            <span className="seguimiento-hoja-n">{String(hoja.desde + i + 1).padStart(2, "0")}</span>
+            <div className="seguimiento-hoja-quien">
+              <b><Escudo equipo={e.equipo} liga={e.ligas[0] ?? ""} tamano={18} respaldo alImprimir />{e.nombre}</b>
+              <small>{[e.equipo, e.posicion, e.edad ? tf("{n} años", { n: e.edad }) : ""].filter(Boolean).join(" · ")}</small>
+              {e.ligas.length > 0 && <small>{e.ligas.join(" · ")}</small>}
+            </div>
+            <div className="seguimiento-hoja-medida">
+              <span>{t("Índice")}</span>
+              <b>{e.indice ?? "—"}</b>
+              <small>{e.periodo}</small>
+              <small>{tf("añadido {f}", { f: fecha(e.anadido) })}</small>
+            </div>
+            <p className={e.nota.trim() ? "seguimiento-hoja-nota" : "seguimiento-hoja-nota vacia"}>{e.nota.trim() || t("Sin nota.")}</p>
+          </li>)}
+        </ol>
+        <footer className="dossier-footer">
+          <p>{t("El índice es el percentil medio de su radar contra los de su puesto, con las temporadas con que se le midió al añadirle a la lista: el período va debajo.")}</p>
+          {firmas}
+        </footer>
+      </article>
+    </div>)}
+  </div>}
+  </>;
 }

@@ -1246,10 +1246,11 @@ export default function ScoutStudio() {
   function startPrint() {
     const imprimibles = printPages.filter((page) => !paginasVacias.includes(page));
     if (!imprimibles.length) return;
+    const soloSeguimiento = imprimibles.length === 1 && imprimibles[0] === SEGUIMIENTO_PAGE;
     printFileNameRef.current = reportExportBaseName({
       recipient: recipientName,
-      player: report?.player ?? "",
-      position: formatPlayerPositions(profile.position || report?.position || ""),
+      player: soloSeguimiento ? t("Seguimiento") : report?.player ?? "",
+      position: soloSeguimiento ? "" : formatPlayerPositions(profile.position || report?.position || ""),
     });
     setPrintLayoutError("");
     setPrintDialogOpen(false);
@@ -2225,18 +2226,31 @@ export default function ScoutStudio() {
       { page: RUNS_PAGE, title: t("Carreras"), hint: t("Mapa sin balón") },
       { page: RANK_PAGE, title: t("Ranking"), hint: t("Los mejores por puesto") },
       { page: STYLE_PAGE, title: t("Estilo de juego"), hint: t("Cómo juega, el partido y el flujo") },
+      { page: SEGUIMIENTO_PAGE, title: t("Seguimiento"), hint: t("Tus listas, con las notas de cada jugador") },
     ];
   const todasMarcadas = paginasParaImprimir.every(({ page }) => printPages.includes(page));
   const paginasQuePidenElegir: ReportPage[] = [RUNS_PAGE, STYLE_PAGE];
   useEffect(() => {
     if (!printDialogOpen) return;
-    setPaginasVacias([RUNS_PAGE, STYLE_PAGE, RANK_PAGE].filter((page) => (
-      (paginasQuePidenElegir.includes(page) && !paginasAbiertas.includes(page))
-      || Boolean(document.querySelector(`.hoja-${page} [data-hoja-vacia]`))
-    )));
+    setPaginasVacias([
+      ...[RUNS_PAGE, STYLE_PAGE, RANK_PAGE].filter((page) => (
+        (paginasQuePidenElegir.includes(page) && !paginasAbiertas.includes(page))
+        || Boolean(document.querySelector(`.hoja-${page} [data-hoja-vacia]`))
+      )),
+      // Sin jugadores en las listas no hay hoja que sacar.
+      ...(seguimiento.entradas.length ? [] : [SEGUIMIENTO_PAGE]),
+    ]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [printDialogOpen]);
   const cuantasImprimibles = printPages.filter((page) => !paginasVacias.includes(page)).length;
+  /** Autor y destinatario, de solo lectura: el pie de las hojas que acompañan a la ficha. */
+  const firmasDeHoja = <div className="report-signatures">
+    <AutorDelInforme />
+    <div className="report-recipient">
+      {recipientLogoReady ? <ReportImage src={reportRecipientLogoUrl.trim()} alt={recipientName} className="dossier-footer-club-logo" /> : <span className="dossier-footer-club-fallback">{recipientName.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}</span>}
+      <div><span>{t("REPORTE GENERADO PARA")}</span><b>{recipientName}</b></div>
+    </div>
+  </div>;
 
   return (
     <ProveedorDeBase valor={base}>
@@ -2804,13 +2818,7 @@ export default function ScoutStudio() {
                     minutosMin={minimumMinutes} elegidas={metricPicks[report.cohort]} porLiga={porLiga} fuente={fuenteDeForma} conMedia={periodoDelJugador.anios.length > 1}
                     estilo={reportThemeStyle(reportTheme)} oscuro={Boolean(reportTheme.oscuro)}
                     notaDeDatos={`${lineaDeDatos({ descripcion: base.descripcion, cargadaEl: base.cargadaEl, generadoEl: impresoEl })}.`}
-                    firmas={<div className="report-signatures">
-                      <AutorDelInforme />
-                      <div className="report-recipient">
-                        {recipientLogoReady ? <ReportImage src={reportRecipientLogoUrl.trim()} alt={recipientName} className="dossier-footer-club-logo" /> : <span className="dossier-footer-club-fallback">{recipientName.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}</span>}
-                        <div><span>{t("REPORTE GENERADO PARA")}</span><b>{recipientName}</b></div>
-                      </div>
-                    </div>} />}
+                    firmas={firmasDeHoja} />}
                 </section>
               </div> : null}
               {/* La similitud vive montada siempre: filtros, pesos y candidato
@@ -2891,8 +2899,12 @@ export default function ScoutStudio() {
               {report && paginaMontada(BOARD_PAGE) && (
                 <div className={claseHoja(BOARD_PAGE)}><ScoutingBoard rows={base.vista.rows} minimumMinutes={minimumMinutes} onSelectPlayer={(indice) => { const enBase = base.vista.alBase(indice); if (enBase >= 0) { selectPlayer(enBase); setBoardPreviewOpen(true); } }} destinatario={reportRecipientName} logoDestinatario={reportRecipientLogoUrl} /></div>
               )}
-              {paginaMontada(SEGUIMIENTO_PAGE) && !printRun && (
-                <div className={claseHoja(SEGUIMIENTO_PAGE)}><SeguimientoPage
+              {/* Seguimiento es una página de trabajo; sus hojas para el staff
+                  son .legal-page-shell propias, así que el anfitrión no lo es. */}
+              {paginaMontada(SEGUIMIENTO_PAGE) && (
+                <div className={`seguimiento-host hoja-${SEGUIMIENTO_PAGE}${paginaVisible(SEGUIMIENTO_PAGE) ? "" : " is-hidden"}`}><SeguimientoPage
+                  estilo={reportThemeStyle(reportTheme)} oscuro={Boolean(reportTheme.oscuro)} firmas={firmasDeHoja}
+                  onImprimir={() => { setPrintPages([SEGUIMIENTO_PAGE]); setPrintDialogOpen(true); }}
                   estaEnLaBase={(clave) => indicePorClave.has(clave)}
                   onAbrir={(clave) => { const indice = indicePorClave.get(clave); if (indice !== undefined) { selectPlayer(indice); setReportPage(CARD_PAGE); } }}
                   onComparar={(clave) => { const indice = indicePorClave.get(clave); if (indice !== undefined) { selectPlayer(indice); setReportPage(SIMILARITY_PAGE); } }} /></div>

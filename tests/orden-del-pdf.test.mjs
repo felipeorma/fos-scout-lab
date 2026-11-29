@@ -22,6 +22,8 @@ function ordenDelRender() {
     ["CARD_PAGE", 'className="legal-page-shell">{reportArticleNode}'],
     ["SIMILARITY_PAGE", "similarity-page-host"],
     ...["SNAPSHOT_PAGE", "RUNS_PAGE", "RANK_PAGE", "STYLE_PAGE"].map((p) => [p, `claseHoja(${p})`]),
+    // Seguimiento no es una hoja: sus hojas van dentro de un anfitrión propio.
+    ["SEGUIMIENTO_PAGE", "seguimiento-host hoja-"],
   ];
   return marcas.map(([pagina, marca]) => ({ pagina, en: render.indexOf(marca) }))
     .filter(({ en }) => en >= 0)
