@@ -167,7 +167,7 @@ def slide2():
     say_v = {
         "technical": (f"The connector: {f1(V(r8,'passes'),S)} passes per 90 at {f1(V(r8,'pass_pct'),S)}%, "
                       f"{f1(V(r8,'prog_passes'),S)} of them forward — but only {f1(V(r8,'passes_into_box'),S)} passes into the "
-                      f"box and {f1(V(r8,'key_passes'),S)} key passes per 90."),
+                      f"box per 90 ({ordn(P(r8,'passes_into_box'),S)} percentile) and {f1(V(r8,'key_passes'),S)} key passes."),
         "physical": (f"Wins {f1(V(r8,'duels_pct'),S)}% of his duels, {f1(V(r8,'recoveries'),S)} recoveries per 90 and "
                      f"{f1(V(r8,'ft_recoveries'),S)} recoveries in the final third per 90: he helps win the ball back high."),
         "mental": (f"{f1(V(r8,'passes_into_duel_pct'),S)}% of his passes under pressure are completed; he loses the ball "
@@ -198,7 +198,7 @@ def slide2():
     ftr = (SOURCE + " *Distance: FIFA tracking data to the quarter-finals as reported by Marathon Handbook — single secondary "
            "source, not confirmed on FIFA.com.")
     return frame(2, "World Cup 2026: the elite 6 and 8", body, "s2", ftr=ftr,
-                 sub='<div class="sub">Rodri and Vitinha, percentile wheels against every World Cup midfielder in the role (270+ min)</div>',
+                 sub='<div class="sub">Rodri and Vitinha, percentile wheels against every World Cup player used in the role (270+ min)</div>',
                  extra=LEGEND)
 
 
@@ -221,13 +221,14 @@ def slide3():
                    f"The gap is going forward: {f1(V(row,'prog_passes'),S)} forward passes and "
                    f"{f1(V(row,'passes_into_box'),S)} passes into the box per 90.")
         elif key == "baldisimo":
-            say = (f"The ball-winner: {f1(V(row,'recoveries'),S)} recoveries per 90 ({ordn(P(row,'recoveries'),S)} percentile) "
-                   f"and {f1(V(row,'aerial_pct'),S)}% of aerial duels won. He loses the ball {f1(V(row,'losses'),S)} times "
-                   f"per 90 and takes part in only {f1(V(row,'poss_involved_pct'),S)}% of possessions.")
+            say = (f"The recoverer: {f1(V(row,'recoveries'),S)} recoveries per 90 ({ordn(P(row,'recoveries'),S)} percentile) "
+                   f"and {f1(V(row,'aerial_pct'),S)}% of aerial duels won, but only {f1(V(row,'duels_pct'),S)}% of all duels "
+                   f"({ordn(P(row,'duels_pct'),S)} percentile). He loses the ball {f1(V(row,'losses'),S)} times per 90 and takes "
+                   f"part in only {f1(V(row,'poss_involved_pct'),S)}% of possessions.")
         elif key == "camargo":
-            say = (f"The outlet in the half-space: receives {f1(V(row,'prog_received'),S)} forward passes per 90 and wins "
-                   f"{f1(V(row,'duels_pct'),S)}% of duels. Little pressing high up — {f1(V(row,'ft_recoveries'),S)} "
-                   f"final-third recoveries per 90 — and {f1(V(row,'losses'),S)} ball losses per 90.")
+            say = (f"The outlet: receives {f1(V(row,'prog_received'),S)} forward passes per 90 ({ordn(P(row,'prog_received'),S)} "
+                   f"percentile) and wins {f1(V(row,'duels_pct'),S)}% of duels. Little pressing high up — "
+                   f"{f1(V(row,'ft_recoveries'),S)} final-third recoveries per 90 — and {f1(V(row,'losses'),S)} ball losses per 90.")
         else:
             e = gap[(gap["key"] == "paton") & (gap["metric"] == "recoveries")].iloc[0]["elite_mean"]
             say = (f"The engine: {f1(V(row,'recoveries'),S)} recoveries per 90 (the elite average is {f1(e,S)}) and "
@@ -350,10 +351,23 @@ def slide6():
     n_el, n_small = len(mins_el), int((mins_el < 800).sum())
     cav_mins = [prow(sc[("cpl", p["role"])], p["id"])["mins"] for p in CAVALRY.values()]
 
-    b_rc = g("baldisimo", "recoveries")
+    b_rc, k_rc = g("baldisimo", "recoveries"), g("kobza", "recoveries")
+    b_int, k_int2 = g("baldisimo", "interceptions"), g("kobza", "interceptions")
     p_rc = g("paton", "prog_received")
-    c1 = (f"Kobza wins {f1(k_duel['cpl_value'],S)}% of duels against the elite's {f1(k_duel['elite_mean'],S)}%; Baldisimo makes "
-          f"{f1(b_rc['cpl_value'],S)} recoveries per 90 against {f1(b_rc['elite_mean'],S)}. But Kobza and Baldisimo play "
+    # claims must hold in the data, otherwise the build stops
+    assert min(k_rc["gap_index"], b_rc["gap_index"], k_int2["gap_index"], b_int["gap_index"]) >= 100
+    assert max(k_pr["gap_index"], b_pr["gap_index"], k_bx["gap_index"], b_bx["gap_index"]) < 60
+    assert c_rc["gap_index"] > 100 and p_rc["gap_index"] > 100
+    prof = pd.read_csv(os.path.join(D, "cavalry_profile.csv")).set_index("key")
+    widest = {k: min(CORNERS, key=lambda c: prof.loc[k, f"gap_{c}"]) for k in CAVALRY}
+    assert [k for k, v in widest.items() if v != "social"] == ["camargo"] and widest["camargo"] == "mental"
+    ranked = {}
+    for role, nx in ((6, 3), (8, 4)):
+        w = sc[("wc", role)]
+        w = w[(w["mins"] >= 400) & (~w["id"].isin([WC["rodri"], WC["vitinha"], WC["lisandro"]]))].sort_values("composite", ascending=False)
+        ranked[role] = float(w["composite"].iloc[nx - 1] - w["composite"].iloc[nx])
+    c1 = (f"Recoveries per 90 are {f0(k_rc['gap_index'],S)}% (Kobza) and {f0(b_rc['gap_index'],S)}% (Baldisimo) of the elite "
+          f"average, interceptions {f0(k_int2['gap_index'],S)}% and {f0(b_int['gap_index'],S)}%. But they play "
           f"{f0(k_pr['gap_index'],S)}% and {f0(b_pr['gap_index'],S)}% of the elite's forward passes and reach "
           f"{f0(k_bx['gap_index'],S)}% and {f0(b_bx['gap_index'],S)}% of its passes into the box.")
     c2 = (f"Both eights receive more forward passes than the elite (Camargo {f1(c_rc['cpl_value'],S)}, Paton "
@@ -362,14 +376,16 @@ def slide6():
           f"{f1(c_ls['cpl_value'],S)} and {f1(p_ls['cpl_value'],S)} per 90 against {f1(c_ls['elite_mean'],S)}.")
     c3 = (f"Possessions involved, as % of the elite average: Kobza {f0(soc['kobza']['gap_index'],S)}, Baldisimo "
           f"{f0(soc['baldisimo']['gap_index'],S)}, Camargo {f0(soc['camargo']['gap_index'],S)}, Paton "
-          f"{f0(soc['paton']['gap_index'],S)}. Cavalry averaged {f1(cv,S)}% of the ball; Spain {f1(sp,S)}% and Portugal {f1(po,S)}%.")
-    c4 = (f"{f0(n_small,S)} of the {f0(n_el,S)} elite players have under 800 minutes; Cavalry's four have "
-          f"{f0(min(cav_mins),S)}–{f0(max(cav_mins),S)}. The CPL pools hold only {f0(len(sc[('cpl',6)]),S)} sixes and "
-          f"{f0(len(sc[('cpl',8)]),S)} eights. Percentiles stay inside each competition; only the gap index compares across them.")
+          f"{f0(soc['paton']['gap_index'],S)}. Camargo's widest gap is the mental one (passes under pressure, ball losses). "
+          f"Cavalry averaged {f1(cv,S)}% of the ball; Spain {f1(sp,S)}% and Portugal {f1(po,S)}%.")
+    c4 = (f"{f0(n_small,S)} of the {f0(n_el,S)} elite players have under 800 minutes (Cavalry's four have "
+          f"{f0(min(cav_mins),S)}–{f0(max(cav_mins),S)}), and the cut-off is tight: the last elite six and the first one left out "
+          f"differ by {rec(f'{ranked[6]:.2f}',S)} composite points ({rec(f'{ranked[8]:.2f}',S)} among the eights). "
+          f"The CPL pools hold only {f0(len(sc[('cpl',6)]),S)} sixes and {f0(len(sc[('cpl',8)]),S)} eights.")
     takes = [
-        ("The 6s hold their own in defence — the gap is in moving the ball forward.", c1),
+        ("The 6s match the elite at winning the ball back — the gap is in moving it forward.", c1),
         ("The 8s are good outlets, weaker in the final third and in keeping the ball.", c2),
-        ("Being part of the possession is the clearest social gap — partly the team context.", c3),
+        ("Taking part in the possession is the widest gap for three of the four — partly team context.", c3),
         ("Read the gaps as direction, not as a verdict.", c4),
     ]
     left = "".join(f'<div class="take"><div class="n">{i+1}</div><div><h4>{h}</h4><p>{t}</p></div></div>'
