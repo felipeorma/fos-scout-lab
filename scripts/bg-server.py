@@ -4109,3 +4109,106 @@ async def transfermarkt_buscar(request: Request):
 
     salida = await run_in_threadpool(resolver)
     return Response(_json.dumps({"jugadores": salida}), media_type="application/json", headers=cors_headers())
+
+
+# ---------------------------------------------------------------------------
+# Listas de seguimiento compartidas entre computadores.
+#
+# La app las guarda en el navegador; el puente las deja además en un archivo
+# dentro de iCloud Drive ("FOS Scout Lab/seguimiento.json"), y iCloud lo lleva
+# a los otros Mac de la misma cuenta. La mezcla la hace la app
+# (lib/seguimiento.ts, sincronizar): el puente solo lee y escribe, y si el
+# archivo cambió desde que la app lo leyó (otro computador escribió entre
+# medio) devuelve 409 con lo nuevo para que la app vuelva a juntar.
+#
+# Otra carpeta (Google Drive, Dropbox): FOS_SEGUIMIENTO_DIR en el plist. Sin
+# iCloud Drive, el archivo queda en ~/.fos-scouting y lo dice ("compartida":
+# false): sirve de respaldo, pero no viaja.
+# ---------------------------------------------------------------------------
+_ICLOUD_DRIVE = Path.home() / "Library" / "Mobile Documents" / "com~apple~CloudDocs"
+_SEGUIMIENTO_MAX_BYTES = 4 * 1024 * 1024
+
+
+def _seguimiento_ruta():
+    """(ruta del archivo, si se comparte, dónde dicho para la pantalla)."""
+    propia = os.environ.get("FOS_SEGUIMIENTO_DIR", "").strip()
+    if propia:
+        carpeta = Path(propia).expanduser()
+        return carpeta / "seguimiento.json", True, str(carpeta).replace(str(Path.home()), "~")
+    if _ICLOUD_DRIVE.is_dir():
+        return _ICLOUD_DRIVE / "FOS Scout Lab" / "seguimiento.json", True, "iCloud Drive › FOS Scout Lab"
+    return Path.home() / ".fos-scouting" / "seguimiento.json", False, "~/.fos-scouting"
+
+
+def _seguimiento_leer(ruta: Path):
+    """(texto | None). Si iCloud dejó el archivo solo en la nube, lo baja primero."""
+    import subprocess as _subprocess
+    import time as _t
+    if not ruta.exists():
+        marcador = ruta.with_name(f".{ruta.name}.icloud")
+        if not marcador.exists():
+            return None
+        try:
+            _subprocess.run(["brctl", "download", str(ruta)], timeout=10, check=False, capture_output=True)
+        except Exception:
+            pass
+        for _ in range(20):
+            if ruta.exists():
+                break
+            _t.sleep(0.25)
+        if not ruta.exists():
+            return None
+    return ruta.read_text(encoding="utf-8")
+
+
+def _seguimiento_version(texto):
+    import hashlib as _hashlib
+    return _hashlib.sha1(texto.encode("utf-8")).hexdigest() if texto else ""
+
+
+@app.get("/api/seguimiento")
+def seguimiento_leer():
+    import json as _json
+    ruta, compartida, donde = _seguimiento_ruta()
+    try:
+        texto = _seguimiento_leer(ruta)
+        estado = _json.loads(texto) if texto else None
+    except Exception as error:
+        return Response(_json.dumps({"error": f"no se pudo leer {donde}: {error}"}), status_code=500,
+                        media_type="application/json", headers=cors_headers())
+    return Response(_json.dumps({"estado": estado, "version": _seguimiento_version(texto), "compartida": compartida, "donde": donde}),
+                    media_type="application/json", headers=cors_headers())
+
+
+@app.post("/api/seguimiento")
+async def seguimiento_guardar(request: Request):
+    import json as _json
+    cuerpo_crudo = await request.body()
+    if len(cuerpo_crudo) > _SEGUIMIENTO_MAX_BYTES:
+        return Response('{"error": "demasiado grande"}', status_code=413, media_type="application/json", headers=cors_headers())
+    try:
+        cuerpo = _json.loads(cuerpo_crudo)
+    except Exception:
+        return Response('{"error": "cuerpo JSON invalido"}', status_code=400, media_type="application/json", headers=cors_headers())
+    estado = cuerpo.get("estado") if isinstance(cuerpo, dict) else None
+    if not isinstance(estado, dict) or not isinstance(estado.get("entradas"), list) or not isinstance(estado.get("listas"), list):
+        return Response('{"error": "no es un estado de seguimiento"}', status_code=400, media_type="application/json", headers=cors_headers())
+    from starlette.concurrency import run_in_threadpool
+    ruta, compartida, donde = _seguimiento_ruta()
+
+    def escribir():
+        actual = _seguimiento_leer(ruta)
+        # Otro computador escribió desde que la app leyó: que junte otra vez.
+        if actual and _seguimiento_version(actual) != str(cuerpo.get("version") or ""):
+            return 409, {"error": "cambiado", "estado": _json.loads(actual), "version": _seguimiento_version(actual)}
+        ruta.parent.mkdir(parents=True, exist_ok=True)
+        texto = _json.dumps(estado, ensure_ascii=False, indent=1)
+        _escribir_atomico(ruta, texto)
+        return 200, {"version": _seguimiento_version(texto), "compartida": compartida, "donde": donde}
+
+    try:
+        codigo, salida = await run_in_threadpool(escribir)
+    except Exception as error:
+        return Response(_json.dumps({"error": f"no se pudo guardar en {donde}: {error}"}), status_code=500,
+                        media_type="application/json", headers=cors_headers())
+    return Response(_json.dumps(salida, ensure_ascii=False), status_code=codigo, media_type="application/json", headers=cors_headers())

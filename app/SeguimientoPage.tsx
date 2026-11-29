@@ -1,9 +1,9 @@
 "use client";
 
-import { useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { numberLocale, t, tf } from "@/lib/i18n";
 import { LISTA_POR_DEFECTO, anotar, type EntradaDeSeguimiento, borrarLista, crearLista, dejarDeSeguir, juntar, leerEstado, mover, renombrarLista } from "@/lib/seguimiento";
-import { cambiarSeguimiento, useSeguimiento } from "./useSeguimiento";
+import { cambiarSeguimiento, sincronizarSeguimiento, useSeguimiento, useSincronizacionDeSeguimiento, type Sincronizacion } from "./useSeguimiento";
 import { BotonExportar } from "./BotonExportar";
 import { ArrowDownToLine, ChevronRight, Plus, Printer, Trash, Upload, X } from "./Icons";
 import { Escudo } from "./Escudo";
@@ -36,6 +36,7 @@ export function SeguimientoPage({ estaEnLaBase, onAbrir, onComparar, onImprimir,
   firmas?: ReactNode;
 }) {
   const estado = useSeguimiento();
+  const sincro = useSincronizacionDeSeguimiento();
   const [elegida, setElegida] = useState(LISTA_POR_DEFECTO);
   const [nueva, setNueva] = useState("");
   const [renombrando, setRenombrando] = useState<string | null>(null);
@@ -91,7 +92,8 @@ export function SeguimientoPage({ estaEnLaBase, onAbrir, onComparar, onImprimir,
       <div>
         <span>{t("LISTAS DE SEGUIMIENTO")}</span>
         <h2>{t("Los jugadores que sigues")}</h2>
-        <p>{t("Márcalos con la estrella de la barra del jugador o del Ranking. Aquí se ordenan en listas, se anotan y se abren. Se guardan en este navegador; para llevarlas a otro ordenador, exporta una copia.")}</p>
+        <p>{t("Márcalos con la estrella de la barra del jugador o del Ranking. Aquí se ordenan en listas, se anotan y se abren.")}</p>
+        <EstadoDeSincronizacion sincro={sincro} />
       </div>
     </header>
 
@@ -202,4 +204,32 @@ export function SeguimientoPage({ estaEnLaBase, onAbrir, onComparar, onImprimir,
     </div>)}
   </div>}
   </>;
+}
+
+/** Dónde están las listas y si están al día con los otros computadores. */
+function EstadoDeSincronizacion({ sincro }: { sincro: Sincronizacion }) {
+  // El reloj avanza cada medio minuto; hasta el primer tic, "ahora mismo".
+  const [ahora, setAhora] = useState(0);
+  useEffect(() => {
+    const reloj = window.setInterval(() => setAhora(Date.now()), 30_000);
+    return () => window.clearInterval(reloj);
+  }, []);
+  const hace = (ms: number) => {
+    const minutos = ahora > ms ? Math.round((ahora - ms) / 60_000) : 0;
+    return minutos < 1 ? t("ahora mismo") : minutos === 1 ? t("hace 1 minuto") : tf("hace {n} minutos", { n: minutos });
+  };
+  const texto = sincro.fase === "sin-puente"
+    ? t("Sin el servidor local se guardan solo en este navegador. Con él encendido se comparten por iCloud Drive con tus otros computadores; mientras tanto, exporta una copia.")
+    : sincro.fase === "error"
+      ? tf("No se pudieron sincronizar: {e}", { e: sincro.error })
+      : sincro.fase === "esperando" || (sincro.fase === "sincronizando" && !sincro.donde)
+        ? t("Sincronizando con tus otros computadores…")
+        : sincro.compartida
+          ? tf("Sincronizadas con tus otros computadores por {d}{c}.", { d: sincro.donde, c: sincro.fase === "sincronizando" ? ` · ${t("sincronizando…")}` : sincro.ultima ? ` · ${hace(sincro.ultima)}` : "" })
+          : tf("Guardadas en este navegador y en {d}. Sin iCloud Drive no viajan a otros computadores: exporta una copia.", { d: sincro.donde });
+  return <div className={`seguimiento-sincro ${sincro.fase}`} role="status">
+    <i aria-hidden="true" className="seguimiento-sincro-punto" />
+    {texto}{" "}
+    {sincro.fase !== "sincronizando" && sincro.fase !== "esperando" && <button type="button" className="seguimiento-sincro-boton" onClick={() => void sincronizarSeguimiento()}>{t("Sincronizar ahora")}</button>}
+  </div>;
 }

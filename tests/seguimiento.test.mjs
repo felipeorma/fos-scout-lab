@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ESTADO_VACIO, LISTA_POR_DEFECTO, anotar, borrarLista, crearLista, dejarDeSeguir, juntar, leerEstado, mover, renombrarLista, seguir, sigue } from "../lib/seguimiento.ts";
+import { ESTADO_VACIO, LISTA_POR_DEFECTO, anotar, borrarLista, crearLista, dejarDeSeguir, juntar, leerEstado, mismoSeguimiento, mover, renombrarLista, seguir, sigue, sincronizar } from "../lib/seguimiento.ts";
 
 const jugador = (nombre, extra = {}) => ({
   clave: `${nombre}|2005-04-05`, nombre, equipo: "Cavalry FC", posicion: "Lateral", edad: "21", ligas: ["CPL"],
@@ -56,4 +56,43 @@ test("leer una copia descarta lo que no tiene forma, e importar nunca borra", ()
   const junto = juntar(actual, copia);
   assert.equal(junto.entradas.length, 2);
   assert.equal(junto.entradas.find((e) => e.clave === "X|1").nota, "ver en vídeo");
+});
+
+test("sincronizar dos computadores: gana lo más reciente y lo quitado no vuelve", () => {
+  // Los dos parten de la misma copia.
+  const comun = seguir(seguir(ESTADO_VACIO, jugador("A"), 100), jugador("B"), 100);
+  // En la oficina se anota a A y se quita a B; en casa se añade a C y se anota a A antes.
+  let oficina = anotar(comun, "A|2005-04-05", LISTA_POR_DEFECTO, "nota de la oficina", 300);
+  oficina = dejarDeSeguir(oficina, "B|2005-04-05", undefined, 310);
+  let casa = anotar(comun, "A|2005-04-05", LISTA_POR_DEFECTO, "nota de casa", 200);
+  casa = seguir(casa, jugador("C"), 250);
+  const junto = sincronizar(oficina, casa);
+  assert.deepEqual(junto.entradas.map((e) => e.nombre).sort(), ["A", "C"]);
+  assert.equal(junto.entradas.find((e) => e.nombre === "A").nota, "nota de la oficina");
+  // Da lo mismo el orden, y volver a juntar no cambia nada.
+  assert.ok(mismoSeguimiento(junto, sincronizar(casa, oficina)));
+  assert.ok(mismoSeguimiento(sincronizar(junto, casa), junto));
+  // Seguirle otra vez después de quitarle sí cuenta.
+  const deNuevo = sincronizar(junto, seguir(casa, jugador("B"), 400));
+  assert.ok(sigue(deNuevo, "B|2005-04-05"));
+});
+
+test("sincronizar listas: borrar, renombrar y mover viajan; una lista tocada después de borrarla vuelve", () => {
+  let base = seguir(ESTADO_VACIO, { ...jugador("A"), lista: "Laterales" }, 100);
+  base = seguir(base, { ...jugador("B"), lista: "Para enero" }, 100);
+  const renombrada = renombrarLista(base, "Laterales", "Laterales derechos", 200);
+  const borrada = borrarLista(base, "Para enero", 210);
+  const junto = sincronizar(renombrada, borrada);
+  assert.deepEqual(junto.listas, [LISTA_POR_DEFECTO, "Laterales derechos"]);
+  assert.deepEqual(junto.entradas.map((e) => `${e.lista}:${e.nombre}`), ["Laterales derechos:A"]);
+  // Alguien añadió a «Para enero» después de que la borraran en el otro: vuelve, solo con lo nuevo.
+  const tarde = seguir(base, { ...jugador("C"), lista: "Para enero" }, 300);
+  const conTarde = sincronizar(junto, tarde);
+  assert.ok(conTarde.listas.includes("Para enero"));
+  assert.deepEqual(conTarde.entradas.filter((e) => e.lista === "Para enero").map((e) => e.nombre), ["C"]);
+  // Mover deja marca en el origen: el otro computador no lo duplica.
+  const movido = mover(base, "A|2005-04-05", "Laterales", LISTA_POR_DEFECTO, 400);
+  assert.deepEqual(sincronizar(base, movido).entradas.filter((e) => e.nombre === "A").map((e) => e.lista), [LISTA_POR_DEFECTO]);
+  // Las marcas se leen de vuelta desde el archivo.
+  assert.deepEqual(leerEstado(JSON.parse(JSON.stringify(junto))).borrados, junto.borrados);
 });

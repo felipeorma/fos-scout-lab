@@ -687,3 +687,32 @@ export async function fetchAiSummary(body: {
   }
   return payload.text.trim();
 }
+
+/** Las listas de seguimiento compartidas (el archivo de iCloud Drive que lleva el puente). */
+export type SeguimientoRemoto = { estado: unknown; version: string; compartida: boolean; donde: string };
+
+export function fetchSeguimientoCompartido(): Promise<SeguimientoRemoto> {
+  return bridgeJson<SeguimientoRemoto>("/api/seguimiento", 15_000);
+}
+
+/**
+ * Guarda las listas en el archivo compartido. `version` es la que se leyó:
+ * si otro computador escribió entre medio, no se pisa y vuelve lo suyo para
+ * juntarlo otra vez.
+ */
+export async function guardarSeguimientoCompartido(estado: unknown, version: string): Promise<
+  { ok: true; version: string; compartida: boolean; donde: string } | { ok: false; conflicto: SeguimientoRemoto }
+> {
+  const respuesta = await fetch(`${LOCAL_BRIDGE}/api/seguimiento`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ estado, version }),
+    signal: AbortSignal.timeout(15_000),
+  });
+  const cuerpo = await respuesta.json().catch(() => null) as ({ error?: string; estado?: unknown; version?: string; compartida?: boolean; donde?: string } | null);
+  if (respuesta.status === 409 && cuerpo) {
+    return { ok: false, conflicto: { estado: cuerpo.estado, version: cuerpo.version ?? "", compartida: true, donde: "" } };
+  }
+  if (!respuesta.ok) throw new Error([tf("El servidor local respondió {code}.", { code: respuesta.status }), cuerpo?.error].filter(Boolean).join(" "));
+  return { ok: true, version: cuerpo?.version ?? "", compartida: Boolean(cuerpo?.compartida), donde: cuerpo?.donde ?? "" };
+}

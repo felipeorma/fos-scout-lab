@@ -8138,3 +8138,17 @@ body.print-layout-check .seguimiento-page { display: none !important; }
 .seguimiento-hoja-nota { margin: 0; color: var(--report-ink); font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .seguimiento-hoja-nota.vacia { color: var(--report-faint); font-style: italic; }
 .seguimiento-hoja .dossier-footer { margin-top: auto; }
+
+/* Seguimiento: dónde están las listas y si están al día con los otros computadores. */
+.seguimiento-page .seguimiento-sincro { max-width: 80ch; margin-top: 10px; color: var(--muted); font-size: 12.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.seguimiento-page .seguimiento-sincro-punto { display: inline-block; margin-right: 7px; vertical-align: 1px; }
+.seguimiento-sincro-punto { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.seguimiento-sincro.al-dia .seguimiento-sincro-punto { background: #3fb950; }
+.seguimiento-sincro.sincronizando .seguimiento-sincro-punto, .seguimiento-sincro.esperando .seguimiento-sincro-punto { background: #d29922; }
+.seguimiento-sincro.error .seguimiento-sincro-punto { background: #f85149; }
+.seguimiento-sincro-boton { padding: 0; border: 0; color: var(--ink); background: none; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.seguimiento-sincro-boton:hover { color: var(--acento-claro, var(--ink)); }
+@media (prefers-reduced-motion: no-preference) {
+  .seguimiento-sincro.sincronizando .seguimiento-sincro-punto { animation: sincro-pulso 1.2s ease-in-out infinite; }
+}
+@keyframes sincro-pulso { 50% { opacity: .35; } }
