@@ -1,0 +1,8 @@
+# Licensed SmrtStats data and everything derived from it, plus third-party crests/flags.
+# This repo is PUBLIC (GitHub Pages): never commit these.
+data/
+charts/
+png/
+assets/
+report.html
+*.pdf
