@@ -42,3 +42,16 @@ export function variablesDeTipografia(id: string): Record<string, string> {
     "--font-barlow-condensed": `${t.titulo}, Arial, sans-serif`,
   };
 }
+
+/**
+ * Estilos del recuadro del jugador (foto, escudo y número) de la ficha. Se
+ * aplican con body[data-retrato] y CSS puro (capa-13.css): "clasico" no cambia nada.
+ */
+export const RETRATOS = [
+  { id: "clasico", nombre: "Clásico", detalle: "El de siempre" },
+  { id: "carta", nombre: "Carta", detalle: "Destello holográfico y número gigante" },
+  { id: "marco", nombre: "Marco", detalle: "Visor con rejilla y esquinas" },
+  { id: "cristal", nombre: "Cristal", detalle: "Vidrio sobre manchas de color" },
+  { id: "neon", nombre: "Neón", detalle: "Contorno de luz y suelo de rejilla" },
+] as const;
+export const RETRATO_PREDETERMINADO = "carta";

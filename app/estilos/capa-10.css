@@ -344,7 +344,7 @@
    contorno casi invisible: cifra rellena con el color del club y borde blanco. */
 .jordhy-report[data-oscuro] .dossier-club-logo,
 .jordhy-report[data-oscuro] .shirt-number {
-  filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 8px 12px rgba(0, 0, 0, .5));
+  filter: drop-shadow(1.2px 0 0 #fff) drop-shadow(-1.2px 0 0 #fff) drop-shadow(0 1.2px 0 #fff) drop-shadow(0 -1.2px 0 #fff) drop-shadow(0 8px 12px rgba(0, 0, 0, .5));
 }
 .jordhy-report[data-oscuro] .shirt-number { top: 12px; right: 18px; color: var(--report-accent); -webkit-text-stroke: 0; font-size: 64px; }
 .similarity-report-theme[data-oscuro] .duel-header-crest,
@@ -357,11 +357,11 @@
 .snap-retrato-brillo { position: absolute; inset: -40% -55% 35% 5%; z-index: -1; background: radial-gradient(circle at 70% 30%, color-mix(in srgb, var(--acento, #ff3b30) 50%, transparent), transparent 60%); }
 .snap-retrato::after { content: ""; position: absolute; inset: auto 0 0; z-index: 2; height: 28%; background: linear-gradient(180deg, transparent, rgba(8, 8, 10, .9)); pointer-events: none; }
 .snap-retrato .snap-retrato-escudo { position: absolute; top: 9px; left: 9px; z-index: 3; width: 34px; height: 34px; object-fit: contain;
-  filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 5px 8px rgba(0, 0, 0, .5)); }
+  filter: drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff) drop-shadow(0 5px 8px rgba(0, 0, 0, .5)); }
 .snap-retrato-dorsal { position: absolute; top: 6px; right: 10px; z-index: 3; color: var(--acento, #ff3b30); font-size: 32px; font-weight: 900; letter-spacing: -.05em; line-height: 1;
-  filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 5px 8px rgba(0, 0, 0, .5)); }
+  filter: drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff) drop-shadow(0 5px 8px rgba(0, 0, 0, .5)); }
 .snap-retrato-foto { position: relative; z-index: 1; width: 92%; max-height: 172px; object-fit: contain; object-position: center bottom;
-  filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 10px 16px rgba(0, 0, 0, .55)); }
+  filter: drop-shadow(1.2px 0 0 #fff) drop-shadow(-1.2px 0 0 #fff) drop-shadow(0 1.2px 0 #fff) drop-shadow(0 -1.2px 0 #fff) drop-shadow(0 10px 16px rgba(0, 0, 0, .55)); }
 .snap-retrato-iniciales { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; padding-bottom: 14%; color: rgba(245, 245, 247, .1); font-size: 54px; font-weight: 900; letter-spacing: -.06em; }
 .snap-retrato-info { min-width: 0; padding: 12px 14px 10px; display: flex; flex-direction: column; gap: 6px; }
 .snap-retrato-competicion { display: flex; align-items: center; gap: 8px; }
@@ -440,7 +440,7 @@
    tarjeta, para que el filo no se corte donde la tarjeta redondea. */
 .jordhy-report .dossier-portrait { border-top-left-radius: 20.5px; }
 .jordhy-report .dossier-portrait::before,
-.snap-retrato::before { content: ""; position: absolute; inset: 0; z-index: 5; border: 1.5px solid rgba(255, 255, 255, .92); border-radius: inherit; pointer-events: none; }
+.snap-retrato::before { content: ""; position: absolute; inset: 0; z-index: 5; border: 1px solid rgba(255, 255, 255, .85); border-radius: inherit; pointer-events: none; }
 @media (max-width: 680px) { .jordhy-report .dossier-portrait { border-top-right-radius: 20.5px; } }
 /* En Ficha ampliada el retrato es hijo directo de la tarjeta: toma su esquina. */
 .snap-ficha > .snap-retrato { border-top-left-radius: inherit; }

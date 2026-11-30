@@ -5,7 +5,7 @@ import { BLANCO, CAVALRY_CLARO, CLIENT_THEMES, NEGRO, REPORT_THEMES, type Report
 import { contraste, temaPersonalizado } from "@/lib/temaPersonalizado";
 import { t } from "@/lib/i18n";
 import { Check, X } from "./Icons";
-import { TIPOGRAFIAS } from "@/lib/tipografias";
+import { RETRATOS, TIPOGRAFIAS } from "@/lib/tipografias";
 
 /**
  * Apariencia: todo lo que cambia cómo se ve la plataforma y la hoja, en un solo sitio.
@@ -40,7 +40,7 @@ function Muestra({ tema }: { tema: ReportTheme }) {
   );
 }
 
-export function AparienciaPanel({ tema, onTema, reportTheme, onReportTheme, radarColorMode, onRadarColorMode, tipografia, onTipografia, onCerrar }: {
+export function AparienciaPanel({ tema, onTema, reportTheme, onReportTheme, radarColorMode, onRadarColorMode, tipografia, onTipografia, retrato, onRetrato, onCerrar }: {
   tema: "claro" | "oscuro";
   onTema: (claro: boolean) => void;
   reportTheme: ReportTheme;
@@ -49,6 +49,8 @@ export function AparienciaPanel({ tema, onTema, reportTheme, onReportTheme, rada
   onRadarColorMode: (modo: "groups" | "platform") => void;
   tipografia: string;
   onTipografia: (id: string) => void;
+  retrato: string;
+  onRetrato: (id: string) => void;
   onCerrar: () => void;
 }) {
   const [accent, setAccent] = useState(reportTheme.accent);
@@ -129,6 +131,20 @@ export function AparienciaPanel({ tema, onTema, reportTheme, onReportTheme, rada
                 <span className="ap-fuente-muestra" style={f.cuerpo ? { fontFamily: f.cuerpo } : undefined}>Aa <b style={{ fontFamily: f.titulo || "var(--font-oswald)" }}>49</b></span>
                 <span className="ap-fuente-nombre">{t(f.nombre)}</span><small>{t(f.detalle)}</small>
                 {tipografia === f.id && <Check size={14} aria-hidden="true" />}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="ap-seccion">
+          <h4>{t("Recuadro del jugador")}</h4>
+          <p className="ap-nota">{t("El recuadro con la foto, el escudo y el número. Usa los colores y la letra del tema.")}</p>
+          <div className="ap-retratos" role="radiogroup" aria-label={t("Recuadro del jugador")}>
+            {RETRATOS.map((r) => (
+              <button key={r.id} type="button" role="radio" aria-checked={retrato === r.id} className={retrato === r.id ? "activo" : undefined} onClick={() => onRetrato(r.id)}>
+                <span className={`ap-retrato-muestra ${r.id}`} aria-hidden="true"><i /><u /><b>9</b></span>
+                <span>{t(r.nombre)}</span><small>{t(r.detalle)}</small>
+                {retrato === r.id && <Check size={14} aria-hidden="true" />}
               </button>
             ))}
           </div>

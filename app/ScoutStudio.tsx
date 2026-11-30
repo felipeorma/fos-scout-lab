@@ -8,7 +8,7 @@ import { RunsPage } from "./RunsPage";
 import { RankingPage } from "./RankingPage";
 import { VisualesPage } from "./VisualesPage";
 import { AparienciaPanel } from "./AparienciaPanel";
-import { TIPOGRAFIA_PREDETERMINADA, TIPOGRAFIAS, variablesDeTipografia } from "@/lib/tipografias";
+import { RETRATOS, RETRATO_PREDETERMINADO, TIPOGRAFIA_PREDETERMINADA, TIPOGRAFIAS, variablesDeTipografia } from "@/lib/tipografias";
 import { EstiloPage } from "./EstiloPage";
 import { BlueprintsPage } from "./BlueprintsPage";
 import { SnapshotPage } from "./SnapshotPage";
@@ -335,6 +335,15 @@ export default function ScoutStudio() {
   const [reportThemeLoaded, setReportThemeLoaded] = useState(false);
   const [aparienciaAbierta, setAparienciaAbierta] = useState(false);
   const [tipografia, setTipografia] = useState(TIPOGRAFIA_PREDETERMINADA);
+  const [retrato, setRetrato] = useState<string>(RETRATO_PREDETERMINADO);
+  // El estilo del recuadro del jugador cuelga de <body data-retrato> y se recuerda entre sesiones.
+  useEffect(() => {
+    try { const guardado = window.localStorage.getItem("fos-scout-retrato"); if (guardado && RETRATOS.some((x) => x.id === guardado)) setRetrato(guardado); } catch { /* opcional */ }
+  }, []);
+  useEffect(() => {
+    document.body.dataset.retrato = retrato;
+    try { window.localStorage.setItem("fos-scout-retrato", retrato); } catch { /* opcional */ }
+  }, [retrato]);
   // La tipografía vive en <body>: se recuerda entre sesiones y se aplica a interfaz, hoja e impresión.
   useEffect(() => {
     try { const guardada = window.localStorage.getItem("fos-scout-tipografia"); if (guardada && TIPOGRAFIAS.some((x) => x.id === guardada)) setTipografia(guardada); } catch { /* opcional */ }
@@ -2407,7 +2416,7 @@ export default function ScoutStudio() {
             <input ref={reportInputRef} type="file" accept=".xlsx,.xls,.csv" multiple hidden onChange={(event) => { if (event.target.files) void onReportFiles(event.target.files); event.target.value = ""; }} />
 
             {aparienciaAbierta && <AparienciaPanel tema={tema} onTema={cambiarTema} reportTheme={reportTheme} onReportTheme={setReportTheme}
-              radarColorMode={radarColorMode} onRadarColorMode={setRadarColorMode} tipografia={tipografia} onTipografia={setTipografia} onCerrar={() => setAparienciaAbierta(false)} />}
+              radarColorMode={radarColorMode} onRadarColorMode={setRadarColorMode} tipografia={tipografia} onTipografia={setTipografia} retrato={retrato} onRetrato={setRetrato} onCerrar={() => setAparienciaAbierta(false)} />}
             {apiDialogOpen && <div className="print-dialog-overlay" role="dialog" aria-modal="true" aria-label={t("Conectar plataformas de datos")} onClick={() => setApiDialogOpen(false)}>
                 <div className="print-dialog api-dialog" onClick={(event) => event.stopPropagation()}>
                   <h3>{t("Conectar plataformas de datos")}</h3>
