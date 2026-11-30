@@ -15,7 +15,7 @@ import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import charts  # noqa: E402
 import i18n  # noqa: E402
-from spec import CAVALRY, CORNERS, ELITE_MIN_MINS, ELITE_N_EXTRA, EXCLUDE_ELITE, METRICS, SHOW_SHAPE_SLIDE, WC  # noqa: E402
+from spec import CAVALRY, CORNERS, ELITE_MIN_MINS, ELITE_N_EXTRA, EXCLUDE_ELITE, METRICS, SHOW_HOW_FAR_SLIDE, SHOW_SHAPE_SLIDE, WC  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, "data")
@@ -94,9 +94,9 @@ htxt = _h.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"<style.*?</style>|<head>.*?<
 rx = re.compile(i18n.token_regex(LANG))
 tp, th = rx.findall(ptxt), rx.findall(htxt)
 only_pdf = [t for t in sorted(set(tp) - set(th)) if t not in ("68", "0", "1")]  # '68' = giant 6 and 8 on the cover; '0','1' = letter-spaced "100"
-only_html = [t for t in sorted(set(th) - set(tp)) if t != str(11 + int(SHOW_SHAPE_SLIDE))]  # the page total in the letter-spaced header is extracted as "1 1"
+only_html = [t for t in sorted(set(th) - set(tp)) if t != str(10 + int(SHOW_SHAPE_SLIDE) + int(SHOW_HOW_FAR_SLIDE))]  # the page total in the letter-spaced header is extracted as "1 1"
 print(f"  pages: {pages}; numeric tokens PDF {len(tp)} vs HTML {len(th)}; only in PDF {only_pdf or 'none'}; only in HTML {only_html or 'none'}")
-if pages != 11 + int(SHOW_SHAPE_SLIDE) or only_pdf or only_html:
+if pages != 10 + int(SHOW_SHAPE_SLIDE) + int(SHOW_HOW_FAR_SLIDE) or only_pdf or only_html:
     flag(f"PDF mismatch: pages={pages} {only_pdf} {only_html}")
 
 # ---------------------------------------------------------------------------------------------

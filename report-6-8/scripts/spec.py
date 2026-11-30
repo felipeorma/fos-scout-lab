@@ -81,6 +81,7 @@ SHORT = {
 }
 
 EXCLUDE_ELITE = {366509: "Ime Okon"}  # left out of the elite by decision (402 min only); the next best by composite enters
+SHOW_HOW_FAR_SLIDE = False  # "how far from the elite" slide: its content is folded into the conclusions slide (code and data stay available)
 SHOW_SHAPE_SLIDE = False  # FIFA (tracking) vs StatsBomb (events) team shape: two different instruments, kept out of the deck; the code and data stay available
 ELITE_MIN_MINS = 400
 ELITE_N_EXTRA = {6: 4, 8: 4}  # besides Rodri / Vitinha ("Rodri + 3-4 others")

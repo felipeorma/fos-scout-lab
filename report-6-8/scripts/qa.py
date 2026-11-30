@@ -10,7 +10,7 @@ from scipy.stats import percentileofscore
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import i18n  # noqa: E402
-from spec import CAVALRY, CPL_TOP_N, ELITE_N_EXTRA, EXCLUDE_ELITE, METRICS, SHOW_SHAPE_SLIDE, WC  # noqa: E402
+from spec import CAVALRY, CPL_TOP_N, ELITE_N_EXTRA, EXCLUDE_ELITE, METRICS, SHOW_HOW_FAR_SLIDE, SHOW_SHAPE_SLIDE, WC  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, "data")
@@ -389,16 +389,16 @@ for role in (6, 8):
                 nbad += 1
                 print("  ADJUSTED MISMATCH", key, m["key"], x, ga[(key, m["key"])]["gap_adjusted"])
             adj_seen.setdefault(m["key"], []).append(x)
-for mk in ("passes", "recoveries"):
+for mk in (("passes", "recoveries") if SHOW_HOW_FAR_SLIDE else ("recoveries",)):
     for v_ in (min(adj_seen[mk]), max(adj_seen[mk])):
         if i18n.fmt(v_, 0, LANG) not in facts:
             nbad += 1
             print("  ADJUSTED NOT ON THE SLIDE", mk, v_)
-for k_ in CAVALRY:
-    mpct = float(np.median([num(r["pct_270"]) for r in rkc if r["key"] == k_]))
+meds = [float(np.median([num(r["pct_270"]) for r in rkc if r["key"] == k_])) for k_ in CAVALRY]
+for mpct in (min(meds), max(meds)):
     if i18n.fmt(mpct, 0, LANG) not in facts:
         nbad += 1
-        print("  TYPICAL WORLD CUP PLACE NOT ON THE SLIDE", k_, mpct)
+        print("  TYPICAL WORLD CUP PLACE NOT ON THE SLIDE", mpct)
 print(f"  Ball adjustment: {nadj} player-metric gaps recomputed independently: {nbad} problems in this section")
 bad += nbad
 

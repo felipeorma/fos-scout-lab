@@ -13,9 +13,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import charts  # noqa: E402
 import i18n  # noqa: E402
 from i18n import CORNER_DESC, CORNER_LABEL, LABEL, NATION, PHRASE, fmt  # noqa: E402
-from spec import CAVALRY, CORNER_COLOR, CORNERS, EXCLUDE_ELITE, METRICS, SHOW_SHAPE_SLIDE, WC  # noqa: E402
+from spec import CAVALRY, CORNER_COLOR, CORNERS, EXCLUDE_ELITE, METRICS, SHOW_HOW_FAR_SLIDE, SHOW_SHAPE_SLIDE, WC  # noqa: E402
 
-TOTAL_SLIDES = 11 + int(SHOW_SHAPE_SLIDE)
+TOTAL_SLIDES = 10 + int(SHOW_SHAPE_SLIDE) + int(SHOW_HOW_FAR_SLIDE)
 
 LANG = i18n.LANG
 ES = LANG == "es"
@@ -871,13 +871,16 @@ def slide8(num):
                    for i, (c, h, t) in enumerate(takes))
     n100 = rec("100", "web: opta top-100 leagues via wakingthered 2026-11-21")
     n15 = rec("15", "web: opta mls outside top-15 via wakingthered 2026-11-21")
+    _med = {k: float(RK[RK["key"] == k]["pct_270"].median()) for k in CAVALRY}
+    wc_lo, wc_hi = min(_med.values()), max(_med.values())
+    assert 40 <= wc_lo and wc_hi <= 60  # "around the middle of the table"
     caution = X(
-        f"<b>How to read it:</b> a direction, not a verdict. {f0(n_small,S)} of the {f0(n_el,S)} elite players played under 800 minutes (Cavalry's four, between "
-        f"{f0(min(cav_mins),S)} and {f0(max(cav_mins),S)}), and the competitions are at different levels: the World Cup gathers the best national teams, while the CPL is not among "
-        f"Opta's top {n100} leagues (MLS fell out of the top {n15}).",
-        f"<b>Cómo leerlo:</b> es una orientación, no una sentencia. {f0(n_small,S)} de los {f0(n_el,S)} jugadores de élite jugaron menos de 800 minutos (los cuatro de Cavalry, entre "
-        f"{f0(min(cav_mins),S)} y {f0(max(cav_mins),S)}) y las competiciones son de distinto nivel: el Mundial reúne a las mejores selecciones, mientras la CPL no figura entre las "
-        f"{n100} mejores ligas del ranking de Opta (la MLS salió del Top {n15}).")
+        f"<b>How to read it:</b> a direction, not a verdict. {f0(n_small,S)} of the {f0(n_el,S)} elite players played under 800 minutes, and the competitions are at different levels: "
+        f"the CPL is not among Opta's top {n100} leagues (MLS fell out of the top {n15}). Against all the World Cup players of their position, the four would sit around the middle of the table "
+        f"(place {f0(wc_lo,S)}–{f0(wc_hi,S)} out of 100).",
+        f"<b>Cómo leerlo:</b> es una orientación, no una sentencia. {f0(n_small,S)} de los {f0(n_el,S)} jugadores de élite jugaron menos de 800 minutos y las competiciones son de distinto nivel: "
+        f"la CPL no figura entre las {n100} mejores ligas del ranking de Opta (la MLS salió del Top {n15}). Frente a todos los jugadores del Mundial de su posición, los cuatro quedarían "
+        f"hacia la mitad de la tabla (puesto {f0(wc_lo,S)}–{f0(wc_hi,S)} de 100).")
 
     right = ""
     for k, p in CAVALRY.items():
@@ -902,9 +905,9 @@ def slide8(num):
             f'<div class="hs">{X("How each corner of development compares with the elite level (the line marks the elite)", "Cómo está cada esquina de desarrollo frente al nivel de la élite (la línea marca la élite)")}</div>{right}</div></div>')
     ftr = X(
         "Percentages = Cavalry player compared with the World Cup elite level (100 = elite; ball losses: elite ÷ player). Elite 6s: Rodri, Paredes, Kimmich, Berge, Xhaka. "
-        "Elite 8s: Vitinha, Pedri, Eustaquio, Anderson, Berge. CPL best = average of the three best CPL players of the role. xG/xA and progressive carries are excluded (unreliable in this feed). Typical level = the middle value (median) of the 12 measures against the elite (in brackets: the range under eight reasonable definitions of the elite).",
+        "Elite 8s: Vitinha, Pedri, Eustaquio, Anderson, Berge. CPL best = average of the three best CPL players of the role. xG/xA and progressive carries are excluded (unreliable in this feed). Typical level = the middle value of the player\'s 12 measures against the five elite players; in brackets, how much the result changes if other reasonable reference players are chosen.",
         "Porcentajes = jugador de Cavalry frente al nivel de la élite del Mundial (100 = élite; pérdidas de balón: élite ÷ jugador). Élite de los 6: Rodri, "
-        "Paredes, Kimmich, Berge, Xhaka. Élite de los 8: Vitinha, Pedri, Eustaquio, Anderson, Berge. Mejores de la CPL = promedio de los tres mejores de la CPL en el rol. xG/xA y conducciones progresivas excluidos (poco fiables en este feed). Nivel típico = valor central (mediana) de las 12 medidas frente a la élite (entre paréntesis, el rango con ocho definiciones razonables de la élite).")
+        "Paredes, Kimmich, Berge, Xhaka. Élite de los 8: Vitinha, Pedri, Eustaquio, Anderson, Berge. Mejores de la CPL = promedio de los tres mejores de la CPL en el rol. xG/xA y conducciones progresivas excluidos (poco fiables en este feed). Nivel típico = el valor del medio de las 12 medidas del jugador frente a los cinco jugadores de élite; entre paréntesis, entre cuánto y cuánto cambia el resultado si se eligen otros jugadores de referencia razonables.")
     return frame(num, X("Takeaways · the 4 corners", "Conclusiones · las 4 esquinas"), body, "s6", ftr=ftr)
 
 
@@ -919,7 +922,10 @@ def main():
     parts = [slide1(), *slides_2_to_5(), slide_teams(nxt())]
     if SHOW_SHAPE_SLIDE:
         parts.append(slide_defence(nxt()))
-    parts += [slide_physical(nxt()), profile_slide(nxt(), 6, ["kobza", "baldisimo"]), profile_slide(nxt(), 8, ["camargo", "paton"]), slide_three(nxt()), slide8(nxt())]
+    parts += [slide_physical(nxt()), profile_slide(nxt(), 6, ["kobza", "baldisimo"]), profile_slide(nxt(), 8, ["camargo", "paton"])]
+    if SHOW_HOW_FAR_SLIDE:
+        parts.append(slide_three(nxt()))
+    parts.append(slide8(nxt()))
     assert len(parts) == TOTAL_SLIDES, len(parts)
     doc = (f"<!doctype html><html lang='{LANG}'><head><meta charset='utf-8'>"
            f"<title>{X('The 6 and the 8 — Task 9', 'El 6 y el 8 — Tarea 9')}</title>"
