@@ -384,3 +384,7 @@ body{font-family:'DM Sans',sans-serif;color:var(--ink);font-size:15px;line-heigh
 .wr.lo b{background:rgba(255,90,95,.18)}.wr.mid b{background:rgba(19,33,58,.08)}.wr.hi b{background:rgba(0,184,148,.22)}
 .typ small{font-size:11px}
 .trow:not(.thead) .tc b.big{display:inline-block;font-size:26px}
+
+.sb2.ph2 .trow{grid-template-columns:250px repeat(2,1fr);gap:16px}
+.sb2.ph2 .tt small{font-size:10.5px}
+.sb2.ph2 .tt .photo{width:30px;height:30px;font-size:13px;flex:none}

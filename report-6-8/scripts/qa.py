@@ -10,7 +10,7 @@ from scipy.stats import percentileofscore
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import i18n  # noqa: E402
-from spec import CAVALRY, CPL_TOP_N, ELITE_N_EXTRA, EXCLUDE_ELITE, METRICS, WC  # noqa: E402
+from spec import CAVALRY, CPL_TOP_N, ELITE_N_EXTRA, EXCLUDE_ELITE, METRICS, SHOW_SHAPE_SLIDE, WC  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, "data")
@@ -95,7 +95,7 @@ facts = {r["formatted_number"] for r in rd(f"slide_facts_{LANG}.csv")}
 src = open(os.path.join(ROOT, f"report_{LANG}.html"), encoding="utf-8").read()
 src = re.sub(r"<style.*?</style>|<script.*?</script>|<head>.*?</head>", " ", src, flags=re.S)
 text = html.unescape(re.sub(r"<[^>]+>", " ", src))
-WL = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "12", "29", "30", "50", "100", "200", "270", "400", "800", "900",
+WL = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "29", "30", "50", "100", "200", "270", "400", "800", "900",
       "2026", "1662", "70", "0", "4-3-3", "360", "600"}  # 360 = name of the StatsBomb 360 product, not a figure
 found = re.findall(i18n.token_regex(LANG), text)
 unknown = sorted({t for t in found if t not in facts and t not in WL})
@@ -160,7 +160,7 @@ for t, r in tsb.items():
         nbad += 1
         print("  MATCH COUNT", t, nm, r["team_season_matches"])
     for shown in (i18n.fmt(r["team_season_defensive_distance"], 1, LANG), i18n.fmt(r["team_season_fhalf_pressures_ratio"] * 100, 0, LANG), i18n.fmt(r["team_season_pressures_pg"], 0, LANG)):
-        if shown not in facts:
+        if SHOW_SHAPE_SLIDE and shown not in facts:
             nbad += 1
             print("  NOT ON THE SLIDE", t, shown)
 print(f"  {len(tsb)} clubs: match counts vs the match list, and the 3 figures per club found on the slide: {nbad} problems")
@@ -176,7 +176,7 @@ ys = [tsb[t]["team_season_defensive_distance"] for t in tsb]
 mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
 rp = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / (sum((x - mx) ** 2 for x in xs) * sum((y - my) ** 2 for y in ys)) ** 0.5
 print(f"  Pearson between recomputed (raw events, {len({r['match_id'] for r in rows})} matches) and StatsBomb defensive distance: {rp:.3f}; shown on the slide as {i18n.fmt(rp, 2, LANG)}")
-if i18n.fmt(rp, 2, LANG) not in facts:
+if SHOW_SHAPE_SLIDE and i18n.fmt(rp, 2, LANG) not in facts:
     bad += 1
     print("  CORRELATION NOT ON THE SLIDE")
 
@@ -236,7 +236,7 @@ for t in ours:
             nbad += 1
             print("  FIFA TEAM MISMATCH", t, k, v, fts[t][k])
         shown = i18n.fmt(v, 0 if k in ("matches", "low_block_pct", "mid_block_pct", "high_block_pct") else 1, LANG)
-        if shown not in facts and k != "matches":
+        if SHOW_SHAPE_SLIDE and shown not in facts and k != "matches":
             nbad += 1
             print("  NOT ON THE SLIDE", t, k, shown)
 mins = {r["name"]: num(r["mins"]) for f_ in ("scored_wc_pool6.csv", "scored_wc_pool8.csv") for r in rd(f_)}
@@ -255,7 +255,7 @@ for name, (sur, team) in who.items():
             nbad += 1
             print("  FIFA PLAYER MISMATCH", name, k, v, fe[name][k])
         shown = i18n.fmt(v, 0 if k in ("fast_m_per90", "sprints_per90") else 1, LANG)
-        if shown not in facts:
+        if k in ("dist_km_per90", "fast_m_per90") and shown not in facts:
             nbad += 1
             print("  NOT ON THE SLIDE", name, k, shown)
 for r in rd("fifa_checks.csv"):
@@ -391,6 +391,31 @@ for role in (6, 8):
                 nbad += 1
                 print("  ADJUSTED NOT ON THE SLIDE", key, m["key"], x)
 print(f"  Ball adjustment: {nadj} player-metric gaps recomputed independently: {nbad} problems in this section")
+bad += nbad
+
+print("\n== 8. SkillCorner (Cavalry physical): independent recomputation, identity and values on the slide")
+import datetime as _dt  # noqa: E402
+sc_raw = {r["player_id"]: r for r in json.load(open(os.path.join(D, "sc_cpl_physical.json")))["results"]}
+scc = {r["key"]: r for r in rd("sc_cavalry_physical.csv")}
+nbad = 0
+ages = {int(r["id"]): int(r["age"]) for role in (6, 8) for r in rd(f"cpl_pool{role}.csv")}
+for key, p in CAVALRY.items():
+    r = sc_raw[int(scc[key]["sc_player_id"])]
+    if r["team_name"] != "Cavalry FC":
+        nbad += 1
+        print("  WRONG CLUB", key, r["team_name"])
+    age = (_dt.date(2026, 11, 30) - _dt.date.fromisoformat(r["player_birthdate"])).days / 365.25
+    if abs(age - ages[p["id"]]) > 1.0:
+        nbad += 1
+        print("  AGE MISMATCH", key, age, ages[p["id"]])
+    for col, raw_v in (("dist_km_per90", r["total_distance_full_all_p90"] / 1000), ("fast_m_per90", r["hi_distance_full_all_p90"])):
+        if abs(raw_v - num(scc[key][col])) > 1e-6:
+            nbad += 1
+            print("  SC MISMATCH", key, col)
+        if i18n.fmt(raw_v, 1 if col.startswith("dist") else 0, LANG) not in facts:
+            nbad += 1
+            print("  SC NOT ON THE SLIDE", key, col)
+print(f"  4 Cavalry players: club, age (SmrtStats vs birth date), distance and high-speed distance recomputed from the raw response and found on the slide: {nbad} problems")
 bad += nbad
 
 print("\n" + (f"PROBLEMS: {bad}" if bad else "ALL CHECKS PASSED"))

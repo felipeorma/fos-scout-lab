@@ -81,6 +81,7 @@ SHORT = {
 }
 
 EXCLUDE_ELITE = {366509: "Ime Okon"}  # left out of the elite by decision (402 min only); the next best by composite enters
+SHOW_SHAPE_SLIDE = False  # FIFA (tracking) vs StatsBomb (events) team shape: two different instruments, kept out of the deck; the code and data stay available
 ELITE_MIN_MINS = 400
 ELITE_N_EXTRA = {6: 4, 8: 4}  # besides Rodri / Vitinha ("Rodri + 3-4 others")
 CPL_TOP_N = 3  # best CPL players of the role used as comparators, besides the assigned Cavalry players
