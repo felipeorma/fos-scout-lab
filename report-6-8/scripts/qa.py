@@ -478,5 +478,41 @@ gaps_ = [num(hl[n]["pass_pct"]) - num(hl[n]["smrt_pass_pct"]) for n in hl]
 print(f"  FIFA minus SmrtStats pass completion, nine elite players: {min(gaps_):.1f} to {max(gaps_):.1f} points; problems in this section: {nbad}")
 bad += nbad
 
+print("\n== 10. WC26 Explorer (public compilation of the FIFA reports) vs my own parse, and the 'tournament high' claims over all 104 matches")
+ex = json.load(open(os.path.join(D, "wc26_explorer.json")))
+exp_ = {(r[0], int(r[2]), r[3]): dict(zip(ex["player_cols"], r)) for r in ex["player_rows"]}
+nbad = 0
+cmp_d = cmp_p = diff_d = diff_p = 0
+for r in phys9:
+    key = (int(r["match"][1:]), int(r["shirt"]), r["player"])
+    e = exp_.get(key)
+    if e and e["dist_total_m"] is not None:
+        cmp_d += 1
+        # total distance and top speed must be identical; the zone distances may differ by 1 m (goalkeepers: the Explorer shows 1 where the report prints 0)
+        diff_d += int(abs(e["dist_total_m"] - num(r["total_m"])) > 0.05 or abs(e["top_speed_kmh"] - num(r["top_kmh"])) > 0.05 or abs(e["dist_z4_m"] - num(r["z4_m"])) > 1.05 or abs(e["dist_z5_m"] - num(r["z5_m"])) > 1.05)
+for r in acts9:
+    e = exp_.get((int(r["match"][1:]), int(r["shirt"]), r["player"]))
+    if e and e["passes_attempted"] is not None:
+        cmp_p += 1
+        diff_p += int(e["passes_attempted"] != int(r["pass_att"]) or e["passes_completed"] != int(r["pass_comp"]) or e["lb_completed"] != int(r["line_break_comp"]))
+print(f"  distance, zones 4-5 and top speed: {cmp_d} player-matches compared, {diff_d} differences; passes and line breaks: {cmp_p} compared, {diff_p} differences")
+nbad += int(diff_d > 0 or diff_p > 1)
+km_t = {}
+tw_t = {}
+for r in phys9:
+    km_t[(r["player"], r["team"])] = km_t.get((r["player"], r["team"]), 0) + num(r["total_m"]) / 1000
+for r in acts9:
+    if r["tackles_won"] != "":
+        tw_t[(r["player"], r["team"])] = tw_t.get((r["player"], r["team"]), 0) + int(r["tackles_won"])
+top_km = sorted(km_t.items(), key=lambda kv: -kv[1])[:2]
+top_tw = sorted(tw_t.items(), key=lambda kv: -kv[1])[:2]
+max_one = max(int(r["tackles_won"]) for r in acts9 if r["tackles_won"] != "")
+miss_ = [(r["player"], r["team"]) for r in acts9 if r["tackles_won"] == ""]
+worst = max(tw_t.get(k, 0) + max_one * sum(1 for m_ in miss_ if m_ == k) for k in set(miss_))
+print(f"  distance leaders: {top_km[0][0][0]} {top_km[0][1]:.1f} km, then {top_km[1][0][0]} {top_km[1][1]:.1f}; tackles won: {top_tw[0][0][0]} {top_tw[0][1]}, then {top_tw[1][0][0]} {top_tw[1][1]}; "
+      f"{len(miss_)} player-matches without the defending row (best case for any of them: {worst} tackles won)")
+nbad += int(top_km[0][0][0] != "RODRI" or top_tw[0][0][0] != "RODRI" or worst >= top_tw[0][1] or len({r["match"] for r in acts9}) != 104)
+bad += nbad
+
 print("\n" + (f"PROBLEMS: {bad}" if bad else "ALL CHECKS PASSED"))
 sys.exit(1 if bad else 0)

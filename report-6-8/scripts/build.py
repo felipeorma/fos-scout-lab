@@ -292,11 +292,16 @@ def read_notes(extra=""):
 def slides_2_to_5():
     n6, n8 = len(sc[("wc", 6)]), len(sc[("wc", 8)])
     c6, c8 = len(sc[("cpl", 6)]), len(sc[("cpl", 8)])
+    _all_a = pd.read_csv(os.path.join(D, "fifa_player_actions.csv"))
+    _all_p = pd.read_csv(os.path.join(D, "fifa_player_physical.csv"))
+    _tw = _all_a.groupby(["player", "team"])["tackles_won"].sum().sort_values(ascending=False)
+    _km = (_all_p.groupby(["player", "team"])["total_m"].sum() / 1000).sort_values(ascending=False)
+    assert _all_a["match"].nunique() == 104 and _tw.index[0] == ("RODRI", "Spain") and _tw.iloc[0] - _tw.iloc[1] >= 5 and _km.index[0] == ("RODRI", "Spain") and _km.iloc[0] - _km.iloc[1] >= 5
     hr = _hl.loc["Rodri"]
     fa, fc, fp, ft_, fk_ = (f0(hr["pass_att"], "fifa rodri pass att"), f0(hr["pass_comp"], "fifa rodri pass comp"), f1(hr["pass_pct"], "fifa rodri pass pct"),
                             f0(hr["tackles_won"], "fifa rodri tackles won"), f1(hr["total_km"], "fifa rodri km"))
-    physical = X(f"<li><b>Rodri in FIFA's match reports (8 matches):</b> {fa} passes attempted, {fc} completed ({fp}%), {ft_} tackles won and {fk_} km covered*.</li>",
-                 f"<li><b>Rodri en los informes de FIFA (8 partidos):</b> {fa} pases intentados, {fc} completados ({fp}%), {ft_} entradas ganadas y {fk_} km recorridos*.</li>")
+    physical = X(f"<li><b>Rodri in FIFA's match reports (8 matches):</b> {fa} passes attempted, {fc} completed ({fp}%), {ft_} tackles won and {fk_} km covered*, the most of the tournament in both.</li>",
+                 f"<li><b>Rodri en los informes de FIFA (8 partidos):</b> {fa} pases intentados, {fc} completados ({fp}%), {ft_} entradas ganadas y {fk_} km recorridos*, lo más alto del torneo en ambas cosas.</li>")
     gaps_ = (_hl["pass_pct"] - _hl["smrt_pass_pct"])
     assert gaps_.min() > 2 and gaps_.max() < 8
     star = X(f" *FIFA post-match summary reports. FIFA counts completed passes more generously than SmrtStats (Rodri {fp}% against {f1(float(hr['smrt_pass_pct']), 'smrtstats rodri pass pct')}%; across the nine elite players the difference is {f1(gaps_.min(), 'fifa-smrt gap min')}–{f1(gaps_.max(), 'fifa-smrt gap max')} points), so every comparison with Cavalry uses SmrtStats on both sides.",
