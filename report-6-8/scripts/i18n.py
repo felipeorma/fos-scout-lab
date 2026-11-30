@@ -5,14 +5,14 @@ LANG = os.environ.get("REPORT_LANG", "es")
 assert LANG in ("es", "en"), LANG
 
 CORNER_LABEL = {
-    "en": {"technical": "Technical / tactical", "physical": "Physical", "mental": "Mental", "social": "Social"},
-    "es": {"technical": "Técnico / táctico", "physical": "Físico", "mental": "Mental", "social": "Social"},
+    "en": {"technical": "Technical / tactical", "physical": "Physical", "mental": "Mental", "social": "Connection"},
+    "es": {"technical": "Técnico / táctico", "physical": "Físico", "mental": "Mental", "social": "Conexión"},
 }
 CORNER_DESC = {
     "en": {"technical": "passing, progression, reading the game", "physical": "duels and ball recovery",
-           "mental": "composure under pressure", "social": "involvement in the team's possession"},
+           "mental": "composure under pressure", "social": "how much the player takes part in the team's play"},
     "es": {"technical": "pase, progresión y lectura del juego", "physical": "duelos y recuperación del balón",
-           "mental": "serenidad bajo presión", "social": "participación en la posesión del equipo"},
+           "mental": "serenidad bajo presión", "social": "cuánto participa en el juego del equipo"},
 }
 # full metric labels (slides 6 / 7) - football language, not data language
 LABEL = {

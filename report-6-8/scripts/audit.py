@@ -15,7 +15,7 @@ import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import charts  # noqa: E402
 import i18n  # noqa: E402
-from spec import CAVALRY, CORNERS, ELITE_MIN_MINS, ELITE_N_EXTRA, METRICS, WC  # noqa: E402
+from spec import CAVALRY, CORNERS, ELITE_MIN_MINS, ELITE_N_EXTRA, EXCLUDE_ELITE, METRICS, WC  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, "data")
@@ -127,7 +127,7 @@ def elite_ids(role, min_mins=ELITE_MIN_MINS, drop=(), pool_excl=(), n_extra=None
     pool = pool[~pool["id"].isin(pool_excl)].copy()
     pool["comp"] = composite(pool, role, drop)
     anchor = WC["rodri"] if role == 6 else WC["vitinha"]
-    elig = pool[(pool["mins"] >= min_mins) & (~pool["id"].isin([WC["rodri"], WC["vitinha"], WC["lisandro"]]))]
+    elig = pool[(pool["mins"] >= min_mins) & (~pool["id"].isin([WC["rodri"], WC["vitinha"], WC["lisandro"], *EXCLUDE_ELITE]))]
     top = elig.sort_values("comp", ascending=False)
     n_extra = n_extra or ELITE_N_EXTRA[role]
     return [anchor] + list(top["id"].head(n_extra)), top

@@ -11,8 +11,8 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
-from spec import (CAVALRY, CORNERS, CPL_TOP_N, ELITE_MIN_MINS, ELITE_N_EXTRA, METRICS,  # noqa: E402
-                  SMALL_SAMPLE_MINS, WC)
+from spec import (CAVALRY, CORNERS, CPL_TOP_N, ELITE_MIN_MINS, ELITE_N_EXTRA, EXCLUDE_ELITE,  # noqa: E402
+                  METRICS, SMALL_SAMPLE_MINS, WC)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, "data")
@@ -66,7 +66,7 @@ anchor = {6: WC["rodri"], 8: WC["vitinha"]}
 for role in (6, 8):
     wc = scored[("wc", role)]
     elig = wc[(wc["mins"] >= ELITE_MIN_MINS)
-              & (~wc["id"].isin([WC["rodri"], WC["vitinha"], WC["lisandro"]]))]
+              & (~wc["id"].isin([WC["rodri"], WC["vitinha"], WC["lisandro"], *EXCLUDE_ELITE]))]
     top = elig.sort_values("composite", ascending=False).head(ELITE_N_EXTRA[role])
     anc = wc[wc["id"] == anchor[role]]
     assert len(anc) == 1

@@ -5,7 +5,7 @@ CORNER_LABEL = {
     "technical": "Technical / tactical",
     "physical": "Physical",
     "mental": "Mental",
-    "social": "Social",
+    "social": "Connection",
 }
 CORNER_COLOR = {
     "technical": "#257de0",
@@ -80,6 +80,7 @@ SHORT = {
     "ft_recoveries": "Final-third\nrecoveries",
 }
 
+EXCLUDE_ELITE = {366509: "Ime Okon"}  # left out of the elite by decision (402 min only); the next best by composite enters
 ELITE_MIN_MINS = 400
 ELITE_N_EXTRA = {6: 4, 8: 4}  # besides Rodri / Vitinha ("Rodri + 3-4 others")
 CPL_TOP_N = 3  # best CPL players of the role used as comparators, besides the assigned Cavalry players

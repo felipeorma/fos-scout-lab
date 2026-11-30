@@ -10,7 +10,7 @@ from scipy.stats import percentileofscore
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import i18n  # noqa: E402
-from spec import CAVALRY, CPL_TOP_N, ELITE_N_EXTRA, METRICS, WC  # noqa: E402
+from spec import CAVALRY, CPL_TOP_N, ELITE_N_EXTRA, EXCLUDE_ELITE, METRICS, WC  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, "data")
@@ -62,7 +62,7 @@ for key, p in CAVALRY.items():
     print(f"  {p['name']:<18} composite {comp:6.2f} vs file {num(prof[key]['composite']):6.2f} {'OK' if ok else 'MISMATCH'}")
 for role, anchor in ((6, WC["rodri"]), (8, WC["vitinha"])):
     pool = wc[role]
-    cands = [r for r in pool if num(r["mins"]) >= 400 and int(r["id"]) not in (WC["rodri"], WC["vitinha"], WC["lisandro"])]
+    cands = [r for r in pool if num(r["mins"]) >= 400 and int(r["id"]) not in (WC["rodri"], WC["vitinha"], WC["lisandro"], *EXCLUDE_ELITE)]
     cands.sort(key=lambda r: -composite(pool, r, role))
     el = [next(r for r in pool if int(r["id"]) == anchor)] + cands[: ELITE_N_EXTRA[role]]
     same = [r["name"] for r in el] == [r["name"] for r in rd(f"elite_{role}.csv")]
