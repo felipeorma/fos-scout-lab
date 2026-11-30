@@ -284,3 +284,17 @@ body{font-family:'DM Sans',sans-serif;color:var(--ink);font-size:15px;line-heigh
 .gd .gt{font-size:19px;margin-bottom:3px}
 .gd img{height:226px}
 .s6 .step>div:last-child{flex:1;min-width:0}
+
+/* v4: photos on the gap slides, plain-language header */
+.av.xs{width:26px;height:26px;font-size:11px;box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px rgba(19,33,58,.2)}
+.strip .elite{padding:3px 12px 3px 4px;gap:7px}
+.strip .pl{gap:8px}
+.avw .av{box-shadow:0 0 0 2.5px var(--pc)}
+.dt.ph{background:#fff;overflow:hidden;width:32px;height:32px;box-shadow:0 0 0 3px var(--pc),0 2px 7px rgba(19,33,58,.35)}
+.dt.ph img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.pan .ph .vh{margin-left:auto;font-size:10.5px;font-weight:700;letter-spacing:.05em;color:var(--muted);text-transform:uppercase}
+.note b{font-weight:700;color:var(--ink)}
+.strip{gap:12px}.strip .grp{gap:6px}.strip .elite{font-size:12.5px;padding:3px 9px 3px 4px;gap:5px}.strip .lab{letter-spacing:.08em}
+.dv{grid-template-rows:27px 27px}.vals{grid-template-rows:27px 27px}
+.gd{align-items:flex-start;padding:10px 14px}.gd img{height:206px;margin-top:6px}
+.gd ul{font-size:11.6px;line-height:1.3}.gd .cap{font-size:11px}
