@@ -96,7 +96,7 @@ src = open(os.path.join(ROOT, f"report_{LANG}.html"), encoding="utf-8").read()
 src = re.sub(r"<style.*?</style>|<script.*?</script>|<head>.*?</head>", " ", src, flags=re.S)
 text = html.unescape(re.sub(r"<[^>]+>", " ", src))
 WL = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "12", "29", "30", "50", "100", "200", "270", "400", "800", "900",
-      "2026", "1662", "70", "0", "4-3-3", "360"}  # 360 = name of the StatsBomb 360 product, not a figure
+      "2026", "1662", "70", "0", "4-3-3", "360", "600"}  # 360 = name of the StatsBomb 360 product, not a figure
 found = re.findall(i18n.token_regex(LANG), text)
 unknown = sorted({t for t in found if t not in facts and t not in WL})
 print(f"  {len(found)} numeric tokens, {len(set(found))} distinct; not recorded as facts: {unknown or 'none'}")
@@ -264,6 +264,133 @@ for r in rd("fifa_checks.csv"):
     if not ok:
         print("  CHECK FAILED", r["check"], r["fifa"], r["other"])
 print(f"  FIFA aggregates (8 teams x 7 values, 9 players x 4 values) recomputed from the parsed rows, appearances vs SmrtStats, Rodri vs the published 71.17 km: {nbad} problems")
+bad += nbad
+
+print("\n== 7. Tidier comparison: World Cup ranking, elite-definition ranges, ball adjustment (independent recomputation)")
+import numpy as np  # noqa: E402
+from scipy.stats import percentileofscore, rankdata  # noqa: E402
+nbad = 0
+rkc = rd("wc_rank.csv")
+pool_v = {}
+for role in (6, 8):
+    pool_v[role] = rd(f"wc_pool{role}.csv")
+nrk = 0
+for r in rkc:
+    role = int(r["role"])
+    m = next(x for x in METRICS[role] if x["key"] == r["metric"])
+    cpl_row = next(x for x in rd(f"cpl_pool{role}.csv") if int(x["id"]) == CAVALRY[r["key"]]["id"])
+    v = per90(cpl_row, m)
+    if abs(v - num(r["cpl_value"])) > 1e-6:
+        nbad += 1
+    for thr in (270, 400, 600):
+        xs = [per90(x, m) for x in pool_v[role] if num(x["mins"]) >= thr]
+        p_ = percentileofscore(xs, v, kind="mean")
+        p_ = 100 - p_ if m["invert"] else p_
+        nrk += 1
+        if abs(p_ - num(r[f"pct_{thr}"])) > 1e-6:
+            nbad += 1
+            print("  RANK MISMATCH", r["key"], r["metric"], thr, p_, r[f"pct_{thr}"])
+    shown = i18n.fmt(num(r["pct_270"]), 0, LANG)
+    if shown not in facts:
+        nbad += 1
+        print("  RANK NOT ON THE SLIDE", r["key"], r["metric"], shown)
+print(f"  World Cup ranking: {nrk} percentiles recomputed with scipy percentileofscore (mean of strict and weak), and the 48 shown on the profile slides: {nbad} problems")
+
+
+def composite_ind(pool, role, drop=()):
+    cols = []
+    for m in METRICS[role]:
+        if m["key"] in drop:
+            continue
+        x = np.array([per90(r, m) for r in pool])
+        x = -x if m["invert"] else x
+        cols.append((rankdata(x) - 0.5) / len(x) * 100)
+    return np.mean(cols, axis=0)
+
+
+def elite_ind(role, thr=400, drop=(), n_extra=None, excl=()):
+    pool = pool_v[role]
+    comp = composite_ind(pool, role, drop)
+    anchor = WC["rodri"] if role == 6 else WC["vitinha"]
+    order = sorted(range(len(pool)), key=lambda i: -comp[i])
+    ids = [anchor]
+    for i in order:
+        pid = int(pool[i]["id"])
+        if num(pool[i]["mins"]) >= thr and pid not in (WC["rodri"], WC["vitinha"], WC["lisandro"], *EXCLUDE_ELITE, *excl):
+            ids.append(pid)
+        if len(ids) == 1 + (n_extra or ELITE_N_EXTRA[role]):
+            break
+    return ids
+
+
+def gap_ind(role, ids, adjust=None):
+    by = {int(r["id"]): r for r in pool_v[role]}
+    out = {}
+    for key, p in CAVALRY.items():
+        if p["role"] != role:
+            continue
+        cr = next(x for x in rd(f"cpl_pool{role}.csv") if int(x["id"]) == p["id"])
+        g = []
+        for m in METRICS[role]:
+            ev = [per90(by[i], m) for i in ids]
+            v = per90(cr, m)
+            if adjust and m["key"] in ("passes", "prog_passes", "halfspace_prog", "passes_into_box", "key_passes", "prog_received", "losses"):
+                ev = [e * 50 / adjust[i] for e, i in zip(ev, ids)]
+                v = v * 50 / adjust["cav"]
+            elif adjust and m["key"] in ("interceptions", "recoveries", "ft_recoveries"):
+                ev = [e * 50 / (100 - adjust[i]) for e, i in zip(ev, ids)]
+                v = v * 50 / (100 - adjust["cav"])
+            e = sum(ev) / len(ev)
+            g.append(e / v * 100 if m["invert"] else v / e * 100)
+        out[key] = g
+    return out
+
+
+V = [{}, dict(n6=3), dict(), dict(drop=("aerial_pct",), only=6), dict(drop=("losses",)), dict(thr=600), dict(thr=270),
+     dict(drop=("pass_pct", "duels_pct", "aerial_pct", "passes_into_duel_pct", "poss_involved_pct"))]
+typ = {k: [] for k in CAVALRY}
+for v in V:
+    for role in (6, 8):
+        kw = {}
+        if "thr" in v:
+            kw["thr"] = v["thr"]
+        if "drop" in v and v.get("only", role) == role:
+            kw["drop"] = v["drop"]
+        if v.get("n6") and role == 6:
+            kw["n_extra"] = v["n6"]
+        for key, g in gap_ind(role, elite_ind(role, **kw)).items():
+            typ[key].append(float(np.median(g)))
+gr = {r["key"]: r for r in rd("gap_ranges.csv")}
+for k in CAVALRY:
+    for col, val in (("typical_baseline", typ[k][0]), ("typical_min", min(typ[k])), ("typical_max", max(typ[k]))):
+        if abs(val - num(gr[k][col])) > 1e-6:
+            nbad += 1
+            print("  RANGE MISMATCH", k, col, val, gr[k][col])
+    if i18n.fmt(min(typ[k]), 0, LANG) not in facts or i18n.fmt(max(typ[k]), 0, LANG) not in facts:
+        nbad += 1
+        print("  RANGE NOT ON THE SLIDE", k)
+print("  Typical level and its range under 8 definitions of the elite, recomputed with another implementation: done")
+teamposs = {r["team"]: num(r["poss_pct_mean"]) for r in rd("raw_team_style.csv")}
+et = {"Rodri": "Spain", "Leandro Paredes": "Argentina", "Joshua Kimmich": "Germany", "Sander Berge": "Norway", "Granit Xhaka": "Switzerland", "Vitinha": "Portugal",
+      "Pedri": "Spain", "Stephen Eustaquio": "Canada", "Elliot Anderson": "England"}
+nm_ = {int(r["id"]): r["name"] for role in (6, 8) for r in pool_v[role]}
+ga = {(r["key"], r["metric"]): r for r in rd("gap_adjusted.csv")}
+nadj = 0
+for role in (6, 8):
+    ids = [int(r["id"]) for r in rd(f"elite_{role}.csv")]
+    adj = {i: teamposs[et[nm_[i]]] for i in ids}
+    adj["cav"] = teamposs["Cavalry FC"]
+    g = gap_ind(role, ids, adj)
+    for key, vals_ in g.items():
+        for m, x in zip(METRICS[role], vals_):
+            nadj += 1
+            if abs(x - num(ga[(key, m["key"])]["gap_adjusted"])) > 1e-6:
+                nbad += 1
+                print("  ADJUSTED MISMATCH", key, m["key"], x, ga[(key, m["key"])]["gap_adjusted"])
+            if m["key"] in ("passes", "recoveries") and i18n.fmt(x, 0, LANG) not in facts:
+                nbad += 1
+                print("  ADJUSTED NOT ON THE SLIDE", key, m["key"], x)
+print(f"  Ball adjustment: {nadj} player-metric gaps recomputed independently: {nbad} problems in this section")
 bad += nbad
 
 print("\n" + (f"PROBLEMS: {bad}" if bad else "ALL CHECKS PASSED"))

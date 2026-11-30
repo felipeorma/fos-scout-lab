@@ -96,7 +96,7 @@ tp, th = rx.findall(ptxt), rx.findall(htxt)
 only_pdf = [t for t in sorted(set(tp) - set(th)) if t not in ("68", "0", "1")]  # '68' = giant 6 and 8 on the cover; '0','1' = letter-spaced "100"
 only_html = sorted(set(th) - set(tp))
 print(f"  pages: {pages}; numeric tokens PDF {len(tp)} vs HTML {len(th)}; only in PDF {only_pdf or 'none'}; only in HTML {only_html or 'none'}")
-if pages != 11 or only_pdf or only_html:
+if pages != 12 or only_pdf or only_html:
     flag(f"PDF mismatch: pages={pages} {only_pdf} {only_html}")
 
 # ---------------------------------------------------------------------------------------------
