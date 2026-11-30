@@ -67,3 +67,21 @@
 .vis-calor td { height: 34px; border-radius: var(--radius-s); color: var(--ink); background: color-mix(in srgb, var(--acento, #e8652e) calc(var(--p) * 0.92%), var(--paper)); font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; }
 .vis-calor td[data-vacio] { color: var(--muted); background: transparent; font-weight: 400; }
 @media (max-width: 720px) { .vis-barras li { grid-template-columns: 20px 1fr 72px; } .vis-barras .vis-pista-barra { grid-column: 2 / -1; } }
+
+/* ---- Contraste: hoja oscura dentro de una interfaz clara, y cifras de color sobre papel oscuro ----
+   El marco de la vista previa (.report-preview-wrap) seguía en azul oscuro en el tema claro de la
+   interfaz, con la tinta oscura de ese tema encima: la barra de filtros y la píldora de temporada
+   quedaban ilegibles. En claro, el marco es claro; la hoja, oscura o clara, va encima. */
+.app-shell[data-tema="claro"] .report-preview-wrap { border-color: var(--line); background: color-mix(in srgb, var(--ink) 4%, var(--paper)); box-shadow: var(--elev-1); }
+/* Goles y asistencias en una hoja oscura: los mismos tonos, aclarados para que lleguen a 4,5:1. */
+.jordhy-report[data-oscuro] .dossier-stat.goals strong { color: color-mix(in srgb, #e5202f 78%, #fff); }
+.jordhy-report[data-oscuro] .dossier-stat.assists strong { color: color-mix(in srgb, #9e07ae 52%, #fff); }
+/* Las iniciales de relleno (sin foto ni escudo) en papel claro: un azul que se lea. */
+.jordhy-report:not([data-oscuro]) .dossier-club-fallback { color: color-mix(in srgb, var(--report-ink) 62%, var(--report-paper)); }
+/* Tema claro: textos de apoyo que quedaban casi invisibles sobre blanco. */
+.app-shell[data-tema="claro"] .temporadas-chips-nota.aviso { color: #9a5b00; }
+.app-shell[data-tema="claro"] .similarity-note-editor label > span, .app-shell[data-tema="claro"] .similarity-note-editor label > small { color: var(--muted); }
+.app-shell[data-tema="claro"] .report-preview-wrap .pie-datos { color: var(--muted); }
+.app-shell[data-tema="claro"] .escudo-vacio { color: color-mix(in srgb, var(--ink) 70%, var(--paper)); background: color-mix(in srgb, var(--ink) 10%, var(--paper)); }
+.app-shell[data-tema="claro"] .similarity-note-editor :is(small, p) { color: var(--muted); }
+.app-shell[data-tema="claro"] .pie-datos:not(.jordhy-report .pie-datos) { color: var(--muted); }
