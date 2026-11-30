@@ -388,3 +388,21 @@ body{font-family:'DM Sans',sans-serif;color:var(--ink);font-size:15px;line-heigh
 .sb2.ph2 .trow{grid-template-columns:250px repeat(2,1fr);gap:16px}
 .sb2.ph2 .tt small{font-size:10.5px}
 .sb2.ph2 .tt .photo{width:30px;height:30px;font-size:13px;flex:none}
+
+/* --- plain "how far" slide --- */
+.s7team .tbody.s3body{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;height:410px;top:128px;bottom:auto}
+.c3{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:9px}
+.c3h{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.c3h .photo{width:52px;height:52px;font-size:20px;flex:none}
+.c3h b{font-family:'Anton';font-weight:400;font-size:21px;letter-spacing:.02em;text-transform:uppercase;display:block;line-height:1.05}
+.c3h small{color:var(--muted);font-size:12.5px}
+.c3q{font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:6px;line-height:1.25}
+.c3n{display:flex;align-items:baseline;gap:8px}
+.c3n b{font-family:'Barlow Condensed';font-size:62px;line-height:1;font-weight:700}
+.c3n span{font-size:14px;color:var(--muted)}
+.c3r{font-size:13px;color:var(--muted);line-height:1.3;margin-top:14px}
+.tb.rb i.tk100{position:absolute;top:-5px;bottom:-5px;width:0;border-left:2px solid var(--ink);background:none;border-radius:0}
+.tb.rb em.tl{position:absolute;top:14px;transform:translateX(-50%);font-style:normal;font-size:10.5px;color:var(--muted);white-space:nowrap}
+.s3n{position:absolute;left:56px;right:56px;top:566px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.s3n .tn p{font-size:15px;line-height:1.45}
+.s3n .tn h4{font-size:19px}

@@ -731,86 +731,53 @@ def profile_slide(num, role, keys):
 # Slide 11 — three readings of "how far from the elite"
 # ======================================================================================
 def slide_three(num):
-    S = "three readings"
+    """Plain version: one question, one answer per player, three short notes."""
+    S = "how far"
     keys = list(CAVALRY)
     med = lambda col, k: float(RK[RK["key"] == k][col].median())  # noqa: E731
     typ = {k: GR.loc[k] for k in keys}
-    adj = {k: float(GA[GA["key"] == k]["gap_adjusted"].median()) for k in keys}
     rk = {k: (med("pct_270", k), min(med("pct_270", k), med("pct_400", k), med("pct_600", k)), max(med("pct_270", k), med("pct_400", k), med("pct_600", k))) for k in keys}
-    # claims, checked in code
     vol = GA[GA["volume"]]
     pas = vol[vol["metric"] == "passes"].set_index("key")
     rec_ = vol[vol["metric"] == "recoveries"].set_index("key")
+    wcp, cvp = TS.loc[[t for t, _ in WC_TEAMS], "possession_pct"], float(TS.loc["Cavalry FC", "possession_pct"])
+    # every claim below must hold in the data, otherwise the build stops
     assert pas["gap_adjusted"].min() > pas["gap_raw"].max() and 45 <= pas["gap_raw"].min() and pas["gap_adjusted"].max() <= 70
     assert (rec_["gap_adjusted"] < rec_["gap_raw"]).all() and rec_["gap_adjusted"].max() < 100 and rec_["gap_raw"].min() >= 90
-    assert all(v[1] >= 20 and v[2] <= 55 for v in rk.values())
-    assert all(typ[k]["typical_min"] > 65 and typ[k]["typical_max"] < 95 for k in keys)
-
-    def cell(val, lo, hi, scale, suffix, lab_lo=None, lab_hi=None, show_range=True):
-        a, b = scale
-        pt = _dot(val, a, b)
-        rng = ""
-        if show_range:
-            l, h = _dot(lo, a, b), _dot(hi, a, b)
-            rng = f'<i class="rng" style="left:{l:.0f}%;width:{max(h - l, 1):.0f}%"></i>'
-        rtxt = (f'<span class="rg">{X("from", "de")} {f0(lo, S)} {X("to", "a")} {f0(hi, S)}{suffix}</span>' if show_range else f'<span class="rg">&nbsp;</span>')
-        return f'<div class="tc"><b class="big">{f0(val, S)}{suffix}</b>{rtxt}<span class="tb rb">{rng}<i class="pt" style="left:{pt:.0f}%"></i></span></div>'
-
-    head = (f'<div class="tc"><b>{X("Against the elite", "Frente a la élite")}</b><i>{X("typical level; the range depends on how the elite is defined", "nivel típico; el rango cambia según cómo se defina la élite")}</i></div>'
-            f'<div class="tc"><b>{X("In the World Cup ranking", "En el ranking del Mundial")}</b><i>{X("typical place from 0 to 100; the range depends on the minutes required", "puesto típico de 0 a 100; el rango cambia según los minutos que se exijan")}</i></div>'
-            f'<div class="tc"><b>{X("Adjusted for the ball", "Ajustado por el balón")}</b><i>{X("typical level if their team had 50% of the ball", "nivel típico si su equipo tuviera el 50% del balón")}</i></div>')
-    rows = ""
+    assert all(40 <= v[0] <= 60 for v in rk.values()) and all(typ[k]["typical_min"] > 65 and typ[k]["typical_max"] < 95 for k in keys) and cvp < wcp.min()
+    cards = ""
     for k in keys:
         p = CAVALRY[k]
-        rows += (f'<div class="trow"><div class="tt">{photo(k)}<div><b>{p["name"]}</b><small>{X("No.", "N.º")} {p["role"]}</small></div></div>'
-                 + cell(float(typ[k]["typical_baseline"]), float(typ[k]["typical_min"]), float(typ[k]["typical_max"]), (50, 110), "%")
-                 + cell(rk[k][0], rk[k][1], rk[k][2], (0, 100), "")
-                 + cell(adj[k], adj[k], adj[k], (50, 110), "%", show_range=False) + "</div>")
-    top = f'<div class="tpanel top3"><div class="trow thead t3"><div class="tt"></div>{head}</div>{rows}</div>'
-
-    def dumb(role, title):
-        ks = [k for k in keys if CAVALRY[k]["role"] == role]
-        ms = [m["key"] for m in METRICS[role] if m["key"] in set(vol["metric"])]
-        hd = "".join(f'<div class="tc"><b>{CAVALRY[k]["name"].split()[-1]}</b></div>' for k in ks)
-        rws = ""
-        for m in ms:
-            cs = ""
-            for i, k in enumerate(ks):
-                r = vol[(vol["key"] == k) & (vol["metric"] == m)].iloc[0]
-                g0, g1 = float(r["gap_raw"]), float(r["gap_adjusted"])
-                x0, x1 = 3 + min(g0, 200) / 200 * 94, 3 + min(g1, 200) / 200 * 94
-                lo, hi_ = min(x0, x1), max(x0, x1)
-                cs += (f'<div class="tc"><span class="tb dd"><i class="ax"></i><i class="seg" style="left:{lo:.1f}%;width:{hi_ - lo:.1f}%"></i>'
-                       f'<i class="d0" style="left:{x0:.1f}%"></i><i class="d1" style="left:{x1:.1f}%;background:{BAR_COLOR[i]}"></i></span>'
-                       f'<b class="dv2">{f0(g0, S)} → {f0(g1, S)}%</b></div>')
-            rws += f'<div class="trow"><div class="tt"><div><b>{LABEL[LANG][m]}</b></div></div>{cs}</div>'
-        return (f'<div class="tpanel"><div class="th"><h3>{title}</h3><span>{X("○ without adjusting → ● adjusted, % of the elite level", "○ sin ajustar → ● ajustado, % del nivel de la élite")}</span></div>'
-                f'<div class="trow thead t2"><div class="tt"></div>{hd}</div>{rws}</div>')
-
-    bottom = f'<div class="bot3">{dumb(6, X("The 6s: what changes when adjusting", "Los 6: qué cambia al ajustar"))}{dumb(8, X("The 8s: what changes when adjusting", "Los 8: qué cambia al ajustar"))}</div>'
-    lo_t, hi_t = min(typ[k]["typical_min"] for k in keys), max(typ[k]["typical_max"] for k in keys)
-    b0 = [round(float(typ[k]["typical_baseline"])) for k in keys]
-    note = X(
-        f'<b>Reading:</b> against the five best, the four players are at {f0(min(b0), S)}–{f0(max(b0), S)}% of the elite level ({f0(lo_t, S)}–{f0(hi_t, S)}% depending on how the elite is defined). '
-        f'Against all the World Cup players of their position they would sit in the middle of the table or below (typical place {f0(min(v[0] for v in rk.values()), S)}–{f0(max(v[0] for v in rk.values()), S)}; '
-        f'{f0(min(v[1] for v in rk.values()), S)}–{f0(max(v[2] for v in rk.values()), S)} depending on the minutes required). '
-        f'Adjusting for the ball raises passing volume (from {f0(pas["gap_raw"].min(), S)}–{f0(pas["gap_raw"].max(), S)}% to {f0(pas["gap_adjusted"].min(), S)}–{f0(pas["gap_adjusted"].max(), S)}%) and lowers recoveries '
-        f'(from {f0(rec_["gap_raw"].min(), S)}–{f0(rec_["gap_raw"].max(), S)}% to {f0(rec_["gap_adjusted"].min(), S)}–{f0(rec_["gap_adjusted"].max(), S)}%): the elite teams have the ball more, so they defend less time.',
-        f'<b>Lectura:</b> frente a los cinco mejores, los cuatro jugadores están al {f0(min(b0), S)}–{f0(max(b0), S)}% del nivel de la élite ({f0(lo_t, S)}–{f0(hi_t, S)}% según cómo se defina la élite). '
-        f'Frente a todos los jugadores del Mundial de su posición quedarían hacia la mitad de la tabla o por debajo (puesto típico {f0(min(v[0] for v in rk.values()), S)}–{f0(max(v[0] for v in rk.values()), S)}; '
-        f'{f0(min(v[1] for v in rk.values()), S)}–{f0(max(v[2] for v in rk.values()), S)} según los minutos que se exijan). '
-        f'Ajustar por el balón sube el volumen de pases (de {f0(pas["gap_raw"].min(), S)}–{f0(pas["gap_raw"].max(), S)}% a {f0(pas["gap_adjusted"].min(), S)}–{f0(pas["gap_adjusted"].max(), S)}%) y baja las recuperaciones '
-        f'(de {f0(rec_["gap_raw"].min(), S)}–{f0(rec_["gap_raw"].max(), S)}% a {f0(rec_["gap_adjusted"].min(), S)}–{f0(rec_["gap_adjusted"].max(), S)}%): los equipos de élite tienen más el balón y defienden menos tiempo.')
-    body = f'<div class="content tbody s3body">{top}{bottom}</div><div class="s3note">{note}</div>'
-    ftr = X("Against the elite = player ÷ average of the five elite players, median of the 12 measures; range = the baseline plus seven other reasonable definitions of the elite (e.g. 600+ minutes, without % measures). "
-            "World Cup ranking = share of the World Cup players of the role (270+ minutes; 400+ and 600+ for the range) that the player's figure beats, median of the 12 measures (ball losses: fewer is better). "
-            "Adjusted for the ball: ball measures × 50 ÷ team possession %, defensive measures × 50 ÷ (100 − team possession %), for the elite players' national teams and for Cavalry; a simple linear adjustment that ignores style and opponent.",
-            "Frente a la élite = jugador ÷ promedio de los cinco jugadores de élite, mediana de las 12 medidas; rango = la definición base más otras siete razonables de la élite (p. ej. 600+ minutos, sin medidas en %). "
-            "Ranking del Mundial = proporción de jugadores del Mundial de su posición (270+ minutos; 400+ y 600+ para el rango) a los que supera la cifra del jugador, mediana de las 12 medidas (pérdidas de balón: menos es mejor). "
-            "Ajustado por el balón: medidas con balón × 50 ÷ % de posesión del equipo, medidas defensivas × 50 ÷ (100 − % de posesión), con las selecciones de los jugadores de élite y con Cavalry; un ajuste lineal simple que no considera estilo ni rival.")
-    return frame(num, X("How far from the elite? Three readings", "¿Qué tan lejos de la élite? Tres lecturas"), body, "s7team", ftr=ftr,
-                 sub='<div class="sub">' + X("The same question answered three ways, all with SmrtStats data in both leagues", "La misma pregunta respondida de tres maneras, todas con datos de SmrtStats en ambas ligas") + "</div>")
-
+        base, lo, hi = float(typ[k]["typical_baseline"]), float(typ[k]["typical_min"]), float(typ[k]["typical_max"])
+        a, b = 40, 120
+        band = f'<i class="rng" style="left:{_dot(lo, a, b):.0f}%;width:{max(_dot(hi, a, b) - _dot(lo, a, b), 1):.0f}%"></i>'
+        cards += (f'<div class="c3"><div class="c3h">{photo(k)}<div><b>{p["name"]}</b><small>{X("No.", "N.º")} {p["role"]}</small></div></div>'
+                  f'<div class="c3q">{X("Against the five best of the World Cup", "Frente a los cinco mejores del Mundial")}</div>'
+                  f'<div class="c3n"><b>{f0(base, S)}%</b><span>{X("of their level", "de su nivel")}</span></div>'
+                  f'<span class="tb rb">{band}<i class="tk100" style="left:{_dot(100, a, b):.0f}%"></i><em class="tl" style="left:{_dot(100, a, b):.0f}%">{X("matching the five", "igualar a los cinco")}</em><i class="pt" style="left:{_dot(base, a, b):.0f}%"></i></span>'
+                  f'<div class="c3r">{X("between", "entre")} {f0(lo, S)} {X("and", "y")} {f0(hi, S)}% {X("depending on how the five are chosen", "según cómo se elijan los cinco")}</div>'
+                  f'<div class="c3q">{X("Among all World Cup players of the position", "Entre todos los del Mundial de su posición")}</div>'
+                  f'<div class="c3n"><b>{f0(rk[k][0], S)}</b><span>{X("out of 100: the middle of the table", "de 100: la mitad de la tabla")}</span></div></div>')
+    notes = X(
+        f'<div class="tn"><h4>Against the five best</h4><p>The four players are at {f0(min(float(typ[k]["typical_baseline"]) for k in keys), S)}–{f0(max(float(typ[k]["typical_baseline"]) for k in keys), S)}% of the elite level; 100% would be matching them. '
+        f'Choosing the five in other reasonable ways gives between {f0(min(typ[k]["typical_min"] for k in keys), S)} and {f0(max(typ[k]["typical_max"] for k in keys), S)}%.</p></div>'
+        f'<div class="tn"><h4>Against the whole World Cup</h4><p>If they played the World Cup, their numbers would sit around the middle of the table of their position (place {f0(min(v[0] for v in rk.values()), S)}–{f0(max(v[0] for v in rk.values()), S)} out of 100), not among the best.</p></div>'
+        f'<div class="tn"><h4>Part of the gap is the team</h4><p>Cavalry has the ball {f0(cvp, S)}% of the time; the elite teams, {f0(wcp.min(), S)}–{f0(wcp.max(), S)}%. Adjusting for that, passing volume rises from {f0(pas["gap_raw"].min(), S)}–{f0(pas["gap_raw"].max(), S)}% to {f0(pas["gap_adjusted"].min(), S)}–{f0(pas["gap_adjusted"].max(), S)}% '
+        f'of the elite and ball recoveries fall from {f0(rec_["gap_raw"].min(), S)}–{f0(rec_["gap_raw"].max(), S)}% to {f0(rec_["gap_adjusted"].min(), S)}–{f0(rec_["gap_adjusted"].max(), S)}%.</p></div>',
+        f'<div class="tn"><h4>Frente a los cinco mejores</h4><p>Los cuatro están al {f0(min(float(typ[k]["typical_baseline"]) for k in keys), S)}–{f0(max(float(typ[k]["typical_baseline"]) for k in keys), S)}% del nivel de la élite; 100% sería igualarlos. '
+        f'Eligiendo a los cinco de otras formas razonables, el resultado va de {f0(min(typ[k]["typical_min"] for k in keys), S)} a {f0(max(typ[k]["typical_max"] for k in keys), S)}%.</p></div>'
+        f'<div class="tn"><h4>Frente a todo el Mundial</h4><p>Si jugaran el Mundial, sus números quedarían hacia la mitad de la tabla de su posición (puesto {f0(min(v[0] for v in rk.values()), S)}–{f0(max(v[0] for v in rk.values()), S)} de 100), no entre los mejores.</p></div>'
+        f'<div class="tn"><h4>Parte de la diferencia es del equipo</h4><p>Cavalry tiene el balón el {f0(cvp, S)}% del tiempo; los equipos de élite, entre el {f0(wcp.min(), S)} y el {f0(wcp.max(), S)}%. Ajustando por eso, el volumen de pases sube del {f0(pas["gap_raw"].min(), S)}–{f0(pas["gap_raw"].max(), S)}% al {f0(pas["gap_adjusted"].min(), S)}–{f0(pas["gap_adjusted"].max(), S)}% '
+        f'de la élite y las recuperaciones bajan del {f0(rec_["gap_raw"].min(), S)}–{f0(rec_["gap_raw"].max(), S)}% al {f0(rec_["gap_adjusted"].min(), S)}–{f0(rec_["gap_adjusted"].max(), S)}%.</p></div>')
+    body = f'<div class="content tbody s3body">{cards}</div><div class="tnotes s3n">{notes}</div>'
+    ftr = X("Level against the five best = the middle value (median) of the player\'s 12 measures divided by the same measure of the five elite players. The range uses the usual definition plus seven other reasonable ones (for example 600+ minutes, or leaving out the % measures). "
+            "World Cup place = how many of every 100 World Cup players of the position (270+ minutes) the player\'s figure beats, median of the 12 measures (400+ and 600+ minutes give 25 to 52). "
+            "Adjusting for the ball brings the measures to a 50% share of possession: a simple adjustment that ignores style and opponent.",
+            "Nivel frente a los cinco mejores = valor central (mediana) de las 12 medidas del jugador dividido por el de los cinco jugadores de élite. El rango usa la definición habitual y otras siete razonables (por ejemplo 600+ minutos, o sin las medidas en %). "
+            "Puesto en el Mundial = a cuántos de cada 100 jugadores del Mundial de su posición (270+ minutos) supera la cifra del jugador, valor central de las 12 medidas (con 400+ y 600+ minutos sale entre 25 y 52). "
+            "Ajustar por el balón lleva las medidas a un 50% de posesión: un ajuste simple que no considera estilo ni rival.")
+    return frame(num, X("How far from the elite?", "¿Qué tan lejos de la élite?"), body, "s7team", ftr=ftr,
+                 sub='<div class="sub">' + X("One question, two answers for each player", "Una pregunta, dos respuestas para cada jugador") + "</div>")
 
 
 # ======================================================================================

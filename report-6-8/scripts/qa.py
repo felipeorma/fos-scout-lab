@@ -376,6 +376,7 @@ et = {"Rodri": "Spain", "Leandro Paredes": "Argentina", "Joshua Kimmich": "Germa
 nm_ = {int(r["id"]): r["name"] for role in (6, 8) for r in pool_v[role]}
 ga = {(r["key"], r["metric"]): r for r in rd("gap_adjusted.csv")}
 nadj = 0
+adj_seen = {}
 for role in (6, 8):
     ids = [int(r["id"]) for r in rd(f"elite_{role}.csv")]
     adj = {i: teamposs[et[nm_[i]]] for i in ids}
@@ -387,9 +388,17 @@ for role in (6, 8):
             if abs(x - num(ga[(key, m["key"])]["gap_adjusted"])) > 1e-6:
                 nbad += 1
                 print("  ADJUSTED MISMATCH", key, m["key"], x, ga[(key, m["key"])]["gap_adjusted"])
-            if m["key"] in ("passes", "recoveries") and i18n.fmt(x, 0, LANG) not in facts:
-                nbad += 1
-                print("  ADJUSTED NOT ON THE SLIDE", key, m["key"], x)
+            adj_seen.setdefault(m["key"], []).append(x)
+for mk in ("passes", "recoveries"):
+    for v_ in (min(adj_seen[mk]), max(adj_seen[mk])):
+        if i18n.fmt(v_, 0, LANG) not in facts:
+            nbad += 1
+            print("  ADJUSTED NOT ON THE SLIDE", mk, v_)
+for k_ in CAVALRY:
+    mpct = float(np.median([num(r["pct_270"]) for r in rkc if r["key"] == k_]))
+    if i18n.fmt(mpct, 0, LANG) not in facts:
+        nbad += 1
+        print("  TYPICAL WORLD CUP PLACE NOT ON THE SLIDE", k_, mpct)
 print(f"  Ball adjustment: {nadj} player-metric gaps recomputed independently: {nbad} problems in this section")
 bad += nbad
 
