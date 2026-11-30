@@ -22,7 +22,7 @@ export type ReportTheme = {
   /** Segundo color del acento: con él las mezclas (degradados, halo, aurora) pasan de un color a otro. */
   acento2?: string;
   /** Efecto de color de la hoja: plano (sin nada), brillo (halo del acento) o aurora (manchas de los dos acentos). */
-  efecto?: "plano" | "brillo" | "aurora";
+  efecto?: "plano" | "brillo" | "aurora" | "rayado";
 };
 
 /** Manchas de luz de los dos acentos en las esquinas de la hoja; más suaves sobre papel claro. */
@@ -72,6 +72,18 @@ export const NEGRO: ReportTheme = {
   oscuro: true, paperTop: "#131313", paperBottom: "#060606", faint: "#737373", track: "#262626", efecto: "plano",
 };
 
+/**
+ * Línea "Scouting": medida de la hoja de visuales de referencia (variables
+ * --accent #E8652E, --gold #F5C451, tinta #0A1B33 / #0B0F14, gris #5B6470 y
+ * #4A5B73, relleno rayado). Naranja con dorado como segundo acento, sobre
+ * blanco con tinta azul marino, o toda en marino. El relleno rayado es el
+ * efecto "rayado": diagonales finas sobre las barras.
+ */
+const SCOUTING: ReportTheme[] = [
+  { name: "Scouting", canvas: "#eef1f5", paper: "#ffffff", accent: "#e8652e", acento2: "#f5c451", ink: "#0a1b33", muted: "#5b6470", surface: "#f6f8fb", line: "#e2e7ee", dark: "#0a1b33", faint: "#66768c", track: "#e8ecf2", efecto: "rayado" },
+  { name: "Scouting Marino", canvas: "#050e1b", paper: "#0a1b33", accent: "#e8652e", acento2: "#f5c451", ink: "#f4f7fb", muted: "#a7b4c6", surface: "#10264a", line: "#1d3860", dark: "#050e1b", oscuro: true, paperTop: "#0f2444", paperBottom: "#081528", faint: "#66768c", track: "#1a3157", efecto: "rayado" },
+];
+
 /** Hojas con color y mezcla: cada una lleva dos acentos y un efecto. */
 const CON_MEZCLA: ReportTheme[] = [
   { name: "Neón", canvas: "#06090a", paper: "#0d1213", accent: "#c6ff3d", acento2: "#19e3c1", ink: "#f2fff6", muted: "#9bb3ab", surface: "#141c1d", line: "#223033", dark: "#06090a", oscuro: true, paperTop: "#141c1d", paperBottom: "#0a0f10", faint: "#6c8680", track: "#1d2a2c", efecto: "aurora" },
@@ -87,6 +99,7 @@ export const REPORT_THEMES: ReportTheme[] = [
   CLIENT_THEMES.cavalry,
   BLANCO,
   NEGRO,
+  ...SCOUTING,
   ...CON_MEZCLA,
   CAVALRY_CLARO,
   CLIENT_THEMES.maldonado,
@@ -117,7 +130,8 @@ export function reportThemeStyle(theme: ReportTheme) {
     "--report-on-accent": sobreAcento(theme.accent),
     "--report-mix": `linear-gradient(90deg, ${theme.accent}, ${a2})`,
     "--report-aurora": efecto === "aurora" ? aurora(theme.accent, a2, Boolean(theme.oscuro)) : nada,
-    "--report-glow-shadow": efecto === "plano" ? "none" : `0 0 0 1px color-mix(in srgb, ${theme.accent} 14%, transparent), 0 24px 70px -28px color-mix(in srgb, ${theme.accent} 45%, transparent)`,
+    "--report-hatch": efecto === "rayado" ? "repeating-linear-gradient(135deg, rgba(255,255,255,.38) 0 1.5px, transparent 1.5px 4.5px)" : "none",
+    "--report-glow-shadow": efecto === "plano" || efecto === "rayado" ? "none" : `0 0 0 1px color-mix(in srgb, ${theme.accent} 14%, transparent), 0 24px 70px -28px color-mix(in srgb, ${theme.accent} 45%, transparent)`,
     "--report-paper": theme.paper,
     "--report-accent": theme.accent,
     "--report-ink": theme.ink,
