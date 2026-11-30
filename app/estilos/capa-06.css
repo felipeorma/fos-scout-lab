@@ -1,0 +1,700 @@
+.comparison-pizza-linea-halo { fill: none; stroke: rgba(8, 8, 10, .75); stroke-width: 7; }
+.comparison-pizza-linea { fill: none; stroke: var(--comparison-target); stroke-width: 3.5; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.similarity-report-theme:not([data-oscuro]) .comparison-pizza-linea-halo { stroke: rgba(255, 255, 255, .85); }
+.comparison-pizza-disco { fill: #08080a; stroke: color-mix(in srgb, var(--report-ink) 10%, transparent); }
+.similarity-report-theme:not([data-oscuro]) .comparison-pizza-disco { fill: #122431; stroke: none; }
+.comparison-pizza-parecido { fill: #fff; font-family: var(--font-space-grotesk), sans-serif; font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+.comparison-pizza-parecido-label { fill: #9a9aa6; font-size: 8px; font-weight: 700; letter-spacing: .14em; }
+/* Las etiquetas, más grandes; las métricas donde se separan 20 puntos o más, a pleno, y el resto un punto más suave. */
+.comparison-pizza .comparison-radar-label { font-size: 12.5px; }
+.comparison-pizza .comparison-radar-metrica:not(.lejos) .comparison-radar-label { opacity: .78; }
+.comparison-radar-legend span { font-size: 9.5px; letter-spacing: .04em; }
+.comparison-radar-legend .target i { width: 16px; height: 3px; border-radius: 2px; background: var(--comparison-target); }
+.comparison-radar-legend .candidate i { width: 12px; height: 12px; border-radius: 2px 2px 6px 6px; background: linear-gradient(0deg, color-mix(in srgb, var(--comparison-candidate) 65%, #3a3a45), var(--comparison-candidate)); }
+.app-shell .comparison-pizza-cuna {
+  transform-origin: 400px 350px;
+  animation: radar-crece .5s var(--curva) both;
+}
+.app-shell .comparison-pizza-linea, .app-shell .comparison-pizza-linea-halo, .app-shell .comparison-pizza-objetivo { transform-origin: 400px 350px; animation: radar-crece .5s var(--curva) both; animation-delay: .08s; }
+
+@keyframes radar-crece {
+  from { transform: scale(.72); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell :is(.comparison-pizza-cuna, .comparison-pizza-linea, .comparison-pizza-linea-halo, .comparison-pizza-objetivo) { animation: none; }
+}
+
+/* Los campos que viven SOBRE el papel del informe llevan su propia tinta.
+   La regla general de más arriba —color: var(--ink) para todo campo— los
+   alcanzaba también, y como su fondo es el papel claro del informe pero
+   --ink en tema oscuro es casi blanco, quedaban a 1,01:1: blanco sobre
+   blanco. Se les devuelve la tinta del informe, que es la que corresponde
+   al fondo que tienen debajo. */
+.app-shell :is(.enrichment-profile-copy, .enrichment-image-source, .asset-source-editor, .similarity-enrichment-grid, .similarity-enrichment-card)
+  :is(input, select, textarea) {
+  color: var(--report-ink, #121212);
+}
+.app-shell :is(.enrichment-profile-copy, .enrichment-image-source, .asset-source-editor, .similarity-enrichment-grid, .similarity-enrichment-card)
+  :is(input, select, textarea)::placeholder {
+  color: var(--report-muted, #6e6e6e);
+}
+
+/* Portada: el nombre manda y las cifras son del catálogo real.
+   Los clubes salieron a petición: son encargos, no identidad. El hueco lo
+   ocupan tres números que dicen más de lo que hay detrás que cualquier
+   adjetivo, y que se leen del catálogo en vivo, así que envejecen solos. */
+.app-shell .portada-marca h1 {
+  margin: 0 0 var(--sp-2);
+  font-size: clamp(38px, 6vw, 62px);
+  font-weight: 600;
+  letter-spacing: -.035em;
+  line-height: 1;
+}
+.app-shell .portada-oficio {
+  margin: 0 0 var(--sp-2);
+  color: var(--acento-claro, var(--ink));
+  font-size: var(--ui-lead);
+  font-weight: 600;
+}
+.app-shell .portada-lema {
+  margin: 0 auto var(--sp-5);
+  color: var(--muted);
+  font-size: var(--ui-body);
+  letter-spacing: .04em;
+}
+.app-shell .portada-cifras {
+  display: flex;
+  justify-content: center;
+  gap: var(--sp-6);
+  margin-bottom: var(--sp-5);
+  padding: var(--sp-4) 0;
+  border-block: 1px solid var(--linea);
+}
+.app-shell .portada-cifras > span { display: flex; flex-direction: column; gap: 2px; }
+.app-shell .portada-cifras b {
+  color: var(--ink);
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.app-shell .portada-cifras small {
+  color: var(--muted);
+  font-size: var(--ui-micro);
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.app-shell .portada-plataformas { border-top: 0; padding-top: 0; }
+.app-shell .portada-cifras { animation: portada-entra .42s var(--curva) both; animation-delay: .18s; }
+.app-shell .portada-oficio { animation: portada-entra .42s var(--curva) both; animation-delay: .08s; }
+@media (prefers-reduced-motion: reduce) {
+  .app-shell :is(.portada-cifras, .portada-oficio) { animation: none; }
+}
+
+/* Retrato de la portada y escudos del conmutador. */
+.app-shell .portada-retrato {
+  display: block;
+  width: 88px; height: 88px;
+  margin: 0 auto var(--sp-4);
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--linea);
+  box-shadow: var(--elev-2);
+  animation: portada-entra .42s var(--curva) both;
+}
+.app-shell .espacio-switch > button { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.app-shell .espacio-switch img { display: block; object-fit: contain; }
+/* Apagado mientras no es el espacio activo: el escudo encendido es el que
+   dice para quién se está trabajando. */
+.app-shell .espacio-switch > button:not(.active) img { filter: grayscale(1); opacity: .55; }
+@media (prefers-reduced-motion: reduce) { .app-shell .portada-retrato { animation: none; } }
+
+/* =====================================================================
+   El menú, en panel
+   =====================================================================
+   Nueve destinos no caben en una tira sin recortarse, y una columna fija se
+   come más de doscientos píxeles de ancho todo el rato aunque casi siempre
+   se trabaje dentro de una sección. En panel aparece cuando se pide y
+   devuelve el ancho al contenido.
+
+   De paso desaparece el rótulo de canto: aquélla era una solución para
+   encajar el nombre del grupo entre columnas de la tira, y aquí los grupos
+   se apilan y se leen normal. */
+.app-shell .menu-boton {
+  display: inline-grid; place-items: center;
+  width: var(--toque); height: var(--toque);
+  border: 1px solid var(--linea); border-radius: var(--r-control);
+  background: var(--material); color: inherit; cursor: pointer;
+  transition: background var(--transicion), border-color var(--transicion);
+}
+.app-shell .menu-boton:hover { background: var(--material-alto); }
+
+.app-shell .menu-velo {
+  position: fixed; inset: 0; z-index: 45;
+  background: rgba(0,0,0,.42);
+  backdrop-filter: blur(2px);
+  animation: velo-entra .2s var(--curva) both;
+}
+@keyframes velo-entra { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---- El panel de secciones: una lista agrupada de iOS ----
+   Sale del lado del botón que lo abre y vuelve por el mismo camino. La curva
+   es la de las hojas de iOS: arranca rápido y se posa sin rebote, porque abrir
+   un menú no lleva impulso que justifique pasarse. */
+.app-shell .secciones-panel {
+  position: fixed; inset: 0 auto 0 0; z-index: 46;
+  width: min(320px, 86vw);
+  display: flex; flex-direction: column; gap: 22px;
+  padding: 14px 14px 28px;
+  overflow-y: auto; overscroll-behavior: contain;
+  border-right: 1px solid var(--line);
+  background: color-mix(in srgb, var(--canvas) 90%, transparent);
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  box-shadow: 0 0 60px rgba(0,0,0,.28);
+  transform: translateX(-101%);
+  visibility: hidden;
+  /* La visibilidad se apaga AL FINAL de la salida: transicionada junto al
+     desplazamiento, el panel viajaría invisible y parecería que no se abre. */
+  transition: transform .36s cubic-bezier(.32,.72,0,1), visibility 0s linear .36s;
+}
+.app-shell .secciones-panel.abierto {
+  transform: none;
+  visibility: visible;
+  transition: transform .36s cubic-bezier(.32,.72,0,1), visibility 0s;
+}
+
+/* La cabecera: título grande, como el de las pantallas raíz de iOS. Tracking
+   negativo, porque a este tamaño las letras se separan a la vista. */
+.secciones-cabecera { display: flex; align-items: center; justify-content: space-between; padding: 8px 4px 0 8px; }
+.secciones-cabecera h2 { margin: 0; color: var(--ink); font-size: 26px; font-weight: 700; line-height: 1.1; letter-spacing: -0.025em; }
+.app-shell .secciones-cabecera .menu-cerrar {
+  display: grid; place-items: center;
+  width: 30px; height: 30px; margin: 0;
+  border: 0; border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  color: var(--muted); cursor: pointer;
+}
+.app-shell .secciones-cabecera .menu-cerrar:active { transform: scale(.92); }
+
+.seccion-grupo-titulo {
+  margin: 0 0 7px; padding: 0 12px;
+  color: var(--muted);
+  font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+}
+/* El grupo es una tarjeta: papel sobre el lienzo, igual que en Ajustes. */
+.seccion-lista {
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.app-shell .seccion-fila {
+  position: relative;
+  width: 100%; min-height: 50px;
+  padding: 8px 12px;
+  display: flex; align-items: center; gap: 12px;
+  border: 0; border-radius: 0;
+  background: none; color: var(--ink);
+  font: inherit; text-align: left; cursor: pointer;
+  transition: background .12s ease;
+}
+/* El separador de iOS empieza después del icono, no de borde a borde: agrupa
+   las filas sin partir la tarjeta en cajas. */
+.app-shell .seccion-fila + .seccion-fila::before {
+  content: ""; position: absolute; top: 0; right: 0; left: 52px;
+  height: 1px; background: var(--line);
+}
+.app-shell .seccion-fila:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.app-shell .seccion-fila:active { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.app-shell .seccion-fila.activa { background: var(--acento-suave); }
+/* Junto a la fila elegida las líneas sobran: el fondo ya la separa. */
+.app-shell .seccion-fila.activa::before,
+.app-shell .seccion-fila.activa + .seccion-fila::before { opacity: 0; }
+
+.seccion-icono {
+  flex: none; width: 28px; height: 28px;
+  display: grid; place-items: center;
+  border-radius: 7px;
+  color: #fff; background: var(--tono, #7c7c82);
+}
+/* Un tono por grupo, no uno por fila: con ocho colores el panel sería un
+   arcoíris; con cuatro, el color dice a qué parte del trabajo vas. */
+.seccion-grupo[data-tono="datos"]    { --tono: #7c7c82; }
+.seccion-grupo[data-tono="explorar"] { --tono: #0a6cff; }
+.seccion-grupo[data-tono="jugador"]  { --tono: #2f9e4f; }
+.seccion-grupo[data-tono="reporte"]  { --tono: var(--acento); }
+
+.seccion-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.seccion-texto b, .seccion-texto small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seccion-texto b { color: var(--ink); font-size: 13.5px; font-weight: 500; letter-spacing: -0.01em; }
+.seccion-texto small { color: var(--muted); font-size: 11px; }
+.app-shell .seccion-fila.activa .seccion-texto b { font-weight: 650; }
+
+.seccion-api {
+  flex: none; padding: 2px 6px; border-radius: 999px;
+  color: var(--muted); background: color-mix(in srgb, var(--ink) 8%, transparent);
+  font-size: 11px; font-style: normal; font-weight: 700; letter-spacing: .04em;
+}
+.seccion-chevron { flex: none; color: var(--muted); opacity: .6; }
+
+/* Las acciones son texto en color, sin baldosa ni galón: no llevan a otra
+   pantalla, hacen algo aquí. La que destruye va en rojo. */
+.app-shell .seccion-fila.accion .seccion-icono,
+.app-shell .seccion-fila.accion .seccion-texto b { color: var(--acento-claro); }
+.app-shell .seccion-fila.peligro .seccion-icono,
+.app-shell .seccion-fila.peligro .seccion-texto b { color: #ff6b6b; }
+.app-shell[data-tema="claro"] .seccion-fila.peligro .seccion-icono,
+.app-shell[data-tema="claro"] .seccion-fila.peligro .seccion-texto b { color: #c62828; }
+.app-shell .seccion-fila:is(.accion, .peligro) .seccion-icono { background: none; }
+
+@media print { .app-shell .secciones-panel, .app-shell .menu-velo { display: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .secciones-panel { transition: none; }
+  .app-shell .menu-velo { animation: none; }
+  .app-shell .secciones-cabecera .menu-cerrar:active { transform: none; }
+}
+
+/* =====================================================================
+   La barra de navegación, al modo de iOS
+   =====================================================================
+   Tres zonas y nada más: guía a la izquierda, título en medio, una acción
+   a la derecha. Lo que antes eran ocho grupos apretados en una fila.
+
+   El material: la barra flota sobre el contenido en vez de robarle una
+   franja. Por eso es translúcida con desenfoque y el contenido pasa por
+   debajo — y por eso el límite es un degradado que se desvanece, no una
+   línea de 1px. Una línea dura dice "aquí acaba una caja"; el degradado
+   dice "esto flota encima", que es lo que de verdad pasa. */
+.app-shell .studio-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 54px;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  border-bottom: none;
+  background: color-mix(in srgb, var(--canvas) 72%, transparent);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+}
+/* El borde de scroll: se desvanece donde el contenido pasa por debajo. */
+.app-shell .studio-topbar::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 100%;
+  height: 14px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--canvas) 62%, transparent), transparent);
+}
+
+.nav-guia { min-width: 0; display: flex; align-items: center; gap: 8px; justify-self: start; }
+
+/* El título responde a "¿dónde estoy?". Tracking negativo porque a este
+   tamaño las letras se leen demasiado separadas si se dejan a cero. */
+.nav-titulo {
+  margin: 0;
+  justify-self: center;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+
+.app-shell .top-actions { justify-self: end; gap: 8px; }
+
+/* ---- El menú flotante ---- */
+.menu-flotante { position: relative; display: inline-flex; }
+.menu-flotante-boton {
+  min-height: 32px;
+  padding: 0 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-radius: var(--r-control, 10px);
+  color: var(--ink);
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  /* La respuesta va en el pointer-down, no al soltar. */
+  transition: background .12s ease, border-color .12s ease, transform .1s ease;
+}
+.menu-flotante-boton:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.menu-flotante-boton:active { transform: scale(.97); }
+.menu-flotante-boton.abierto { border-color: var(--line); background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.menu-flotante-boton b { font-weight: 600; letter-spacing: -0.01em; }
+.menu-flotante-boton img { display: block; }
+
+.menu-flotante-panel {
+  position: absolute;
+  top: calc(100% + 7px);
+  z-index: 60;
+  min-width: 232px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--paper) 86%, transparent);
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  box-shadow: 0 18px 44px rgba(0,0,0,.24);
+  /* Crece DESDE el botón: el origen se ancla al lado por el que sale, así
+     que el panel parece salir de lo que se acaba de pulsar. */
+  animation: menu-aparece .19s cubic-bezier(.32,.72,0,1) both;
+}
+.menu-flotante.derecha .menu-flotante-panel { right: 0; transform-origin: top right; }
+.menu-flotante.izquierda .menu-flotante-panel { left: 0; transform-origin: top left; }
+@keyframes menu-aparece {
+  from { opacity: 0; transform: scale(.94) translateY(-4px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.menu-grupo { padding: 4px 0; }
+.menu-grupo + .menu-grupo { margin-top: 4px; border-top: 1px solid var(--line); }
+.menu-grupo-titulo {
+  display: block;
+  padding: 5px 10px 4px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+.menu-fila {
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: none;
+  border-radius: 9px;
+  color: var(--ink);
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: default;
+}
+button.menu-fila { cursor: pointer; }
+button.menu-fila:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+button.menu-fila:active { transform: scale(.985); }
+.menu-fila > span:first-of-type { flex: 1; min-width: 0; }
+.menu-fila.activa { font-weight: 600; }
+.menu-fila.peligro { color: var(--acento); }
+.menu-fila .interruptor { flex: none; }
+
+/* ---- El flujo de tres pasos, ya fuera de la barra ----
+   Es una guía de arranque, no contenido. Tres cajas grandes con borde pesaban
+   más que la pantalla que estaban presentando; ahora es una tira fina que se
+   lee de un vistazo y desaparece en cuanto hay jugador elegido. */
+.app-shell .studio-flow {
+  max-width: 1510px;
+  margin: 16px auto -10px;
+  padding: 0 42px;
+  gap: 6px;
+}
+.app-shell .studio-flow li {
+  padding: 7px 12px;
+  border-color: transparent;
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+.app-shell .studio-flow li b { font-size: 11px; letter-spacing: -0.005em; }
+.app-shell .studio-flow li small { font-size: 11px; color: var(--muted); }
+.app-shell .studio-flow li > span { width: 19px; height: 19px; font-size: 11px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-flotante-panel { animation: none; }
+  .menu-flotante-boton:active, button.menu-fila:active { transform: none; }
+}
+
+/* =====================================================================
+   La columna de control, como una lista agrupada de iOS
+   =====================================================================
+   Era una pila de tarjetas sueltas: el recordatorio de la base, los filtros,
+   el selector de jugador, la cohorte y los ajustes del informe, todos con el
+   mismo peso y sin nada que dijera cuál es cuál. Se leía de arriba abajo sin
+   saber dónde acababa una idea y empezaba otra.
+
+   Ahora cada bloque es una sección con nombre sobre una sola superficie, con
+   el mismo ritmo vertical. El nombre no es decoración: separa los dos ejes
+   que gobiernan la plataforma —a QUIÉN miras (los filtros) y CÓMO se le mide
+   (la cohorte)— que hasta ahora estaban mezclados sin distinguir. */
+.panel-seccion {
+  margin-top: 14px;
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+}
+.panel-seccion-titulo {
+  display: block;
+  margin-bottom: 9px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+/* Las etiquetas de campo iban en versalitas diminutas encima de cada control,
+   una por línea: mucha tinta para poca información y difícil de barrer con la
+   vista. Se acercan al control y bajan de peso, que es como se leen las de
+   Ajustes: primero el dato, la etiqueta sirviéndolo. */
+.app-shell .control-panel .field-label,
+.app-shell .control-panel .selection-step-title {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: .05em;
+}
+
+/* =====================================================================
+   La barra de filtros, como fichas
+   =====================================================================
+   Era una rejilla de cajas del mismo ancho con una etiqueta de 7,5 px en
+   versalitas encima de cada una. Ahora cada filtro es una ficha del tamaño
+   de lo que dice. Las reglas van con [data-tema] delante porque debajo quedan
+   una docena de capas antiguas sobre ".filtros-barra select" que, sin este
+   peso, seguirían dibujando cajas.
+
+   La barra deja de ser una tarjeta: dentro de la columna de la ficha ya
+   estaba dentro de otra, y tarjeta dentro de tarjeta es ruido. */
+.app-shell[data-tema] .filtros-barra {
+  margin: 0 0 16px; padding: 0;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+  border: 0; border-radius: 0;
+  background: none; box-shadow: none;
+}
+.filtros-chips { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+.app-shell[data-tema] :is(.filtros-barra, .estilo-top-titulo, .snap-top, .snap-con-chip, .similarity-empty-acciones) .filtro-chip {
+  position: relative;
+  min-width: 0; min-height: 30px;
+  padding: 0 10px 0 12px;
+  display: inline-flex; flex: none; align-items: center; gap: 5px;
+  border: 1px solid transparent; border-radius: 999px;
+  color: var(--ink);
+  /* Relleno gris translúcido, el de los botones de iOS: se lee igual sobre
+     el lienzo, sobre una tarjeta y en los dos temas. */
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: background .12s ease, border-color .12s ease, transform .1s ease;
+}
+.app-shell[data-tema] :is(.filtros-barra, .estilo-top-titulo, .snap-top, .snap-con-chip, .similarity-empty-acciones) .filtro-chip:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.app-shell[data-tema] :is(.filtros-barra, .estilo-top-titulo, .snap-top, .snap-con-chip, .similarity-empty-acciones) .filtro-chip:active { transform: scale(.97); }
+.app-shell[data-tema] :is(.filtros-barra, .estilo-top-titulo, .snap-top, .snap-con-chip, .similarity-empty-acciones) .filtro-chip:focus-within { border-color: var(--acento-borde); }
+.app-shell[data-tema] :is(.filtros-barra, .estilo-top-titulo, .snap-top, .snap-con-chip, .similarity-empty-acciones) .filtro-chip > span { color: var(--muted); font-weight: 500; }
+.app-shell[data-tema] :is(.filtros-barra, .estilo-top-titulo, .snap-top, .snap-con-chip, .similarity-empty-acciones) .filtro-chip > b {
+  max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: inherit; font-weight: 600;
+}
+.app-shell[data-tema] :is(.filtros-barra, .estilo-top-titulo, .snap-top, .snap-con-chip, .similarity-empty-acciones) .filtro-chip > .ui-icon { flex: none; color: var(--muted); }
+
+/* La ficha que está filtrando se tiñe: se ve QUÉ acota la lista sin leer. */
+.app-shell[data-tema] :is(.filtros-barra, .estilo-top-titulo, .snap-top, .snap-con-chip, .similarity-empty-acciones) .filtro-chip.activo {
+  border-color: var(--acento-borde);
+  color: var(--acento-claro);
+  background: var(--acento-suave);
+}
+.app-shell[data-tema] :is(.filtros-barra, .estilo-top-titulo, .snap-top, .snap-con-chip, .similarity-empty-acciones) .filtro-chip.activo > .ui-icon { color: inherit; }
+.app-shell[data-tema] :is(.filtros-barra, .estilo-top-titulo, .snap-top, .snap-con-chip, .similarity-empty-acciones) .filtro-chip.apagado { cursor: not-allowed; opacity: .55; }
+.app-shell[data-tema] :is(.filtros-barra, .estilo-top-titulo, .snap-top, .snap-con-chip, .similarity-empty-acciones) .filtro-chip.apagado:active { transform: none; }
+
+/* El select de verdad, encima e invisible. */
+.app-shell[data-tema] :is(.filtros-barra, .estilo-top-titulo, .snap-top, .snap-con-chip, .similarity-empty-acciones) .filtro-chip > select {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%; min-height: 0;
+  margin: 0; padding: 0;
+  border: 0; border-radius: inherit;
+  opacity: 0;
+  /* 16px: por debajo, Safari en el iPhone amplía la página al enfocarlo. */
+  font-size: 16px;
+  cursor: inherit;
+}
+
+.app-shell[data-tema] :is(.filtros-barra, .estilo-top-titulo, .snap-top, .snap-con-chip, .similarity-empty-acciones) .filtro-chip.numero { padding-right: 5px; cursor: text; }
+.app-shell[data-tema] :is(.filtros-barra, .estilo-top-titulo, .snap-top, .snap-con-chip, .similarity-empty-acciones) .filtro-chip > input {
+  width: 5.4ch; height: 22px; min-height: 0;
+  margin: 0; padding: 0 6px;
+  border: 0; border-radius: 999px; outline: 0;
+  color: inherit;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  font: inherit; font-weight: 600; font-variant-numeric: tabular-nums; text-align: center;
+  -moz-appearance: textfield; appearance: textfield;
+}
+.app-shell[data-tema] :is(.filtros-barra, .estilo-top-titulo, .snap-top, .snap-con-chip, .similarity-empty-acciones) .filtro-chip > input::-webkit-outer-spin-button,
+.app-shell[data-tema] :is(.filtros-barra, .estilo-top-titulo, .snap-top, .snap-con-chip, .similarity-empty-acciones) .filtro-chip > input::-webkit-inner-spin-button { margin: 0; -webkit-appearance: none; }
+.app-shell[data-tema] :is(.filtros-barra, .estilo-top-titulo, .snap-top, .snap-con-chip, .similarity-empty-acciones) .filtro-chip > input::placeholder { color: var(--muted); }
+
+.app-shell[data-tema] .filtros-barra-cola { margin-left: auto; padding: 0; display: flex; align-items: center; gap: 12px; }
+.app-shell[data-tema] .filtros-barra-cola > b { color: var(--muted); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* "Quitar filtros" es una acción de texto, no una píldora con borde. */
+.app-shell[data-tema] .filtros-barra-cola > button {
+  padding: 4px 2px; border: 0; border-radius: 6px;
+  color: var(--acento-claro); background: none;
+  font: inherit; font-size: 11.5px; font-weight: 600;
+  cursor: pointer;
+}
+.app-shell[data-tema] .filtros-barra-cola > button:hover { opacity: .75; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell[data-tema] :is(.filtros-barra, .estilo-top-titulo, .snap-top, .snap-con-chip, .similarity-empty-acciones) .filtro-chip:active { transform: none; }
+}
+
+/* =====================================================================
+   Rediseño 3 · Similitud
+   ===================================================================== */
+/* Una sola columna: la lista va detrás del jugador objetivo, con sus
+   filtros encima. El select de una ficha no puede heredar el tope de ancho
+   de los controles antiguos, o dejaría parte de la ficha sin respuesta. */
+.app-shell[data-tema] :is(.filtros-barra, .estilo-top-titulo, .snap-top, .snap-con-chip, .similarity-empty-acciones) .filtro-chip > select { max-width: none; }
+.app-shell[data-tema] .similarity-workspace { display: block; margin-top: 12px; }
+.app-shell[data-tema] .similarity-results { gap: 18px; }
+
+/* El jugador objetivo: nombre y selectores en una fila, la forma de medir
+   debajo y el modelo como línea de pie. */
+.app-shell[data-tema] .similarity-target-bar { grid-template-columns: minmax(0, 1fr) auto; row-gap: 14px; }
+.app-shell[data-tema] .similarity-target-bar .similarity-base-modo {
+  grid-column: 1 / -1;
+  flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+}
+.similarity-modelo {
+  grid-column: 1 / -1;
+  margin: 0; padding-top: 12px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  border-top: 1px solid var(--line);
+  color: var(--muted); font-size: 11px;
+}
+.app-shell .similarity-modelo b { color: var(--ink); font-weight: 600; }
+.app-shell .similarity-modelo span { color: var(--muted); }
+.similarity-modelo .ui-icon { flex: none; color: var(--acento-claro); }
+@media (max-width: 900px) {
+  .app-shell[data-tema] .similarity-target-bar { grid-template-columns: 1fr; }
+}
+
+/* Los filtros, dentro de la tarjeta del ranking y encima de la tabla. */
+.app-shell[data-tema] .similarity-ranking-card > .similarity-filtros {
+  margin: 0; padding: 12px 19px;
+  border-bottom: 1px solid var(--line);
+}
+/* El campo de búsqueda de iOS: gris translúcido, lupa dentro, sin borde. */
+.campo-busqueda {
+  flex: 1 1 100%;
+  min-height: 34px; padding: 0 11px;
+  display: flex; align-items: center; gap: 7px;
+  border-radius: 10px;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.campo-busqueda:focus-within { box-shadow: 0 0 0 3px var(--acento-borde); }
+.app-shell[data-tema] .campo-busqueda > input {
+  flex: 1; min-width: 0;
+  height: 32px; min-height: 0; padding: 0;
+  border: 0; border-radius: 0; outline: 0; box-shadow: none;
+  color: var(--ink); background: none;
+  font: inherit; font-size: 13px;
+}
+.app-shell[data-tema] .campo-busqueda > input::placeholder { color: var(--muted); }
+
+/* Los pesos: una fila que se despliega, sin tarjeta propia. */
+.app-shell[data-tema] .similarity-ranking-card .similarity-weight-panel {
+  margin: 0; padding: 0;
+  border: 0; border-bottom: 1px solid var(--line); border-radius: 0;
+  background: none; box-shadow: none; opacity: 1;
+}
+.similarity-pesos-fila {
+  width: 100%; min-height: 46px; padding: 8px 19px;
+  display: flex; align-items: center; gap: 10px;
+  border: 0; background: none; color: var(--ink);
+  font: inherit; text-align: left; cursor: pointer;
+}
+.similarity-pesos-fila:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.similarity-pesos-fila > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.app-shell .similarity-pesos-fila b { color: var(--ink); font-size: 12.5px; font-weight: 600; }
+.app-shell .similarity-pesos-fila small { color: var(--muted); font-size: 11px; }
+.similarity-pesos-fila > .ui-icon { flex: none; color: var(--muted); transition: transform .2s ease; }
+.similarity-weight-panel:not(.plegado) .similarity-pesos-fila > .ui-icon { transform: rotate(180deg); }
+.similarity-pesos-ayuda { padding: 0 19px 10px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.app-shell .similarity-pesos-ayuda p { margin: 0; color: var(--muted); font-size: 11px; }
+.similarity-pesos-ayuda > button {
+  flex: none; padding: 4px 2px;
+  display: inline-flex; align-items: center; gap: 5px;
+  border: 0; background: none; color: var(--acento-claro);
+  font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer;
+}
+.similarity-pesos-ayuda > button:disabled { color: var(--muted); opacity: .6; cursor: default; }
+.app-shell[data-tema] .similarity-ranking-card .similarity-weight-grid { margin: 0; padding: 0 19px 16px; }
+
+/* La nota del motor, como letra pequeña al pie de la lista. */
+.similarity-motor-nota {
+  margin: 0; padding: 10px 19px 14px;
+  border-top: 1px solid var(--line);
+  color: var(--muted); font-size: 10.5px; line-height: 1.45;
+}
+.app-shell .similarity-motor-nota b { color: var(--ink); font-weight: 600; }
+
+/* El destinatario, ya junto al informe al que pertenece. */
+.app-shell[data-tema] .similarity-results .similarity-recipient-editor {
+  padding: 14px 16px;
+  display: grid; gap: 8px;
+  border: 1px solid var(--line); border-radius: var(--r-tarjeta, 16px);
+  background: var(--paper);
+}
+.app-shell[data-tema] .similarity-results .similarity-recipient-editor > span { color: var(--muted); font-size: 9.5px; font-weight: 700; letter-spacing: .07em; }
+.app-shell[data-tema] .similarity-results .similarity-recipient-editor > input {
+  min-height: 34px; padding: 0 10px;
+  border: 1px solid var(--line); border-radius: 10px;
+  color: var(--ink); background: color-mix(in srgb, var(--ink) 4%, transparent);
+  font: inherit; font-size: 12px;
+}
+.app-shell[data-tema] .similarity-results .similarity-recipient-editor > small { color: var(--muted); font-size: 10.5px; }
+
+@media print {
+  .similarity-recipient-editor, .similarity-pesos-fila, .similarity-motor-nota, .similarity-modelo { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .similarity-pesos-fila > .ui-icon { transition: none; }
+}
+
+/* =====================================================================
+   Rediseño 5 · Ranking y Entre ligas
+   ===================================================================== */
+/* Las fichas y el buscador heredaban, dentro de Entre ligas, dos reglas
+   viejas: ".pool-page label { flex-direction: column }" y la de sus
+   etiquetas en versalitas de 7,5 px. Así las fichas salían con sus piezas
+   apiladas en vertical —la barra medía 306 px— desde que pasaron a fichas.
+   Se fija para toda la plataforma, no solo aquí, porque cualquier página con
+   una regla genérica sobre "label" haría lo mismo. */
+.app-shell[data-tema] :is(.filtros-barra, .estilo-top-titulo, .snap-top, .snap-con-chip, .similarity-empty-acciones) .filtro-chip { flex-direction: row; }
+.app-shell[data-tema] :is(.filtros-barra, .estilo-top-titulo, .snap-top, .snap-con-chip, .similarity-empty-acciones) .filtro-chip > span { font-size: inherit; letter-spacing: normal; text-transform: none; }
+.app-shell[data-tema] .campo-busqueda { flex-direction: row; }
+.app-shell[data-tema] .campo-busqueda > input { width: auto; }
+
+/* Exportar, al final de la fila de filtros: acción de texto con icono, no
+   una caja de 42 px con borde. */
+.app-shell[data-tema] .filtros-barra-cola > .boton-exportar {
+  margin: 0; min-height: 0;
+  display: inline-flex; align-items: center; gap: 5px;
+  box-shadow: none;
+}
+.app-shell[data-tema] .filtros-barra-cola > .boton-exportar:disabled { color: var(--muted); opacity: .55; cursor: not-allowed; }
+
+/* "Cómo se calcula": la explicación, un nivel más abajo. */
+.como-se-calcula { margin-top: 8px; }
+.como-se-calcula > summary {
+  display: inline-flex; align-items: center; gap: 5px;
+  color: var(--acento-claro); font-size: 11.5px; font-weight: 600;
+  list-style: none; cursor: pointer;
+}
+.como-se-calcula > summary::-webkit-details-marker { display: none; }
+.como-se-calcula > summary > .ui-icon { transform: rotate(-90deg); transition: transform .2s ease; }
+.como-se-calcula[open] > summary > .ui-icon { transform: none; }

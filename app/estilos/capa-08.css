@@ -1,0 +1,701 @@
+.app-shell[data-tema] .print-dialog > p.impresion-intro { margin: 0 4px 16px; color: var(--muted); font-size: 12.5px; text-align: center; }
+.impresion-seccion { margin: 0 4px 6px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.app-shell[data-tema] .impresion-seccion > h4 { margin: 0; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.app-shell[data-tema] .impresion-seccion > button { padding: 2px; border: 0; background: none; color: var(--acento-claro); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.app-shell[data-tema] .impresion-lista { overflow: hidden; border-radius: 12px; background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
+.app-shell[data-tema] .print-dialog label.impresion-fila {
+  position: relative; min-height: 52px; margin: 0; padding: 9px 14px;
+  display: flex; align-items: center; gap: 12px;
+  border: 0; border-radius: 0; background: none; cursor: pointer;
+}
+.app-shell[data-tema] .print-dialog label.impresion-fila + label.impresion-fila::before {
+  content: ""; position: absolute; top: 0; right: 0; left: 48px; height: 1px; background: var(--line);
+}
+.app-shell[data-tema] .print-dialog label.impresion-fila:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.app-shell[data-tema] .print-dialog input.impresion-casilla { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+.app-shell[data-tema] .impresion-marca {
+  flex: none; width: 22px; height: 22px; display: grid; place-items: center;
+  border-radius: 50%; color: #fff;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 30%, transparent);
+  transition: background-color .15s var(--curva), box-shadow .15s var(--curva);
+}
+.app-shell[data-tema] .impresion-fila.elegida .impresion-marca { background: var(--acento); box-shadow: none; }
+.app-shell[data-tema] .impresion-fila:has(.impresion-casilla:focus-visible) .impresion-marca { outline: 2px solid var(--acento-borde); outline-offset: 2px; }
+.impresion-fila-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.app-shell[data-tema] .print-dialog .impresion-fila-texto > b { display: block; color: var(--ink); font-size: 13.5px; font-weight: 600; }
+.app-shell[data-tema] .print-dialog .impresion-fila-texto > small { display: block; margin: 0; color: var(--muted); font-size: 11.5px; }
+/* El encaje cuelga de la ficha ampliada: sangrado bajo su texto y con la
+   marca algo menor, como un ajuste que depende del de arriba. */
+.app-shell[data-tema] .print-dialog label.impresion-fila.impresion-subfila { min-height: 44px; padding-left: 48px; }
+.app-shell[data-tema] .print-dialog label.impresion-fila + label.impresion-fila.impresion-subfila::before { left: 80px; }
+.app-shell[data-tema] .impresion-subfila .impresion-marca { width: 20px; height: 20px; }
+.app-shell[data-tema] .print-dialog .impresion-subfila .impresion-fila-texto > b { font-size: 12.5px; font-weight: 500; }
+/* El aspecto del informe: cada tema con su papel y su acento en una muestra. */
+.impresion-seccion.impresion-aspecto { margin-top: 16px; }
+.app-shell[data-tema] .impresion-temas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.app-shell[data-tema] .impresion-temas > button {
+  min-width: 0; min-height: 36px; padding: 6px 8px;
+  display: flex; align-items: center; gap: 8px;
+  border: 0; border-radius: 10px; background: var(--paper); box-shadow: 0 0 0 1px var(--line);
+  color: var(--ink); font: inherit; font-size: 12px; text-align: left; cursor: pointer;
+}
+.app-shell[data-tema] .impresion-temas > button:hover { background: color-mix(in srgb, var(--ink) 4%, var(--paper)); }
+.app-shell[data-tema] .impresion-temas > button.activo { box-shadow: 0 0 0 2px var(--acento); font-weight: 600; }
+.app-shell[data-tema] .impresion-temas > button:focus-visible { outline: 2px solid var(--acento-borde); outline-offset: 2px; }
+.app-shell[data-tema] .impresion-temas i { flex: none; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18); }
+.app-shell[data-tema] .impresion-temas i > b { width: 8px; height: 8px; border-radius: 50%; }
+.app-shell[data-tema] .impresion-temas span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 520px) { .app-shell[data-tema] .impresion-temas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.app-shell[data-tema] .impresion-archivo {
+  margin: 16px 0 0; padding: 10px 14px;
+  display: flex; flex-direction: column; gap: 2px;
+  border-radius: 12px; background: var(--paper); box-shadow: 0 0 0 1px var(--line);
+}
+.app-shell[data-tema] .impresion-archivo > span { color: var(--muted); font-size: 11.5px; }
+.app-shell[data-tema] .impresion-archivo > b { color: var(--ink); font-size: 12.5px; font-weight: 500; overflow-wrap: anywhere; }
+.app-shell[data-tema] .impresion-accion {
+  width: 100%; min-height: 44px; margin: 16px 0 0;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  border: 0; border-radius: 12px; color: #fff; background: var(--acento);
+  font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.app-shell[data-tema] .impresion-accion:hover:not(:disabled) { filter: brightness(1.06); }
+.app-shell[data-tema] .impresion-accion:disabled { opacity: .45; cursor: not-allowed; }
+.app-shell[data-tema] .hoja-impresion .print-dialog-note { margin-top: 10px; text-align: center; }
+
+/* ---- El pie del reporte en las páginas de análisis ---- */
+/* Entran en el mismo PDF que las páginas de diseño, así que se firman igual.
+   Los colores son los del tema y no los del papel del reporte: esta página se
+   imprime con su propio fondo, y el gris del papel se perdería encima. */
+.app-shell[data-tema] :is(.runs-page, .flujo-page, .blueprints-page, .rank-page, .pool-page, .scouting-board, .estilo-page, .snap-page) .visual-page-footer {
+  margin: 20px 0 0; padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+.app-shell[data-tema] :is(.runs-page, .flujo-page, .blueprints-page, .rank-page, .pool-page, .scouting-board, .estilo-page, .snap-page) .report-signatures { gap: 14px; }
+.app-shell[data-tema] :is(.runs-page, .flujo-page, .blueprints-page, .rank-page, .pool-page, .scouting-board, .estilo-page, .snap-page) :is(.report-author, .report-recipient > div) > span { color: var(--muted); font-size: 9px; letter-spacing: .12em; }
+.app-shell[data-tema] :is(.runs-page, .flujo-page, .blueprints-page, .rank-page, .pool-page, .scouting-board, .estilo-page, .snap-page) :is(.report-author, .report-recipient > div) > b { color: var(--ink); font-size: 12.5px; }
+.app-shell[data-tema] :is(.runs-page, .flujo-page, .blueprints-page, .rank-page, .pool-page, .scouting-board, .estilo-page, .snap-page) .report-author > small { color: var(--muted); font-size: 9px; letter-spacing: .1em; }
+.app-shell[data-tema] :is(.runs-page, .flujo-page, .blueprints-page, .rank-page, .pool-page, .scouting-board, .estilo-page, .snap-page) .visual-footer-confidential { color: var(--muted); font-size: 9px; }
+.app-shell[data-tema] :is(.runs-page, .flujo-page, .blueprints-page, .rank-page, .pool-page, .scouting-board, .estilo-page, .snap-page) .report-recipient { border-left: 1px solid var(--line); }
+.app-shell[data-tema] :is(.runs-page, .flujo-page, .blueprints-page, .rank-page, .pool-page, .scouting-board, .estilo-page, .snap-page) :is(.dossier-footer-club-logo, .dossier-footer-club-fallback) { width: 30px; height: 30px; }
+.app-shell[data-tema] :is(.runs-page, .flujo-page, .blueprints-page, .rank-page, .pool-page, .scouting-board, .estilo-page, .snap-page) .dossier-footer-club-fallback {
+  display: grid; place-items: center;
+  border-radius: 8px; color: var(--muted);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  font-size: 11px; font-weight: 700;
+}
+
+/* ---- El papel siempre es blanco: la tinta del tema oscuro, no ---- */
+/* Las páginas de análisis se pintan con los tokens del tema. En pantalla eso
+   está bien; al imprimir desde el tema oscuro, el papel sale blanco pero la
+   tinta sigue siendo clara y la cabecera y la firma casi desaparecen —medido
+   en el PDF: gris #8f99ab sobre blanco, 2,5:1—. Las hojas de diseño no lo
+   sufren porque llevan su propia paleta de papel (--report-*); estas heredan
+   la de la app, así que aquí se les da la de papel mientras dure la
+   impresión. El campo del mapa mantiene su fondo oscuro: es un dibujo, no
+   texto, y lleva su propio print-color-adjust. */
+@media print {
+  /* Solo con el informe claro: en el look Night las hojas se imprimen oscuras (más abajo). */
+  .app-shell[data-tema]:not([data-informe="oscuro"]) :is(.runs-page, .flujo-page, .blueprints-page, .rank-page, .pool-page, .scouting-board, .estilo-page, .snap-page) {
+    --ink: #1d1d1f;
+    --muted: #5b6472;
+    --line: rgba(0, 0, 0, .16);
+    --linea: rgba(0, 0, 0, .16);
+    --paper: #fff;
+    --canvas: #fff;
+    --material: #fff;
+    --material-alto: #fff;
+    --acento-claro: var(--acento);
+    /* Las tarjetas del look Night (la franja de cifras de Carreras) van con
+       su propio degradado: sin esto salían negras con la tinta ya oscura. */
+    --tarjeta-arriba: #fff;
+    --tarjeta-abajo: #fff;
+    --faint: #737885;
+    /* Las tres paletas propias que quedan de antes del rediseño. */
+    --brd-ink: #1d1d1f; --brd-dim: #5b6472;
+    --rk-ink: #1d1d1f; --rk-dim: #5b6472;
+    --pl-ink: #1d1d1f; --pl-dim: #5b6472;
+    color: #1d1d1f;
+    background: #fff;
+  }
+}
+/* Lo mismo mientras la app mide la hoja antes de imprimir: ahí se aplanan los
+   degradados a imagen, y con los tokens de pantalla la franja de cifras salía
+   negra en el informe claro. */
+body.print-layout-check .app-shell[data-tema]:not([data-informe="oscuro"]) :is(.runs-page, .flujo-page, .blueprints-page, .rank-page, .pool-page, .scouting-board, .estilo-page, .snap-page) {
+  --ink: #1d1d1f;
+  --muted: #5b6472;
+  --line: rgba(0, 0, 0, .16);
+  --linea: rgba(0, 0, 0, .16);
+  --paper: #fff;
+  --canvas: #fff;
+  --material: #fff;
+  --material-alto: #fff;
+  --acento-claro: var(--acento);
+  /* Las tarjetas del look Night (la franja de cifras de Carreras) van con
+     su propio degradado: sin esto salían negras con la tinta ya oscura. */
+  --tarjeta-arriba: #fff;
+  --tarjeta-abajo: #fff;
+  --faint: #737885;
+  /* Las tres paletas propias que quedan de antes del rediseño. */
+  --brd-ink: #1d1d1f; --brd-dim: #5b6472;
+  --rk-ink: #1d1d1f; --rk-dim: #5b6472;
+  --pl-ink: #1d1d1f; --pl-dim: #5b6472;
+  color: #1d1d1f;
+  background: #fff;
+}
+
+/* El enlace que abre la ficha en Transfermarkt usa el mismo botón que el resto;
+   como es un <a>, hay que quitarle el subrayado y alinearlo con el de extraer. */
+.app-shell[data-tema] a.abrir-ficha { margin-left: var(--sp-2); text-decoration: none; }
+
+/* =====================================================================
+   Estilo de juego · la página 7 del dossier con datos de StatsBomb
+   ===================================================================== */
+.app-shell[data-tema] .estilo-page {
+  --sube: #34c759; --baja: #ff6961;
+  max-width: 1180px; margin: 18px auto 32px; padding: 0 4px;
+  color: var(--ink);
+}
+.app-shell[data-tema="claro"] .estilo-page { --sube: #1a7f37; --baja: #c62828; }
+.app-shell[data-tema] .estilo-page > header { margin: 0 0 14px; padding: 0 4px; }
+.app-shell[data-tema] .estilo-page > header span { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .06em; }
+.app-shell[data-tema] .estilo-page > header h2 { margin: 2px 0 4px; color: var(--ink); font-size: 28px; font-weight: 700; letter-spacing: -.025em; line-height: 1.1; }
+.app-shell[data-tema] .estilo-page > header p { margin: 0; max-width: 70ch; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.app-shell[data-tema] .estilo-page .como-se-calcula p { max-width: 80ch; }
+.app-shell[data-tema] .estilo-controles { margin: 0 0 14px; }
+.app-shell[data-tema] p.estilo-estado { margin: 0 4px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--muted); font-size: 12.5px; }
+.app-shell[data-tema] .estilo-reintentar { padding: 2px; border: 0; background: none; color: var(--acento-claro); font: inherit; font-weight: 600; cursor: pointer; }
+
+.estilo-grid { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media screen and (max-width: 900px) { body:not(.print-layout-check) .estilo-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* La ficha del equipo */
+.app-shell[data-tema] .estilo-ficha {
+  padding: 14px 16px; display: flex; flex-direction: column; gap: 2px;
+  border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--line);
+}
+.app-shell[data-tema] .estilo-ficha > b { color: var(--ink); font-size: 19px; font-weight: 700; letter-spacing: -.015em; }
+.app-shell[data-tema] .estilo-ficha > small { color: var(--muted); font-size: 12px; }
+.estilo-cifras { margin-top: 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.estilo-cifras > span { display: flex; flex-direction: column; gap: 1px; }
+.app-shell[data-tema] .estilo-cifras b { color: var(--ink); font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.app-shell[data-tema] .estilo-cifras small { color: var(--muted); font-size: 11px; line-height: 1.3; }
+.app-shell[data-tema] p.estilo-encaje {
+  margin: 12px 0 0; padding-top: 10px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  border-top: 1px solid var(--line); color: var(--ink); font-size: 13px;
+}
+.app-shell[data-tema] p.estilo-encaje > b { color: var(--acento-claro); font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.app-shell[data-tema] p.estilo-aviso { margin: 10px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
+
+/* La lista por familias */
+.app-shell[data-tema] .estilo-familia { margin-top: 16px; }
+.app-shell[data-tema] .estilo-familia > h3 {
+  margin: 0 4px 6px; display: flex; align-items: center; gap: 7px;
+  color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+}
+.estilo-familia > h3 i { width: 10px; height: 10px; flex: none; border-radius: 3px; display: inline-block; }
+/* La cabecera de cada caja es el botón que resalta su arista en el radar. */
+.app-shell[data-tema] .estilo-familia-boton {
+  width: 100%; min-height: 24px; margin: 0; padding: 0;
+  display: flex; align-items: center; gap: 7px;
+  border: 0; background: none; box-shadow: none;
+  color: inherit; font: inherit; letter-spacing: inherit; text-align: left; text-transform: inherit; cursor: pointer;
+}
+.app-shell[data-tema] .estilo-familia-boton:disabled { cursor: default; }
+.app-shell[data-tema] .estilo-familia-boton:focus-visible { outline: 2px solid var(--acento-borde); outline-offset: 2px; border-radius: 4px; }
+.app-shell[data-tema] .estilo-familia-media { margin-left: auto; color: var(--ink); font-size: 12px; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.app-shell[data-tema] .estilo-familia { transition: opacity .18s ease; }
+.app-shell[data-tema] .estilo-familia.atenuada { opacity: .4; }
+.app-shell[data-tema] .estilo-familia.activa > h3 { color: var(--familia); }
+.app-shell[data-tema] .estilo-familia.activa > :is(ol, p) { box-shadow: 0 0 0 2px var(--familia); }
+@media (prefers-reduced-motion: reduce) { .app-shell[data-tema] .estilo-familia { transition: none; } }
+.app-shell[data-tema] .estilo-familia > ol,
+.app-shell[data-tema] ol.estilo-duelo {
+  margin: 0; padding: 0; list-style: none;
+  overflow: hidden; border-radius: 12px; background: var(--paper); box-shadow: 0 0 0 1px var(--line);
+}
+.app-shell[data-tema] .estilo-familia > ol > li {
+  position: relative; min-height: 36px; padding: 6px 12px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto 50px 34px; align-items: center; gap: 8px;
+  font-size: 12.5px;
+}
+.app-shell[data-tema] :is(.estilo-familia > ol, ol.estilo-duelo) > li + li::before {
+  content: ""; position: absolute; top: 0; right: 0; left: 12px; height: 1px; background: var(--line);
+}
+.app-shell[data-tema] .estilo-metrica { min-width: 0; display: flex; align-items: center; gap: 6px; color: var(--ink); }
+.app-shell[data-tema] .estilo-metrica > em { padding: 0 5px; border-radius: 4px; color: var(--muted); background: color-mix(in srgb, var(--ink) 7%, transparent); font-size: 9.5px; font-style: normal; }
+.app-shell[data-tema] .estilo-metrica > i { width: 8px; height: 8px; flex: none; border-radius: 2px; display: inline-block; }
+.app-shell[data-tema] .estilo-bruto { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; }
+.app-shell[data-tema] .estilo-z { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.app-shell[data-tema] .estilo-z.sube { color: var(--sube); }
+.app-shell[data-tema] .estilo-z.baja { color: var(--baja); }
+/* Percentil en pastilla, del rojo al verde como en el dossier. Blanco sobre
+   cada color da 4,5:1 o más. */
+.app-shell[data-tema] .estilo-pct {
+  min-width: 30px; padding: 2px 0; border-radius: 6px;
+  color: #fff; font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center;
+  print-color-adjust: exact; -webkit-print-color-adjust: exact;
+}
+.estilo-pct.p5 { background: #146c3a; } .estilo-pct.p4 { background: #2f7d32; } .estilo-pct.p3 { background: #9a5a00; }
+.estilo-pct.p2 { background: #b4471a; } .estilo-pct.p1 { background: #b3261e; }
+
+/* La rosa */
+.app-shell[data-tema] .estilo-rosa {
+  margin: 0; padding: 12px 12px 10px;
+  border-radius: 16px; background: var(--paper); box-shadow: 0 0 0 1px var(--line);
+}
+/* La rosa de estilo: una cuña por familia, con la paleta de Ficha y radar
+   (similarityMetricGroups.ts), así las dos páginas hablan el mismo idioma:
+   construcción en el morado del pase, circulación en el dorado de la
+   creación, ataque en el rojo de la finalización, defensa en su azul,
+   movimiento sin balón en el verde de SkillCorner y presión sin balón en el
+   violeta que queda. Tonos medios: se leen en claro, en oscuro y en el PDF. */
+.app-shell[data-tema] .estilo-page {
+  --familia-construccion: #b5577f;
+  --familia-circulacion: #d7a62c;
+  --familia-ataque: #e95b3f;
+  --familia-movimiento: #12c48b;
+  --familia-defensa: #3f72d9;
+  --familia-presion: #8b5cf6;
+}
+.rosa-estilo { display: block; width: 100%; height: auto; }
+.app-shell[data-tema] .rosa-anillo { fill: none; stroke: var(--line); stroke-width: 1; }
+.app-shell[data-tema] .rosa-anillo.mediana { stroke: color-mix(in srgb, var(--ink) 40%, transparent); stroke-dasharray: 4 4; }
+/* Los efectos del radar de jugadores (PizzaRadar.tsx): pista tenue, cuña en
+   degradado, anillo de color y píldora oscura. Mismas tintas, claro y oscuro. */
+.app-shell[data-tema] .rosa-anillo-base { fill: none; stroke: rgba(255, 255, 255, .06); stroke-width: 12; }
+.app-shell[data-tema="claro"] .rosa-anillo-base { stroke: rgba(18, 36, 49, .14); }
+.app-shell[data-tema] .rosa-anillo-familia { fill: none; stroke-width: 8; stroke-linecap: round; transition: opacity .18s ease; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.app-shell[data-tema] .rosa-pista { fill: rgba(255, 255, 255, .035); }
+.app-shell[data-tema="claro"] .rosa-pista { fill: rgba(18, 36, 49, .035); }
+.app-shell[data-tema] .rosa-cuna { cursor: pointer; transition: opacity .18s ease; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.app-shell[data-tema] .rosa-pildora { pointer-events: none; transition: opacity .18s ease; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.app-shell[data-tema] .rosa-pildora rect { fill: #0b131b; stroke: #8e9399; stroke-width: 1.2; }
+.app-shell[data-tema] .rosa-pildora text { fill: #fff; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.app-shell[data-tema] :is(.rosa-cuna, .rosa-anillo-familia, .rosa-pildora).atenuada { opacity: .22; }
+.app-shell[data-tema] .rosa-rival { fill: color-mix(in srgb, var(--ink) 6%, transparent); stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+.app-shell[data-tema] .rosa-rival.abierto { fill: none; stroke-linecap: round; }
+.app-shell[data-tema] .rosa-centro { fill: #08080a; stroke: rgba(255, 255, 255, .08); }
+.app-shell[data-tema="claro"] .rosa-centro { fill: #122431; stroke: none; }
+.app-shell[data-tema] .rosa-fase-arco { fill: none; stroke-width: 2; stroke-linecap: round; }
+/* Los arcos de fase, en gris: el color queda para las familias. */
+.app-shell[data-tema] .rosa-fase .rosa-fase-arco { stroke: color-mix(in srgb, var(--ink) 38%, transparent); }
+.app-shell[data-tema] .rosa-fase-nombre { fill: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .16em; }
+.rosa-familia { cursor: pointer; transition: opacity .18s ease; }
+.rosa-familia:focus { outline: none; }
+.app-shell[data-tema] .rosa-familia:focus-visible .rosa-nombre { text-decoration: underline; }
+.rosa-familia.atenuada { opacity: .35; }
+.app-shell[data-tema] .rosa-nombre { fill: var(--ink); font-size: 14px; font-weight: 600; }
+.app-shell[data-tema] .rosa-familia.activa .rosa-nombre { fill: var(--acento-claro); }
+@media (prefers-reduced-motion: reduce) { .app-shell[data-tema] :is(.rosa-cuna, .rosa-anillo-familia, .rosa-pildora), .rosa-familia { transition: none; } }
+.app-shell[data-tema] .estilo-rosa > figcaption { margin-top: 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; color: var(--ink); font-size: 12.5px; }
+.estilo-rosa > figcaption > span { display: inline-flex; align-items: center; gap: 6px; }
+.estilo-rosa > figcaption i { width: 14px; height: 10px; display: inline-block; border-radius: 2px; }
+.app-shell[data-tema] .estilo-rosa > figcaption i.relleno { width: 20px; background: linear-gradient(90deg, var(--familia-construccion) 16.6%, var(--familia-circulacion) 16.6% 33.3%, var(--familia-ataque) 33.3% 50%, var(--familia-movimiento) 50% 66.6%, var(--familia-defensa) 66.6% 83.3%, var(--familia-presion) 83.3%); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.app-shell[data-tema] .estilo-rosa > figcaption i.contorno { border: 2px solid var(--ink); }
+.app-shell[data-tema] .estilo-rosa > figcaption small { margin-left: auto; color: var(--muted); font-size: 11px; }
+
+/* Bloques de la derecha */
+.app-shell[data-tema] .estilo-bloque { margin-top: 18px; }
+.app-shell[data-tema] .estilo-bloque > h3 { margin: 0 4px 8px; color: var(--ink); font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+.app-shell[data-tema] .estilo-lista > li.activa { background: var(--acento-suave); }
+.app-shell[data-tema] ol.estilo-duelo > li {
+  position: relative; min-height: 38px; padding: 7px 12px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto 50px 96px; align-items: center; gap: 10px;
+  font-size: 12.5px;
+}
+.app-shell[data-tema] .estilo-lider { font-weight: 600; white-space: nowrap; }
+.app-shell[data-tema] .estilo-lider.a { color: var(--acento-claro); }
+.app-shell[data-tema] .estilo-lider.b { color: var(--ink); }
+.app-shell[data-tema] .estilo-dif { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.app-shell[data-tema] small.estilo-dos { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; text-align: right; }
+.app-shell[data-tema] h3.estilo-top-titulo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.app-shell[data-tema] h3.estilo-top-titulo .filtro-chip { font-size: 12.5px; font-weight: 500; letter-spacing: 0; }
+@media screen and (max-width: 640px) {
+  body:not(.print-layout-check) .app-shell[data-tema] ol.estilo-duelo > li { grid-template-columns: minmax(0, 1fr) auto 50px; }
+  body:not(.print-layout-check) .app-shell[data-tema] small.estilo-dos { display: none; }
+}
+@media print {
+  .estilo-reintentar { display: none !important; }
+  .estilo-grid { grid-template-columns: 330px minmax(0, 1fr); }
+}
+
+/* ---- Encaje de estilo en Ranking y Entre ligas ---- */
+/* Una columna más entre el cuerpo de la fila y la cifra principal. */
+.app-shell[data-tema] :is(.rank-list, .pool-lista).con-encaje > li { grid-template-columns: 30px minmax(0, 1fr) 54px auto 14px; }
+.celda-encaje { display: flex; flex-direction: column; align-items: center; gap: 1px; font-variant-numeric: tabular-nums; cursor: help; }
+.app-shell[data-tema] span.celda-encaje > b { color: var(--ink); font-size: 16px; font-weight: 700; line-height: 1.1; }
+.app-shell[data-tema] span.celda-encaje > small { color: var(--muted); font-size: 11px; letter-spacing: .02em; }
+.app-shell[data-tema] span.celda-encaje.alto > b { color: #34c759; }
+.app-shell[data-tema="claro"] span.celda-encaje.alto > b { color: #1a7f37; }
+.app-shell[data-tema] span.celda-encaje.bajo > b,
+.app-shell[data-tema] span.celda-encaje.vacia > b { color: var(--muted); font-weight: 500; }
+.app-shell[data-tema] small.pool-encaje { margin-top: 3px; display: block; color: var(--acento-claro); font-size: 11.5px; font-weight: 600; }
+@media screen and (max-width: 640px) {
+  body:not(.print-layout-check) .app-shell[data-tema] :is(.rank-list, .pool-lista).con-encaje > li { grid-template-columns: 24px minmax(0, 1fr) 44px auto; }
+}
+
+/* =====================================================================
+   Texto que se corta: que salte de línea en vez de esconderse
+   =====================================================================
+   Medido en el navegador a 1280, 1024 y 800 px: el valor de las fichas de
+   filtro se cortaba a 16 caracteres ("Football Club Fleury 91"), el club
+   destinatario de la firma perdía la parte de abajo de las letras en todas
+   las páginas de análisis, y algunas métricas largas quedaban en puntos
+   suspensivos. Además había una docena de reglas que cortan
+   nombres con "…" y que hoy no se notan solo porque los nombres de la CPL son
+   cortos. Un nombre a medias no se puede leer; en dos líneas, sí. */
+.app-shell[data-tema] :is(.filtros-barra, .estilo-top-titulo, .snap-top, .snap-con-chip, .similarity-empty-acciones) .filtro-chip > b { max-width: 34ch; }
+@media screen and (max-width: 640px) {
+  body:not(.print-layout-check) .app-shell[data-tema] :is(.filtros-barra, .estilo-top-titulo, .snap-top, .snap-con-chip, .similarity-empty-acciones) .filtro-chip > b { max-width: none; white-space: normal; overflow-wrap: break-word; }
+}
+.app-shell[data-tema] :is(.pool-cuerpo > b, .pool-cuerpo > small, .rank-cuerpo .rank-nombre, .datos-competicion > b, .board-archivo > b, .run-mix-row > span, .once-cand > b, .once-cand > em, .board-variacion-cols p em) {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+/* La firma: el interlineado de Oswald es más alto que su caja, y con el
+   desborde escondido se comía los trazos de abajo. */
+.report-recipient > div > b,
+.report-author > b {
+  line-height: 1.25;
+  padding-bottom: 1px;
+}
+.report-recipient > div > b {
+  max-width: 240px;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+/* ---- Estilo de juego al imprimir ---- */
+@media print {
+  .estilo-page :is(.estilo-ficha, .estilo-familia, .estilo-rosa, .estilo-bloque) { break-inside: avoid; }
+  .estilo-page .estilo-top-titulo .filtro-chip { padding: 0; border: 0; background: none; box-shadow: none; }
+  .estilo-page .estilo-top-titulo .filtro-chip > :is(span, svg, select) { display: none !important; }
+  .estilo-page .rosa-estilo { max-height: 150mm; }
+  .celda-encaje { cursor: default; }
+}
+
+/* ---- Estilo de juego: SkillCorner ---- */
+.app-shell[data-tema] .estilo-familia-boton > em {
+  margin-left: 4px; padding: 1px 6px; border-radius: 4px;
+  color: var(--muted); background: color-mix(in srgb, var(--ink) 7%, transparent);
+  font-size: 9.5px; font-style: normal; letter-spacing: .02em; text-transform: none;
+}
+.app-shell[data-tema] p.estilo-sin-fuente {
+  margin: 0; padding: 10px 12px; border-radius: 12px;
+  color: var(--muted); background: var(--paper); box-shadow: 0 0 0 1px var(--line);
+  font-size: 12px;
+}
+
+.app-shell[data-tema] p.estilo-encaje-sc { margin: 4px 0 0; color: var(--muted); font-size: 12px; text-align: right; }
+
+/* =====================================================================
+   Ficha ampliada · la página 2 del dossier con eventos de StatsBomb
+   ===================================================================== */
+.app-shell[data-tema] .snap-page {
+  --verde: #2f9e62; --azul: #3b7dd8; --naranja: #e08a2e; --rojo: #d0503f;
+  --sube: #34c759; --baja: #ff6961;
+  max-width: 1280px; margin: 18px auto 32px; padding: 0 4px; color: var(--ink);
+}
+.app-shell[data-tema="claro"] .snap-page { --sube: #1a7f37; --baja: #c62828; }
+.app-shell[data-tema] .snap-page > header { margin: 0 0 12px; padding: 0 4px; }
+.app-shell[data-tema] .snap-page > header span { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .06em; }
+.app-shell[data-tema] .snap-page > header h2 { margin: 2px 0 4px; color: var(--ink); font-size: 28px; font-weight: 700; letter-spacing: -.025em; line-height: 1.1; }
+.app-shell[data-tema] .snap-page > header p { margin: 0; color: var(--muted); font-size: 13px; }
+.app-shell[data-tema] p.snap-estado { margin: 0 4px 12px; color: var(--muted); font-size: 12.5px; }
+
+.snap-fila { margin-bottom: 14px; display: grid; gap: 14px; align-items: start; }
+.snap-fila-1 { grid-template-columns: minmax(250px, 300px) minmax(0, 1.2fr) minmax(210px, .8fr); }
+.snap-fila-2 { grid-template-columns: minmax(0, 1.15fr) repeat(3, minmax(0, 1fr)); }
+.snap-fila-3 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.snap-fila-4 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+@media screen and (max-width: 1100px) { body:not(.print-layout-check) .snap-fila-1, body:not(.print-layout-check) .snap-fila-2, body:not(.print-layout-check) .snap-fila-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media screen and (max-width: 640px) { body:not(.print-layout-check) .snap-fila-1, body:not(.print-layout-check) .snap-fila-2, body:not(.print-layout-check) .snap-fila-3, body:not(.print-layout-check) .snap-fila-4 { grid-template-columns: minmax(0, 1fr); } }
+.snap-columna { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+.app-shell[data-tema] :is(.snap-tarjeta, .snap-ficha, .snap-tabla) {
+  margin: 0; min-width: 0; padding: 12px 14px;
+  border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--line);
+}
+.app-shell[data-tema] .snap-tarjeta > figcaption { margin-bottom: 8px; display: flex; flex-direction: column; gap: 1px; }
+.app-shell[data-tema] .snap-tarjeta > figcaption > b { color: var(--ink); font-size: 13.5px; font-weight: 600; }
+.app-shell[data-tema] .snap-tarjeta > figcaption > small { color: var(--muted); font-size: 11px; line-height: 1.4; }
+.app-shell[data-tema] .snap-leyenda { margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--muted); font-size: 11px; }
+.snap-leyenda > i { width: 10px; height: 10px; margin-right: -6px; display: inline-block; border-radius: 50%; }
+.snap-l.gol { background: var(--acento); } .snap-l.tiro { box-shadow: inset 0 0 0 1.5px var(--muted); }
+.snap-l.juego { background: var(--verde); } .snap-l.centro { background: var(--azul); } .snap-l.parado { background: var(--naranja); }
+.snap-l.asistencia { background: var(--acento); } .snap-l.fallo { background: var(--rojo); }
+
+/* La ficha */
+
+/* La tabla de familias */
+.app-shell[data-tema] .snap-tabla { margin: 0; padding: 8px 12px; list-style: none; }
+.app-shell[data-tema] .snap-tabla > li { min-height: 25px; display: grid; grid-template-columns: minmax(0, 1fr) 48px 32px; align-items: center; gap: 8px; font-size: 12px; }
+.app-shell[data-tema] .snap-tabla > li > span { color: var(--ink); }
+.app-shell[data-tema] .snap-tabla > li > em { font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.app-shell[data-tema] .snap-tabla > li > em.sube { color: var(--sube); }
+.app-shell[data-tema] .snap-tabla > li > em.baja { color: var(--baja); }
+.app-shell[data-tema] .snap-tabla > li > i { font-style: normal; }
+.app-shell[data-tema] .snap-tabla > li.snap-tabla-titulo { min-height: 20px; display: block; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+
+/* Campos */
+.snap-cancha { display: block; width: 100%; height: auto; }
+.app-shell[data-tema] .snap-lineas { fill: none; stroke: color-mix(in srgb, var(--ink) 30%, transparent); stroke-width: .35; }
+.app-shell[data-tema] .snap-celda { fill: var(--acento); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.app-shell[data-tema] .snap-celda-texto { fill: var(--ink); font-size: 11px; font-weight: 600; text-anchor: middle; paint-order: stroke; stroke: var(--paper); stroke-width: .7px; }
+.app-shell[data-tema] .snap-calor { fill: var(--acento); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.app-shell[data-tema] .snap-tiro { fill: color-mix(in srgb, var(--muted) 30%, transparent); stroke: var(--muted); stroke-width: .3; }
+.app-shell[data-tema] .snap-tiro.gol { fill: var(--acento); stroke: var(--paper); stroke-width: .4; }
+.app-shell[data-tema] .snap-ocasion line { stroke-width: .5; stroke-linecap: round; }
+.snap-ocasion.juego line { stroke: var(--verde); } .snap-ocasion.juego circle { fill: var(--verde); }
+.snap-ocasion.centro line { stroke: var(--azul); stroke-dasharray: 1.2 .8; } .snap-ocasion.centro circle { fill: var(--azul); }
+.snap-ocasion.parado line { stroke: var(--naranja); } .snap-ocasion.parado circle { fill: var(--naranja); }
+.app-shell[data-tema] .snap-ocasion.asistencia line { stroke: var(--acento); stroke-width: .8; } .app-shell[data-tema] .snap-ocasion.asistencia circle { fill: var(--acento); }
+/* Acciones ganadas: azul las defensivas, ámbar las ofensivas y claro si van a
+   la par (los colores salen de lib/snapshot.ts, COLORES_GANADAS). */
+.snap-l.defensiva { background: #3d9bff; } .snap-l.ambas { background: #e8edf2; } .snap-l.ofensiva { background: #ffb020; }
+.app-shell[data-tema] .snap-puesto { fill: var(--acento); fill-opacity: .85; stroke: var(--paper); stroke-width: .4; }
+.snap-puesto-pct { fill: #fff; font-size: 11px; font-weight: 700; text-anchor: middle; }
+.app-shell[data-tema] .snap-puesto-codigo { fill: var(--muted); font-size: 11px; text-anchor: middle; }
+.app-shell[data-tema] .snap-puestos-lista { margin: 6px 0 0; padding: 0; list-style: none; }
+.app-shell[data-tema] .snap-puestos-lista > li { display: grid; grid-template-columns: 44px 1fr auto; gap: 6px; font-size: 11.5px; }
+.app-shell[data-tema] .snap-puestos-lista b { color: var(--ink); } .app-shell[data-tema] .snap-puestos-lista span { color: var(--muted); }
+.app-shell[data-tema] .snap-puestos-lista em { color: var(--ink); font-style: normal; font-weight: 600; }
+
+/* Radar de familias */
+.snap-radar { display: block; width: 100%; height: auto; }
+.app-shell[data-tema] .snap-anillo { fill: none; stroke: var(--line); }
+.app-shell[data-tema] .snap-anillo.mediana { stroke: color-mix(in srgb, var(--ink) 40%, transparent); stroke-dasharray: 4 4; }
+.app-shell[data-tema] .snap-cuna { fill: var(--acento); fill-opacity: .82; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.app-shell[data-tema] .snap-cuna-z { fill: var(--ink); font-size: 11px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: var(--paper); stroke-width: 3px; }
+.app-shell[data-tema] .snap-radar-etiqueta { fill: var(--muted); font-size: 10.5px; }
+.app-shell[data-tema] .snap-radar-centro { fill: var(--paper); stroke: var(--line); }
+
+/* Listas: top 10 y parecidos */
+.app-shell[data-tema] :is(.snap-top, .snap-parecidos) ol { margin: 6px 0 0; padding: 0; list-style: none; }
+.app-shell[data-tema] :is(.snap-top, .snap-parecidos) li {
+  min-height: 28px; padding: 3px 4px; border-radius: 6px;
+  display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 6px;
+  font-size: 12px; cursor: pointer;
+}
+.app-shell[data-tema] .snap-parecidos li { grid-template-columns: 18px minmax(0, 1fr) minmax(0, .8fr) auto; }
+.app-shell[data-tema] :is(.snap-top, .snap-parecidos) li:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.app-shell[data-tema] .snap-top li.activo { background: var(--acento-suave); }
+.app-shell[data-tema] :is(.snap-top, .snap-parecidos) li > span { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.app-shell[data-tema] :is(.snap-top, .snap-parecidos) li > b { color: var(--ink); font-weight: 600; overflow-wrap: break-word; }
+.app-shell[data-tema] .snap-top li > b > small { display: block; color: var(--muted); font-size: 11px; font-weight: 400; }
+.app-shell[data-tema] .snap-parecidos li > small { color: var(--muted); font-size: 11px; overflow-wrap: break-word; }
+.app-shell[data-tema] :is(.snap-top, .snap-parecidos) li > em { color: var(--ink); font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Enjambres y dispersión */
+.snap-enjambre-fila { margin-top: 4px; }
+.app-shell[data-tema] .snap-enjambre-fila > small { color: var(--muted); font-size: 11px; font-weight: 600; }
+.snap-enjambre, .snap-dispersion { display: block; width: 100%; height: auto; }
+.app-shell[data-tema] .snap-punto { fill: color-mix(in srgb, var(--muted) 45%, transparent); }
+.app-shell[data-tema] .snap-punto.parecido { fill: var(--paper); stroke: var(--acento-claro); stroke-width: 1.6; }
+.app-shell[data-tema] .snap-punto.objetivo { fill: var(--acento); stroke: var(--paper); stroke-width: 1.5; }
+.app-shell[data-tema] .snap-eje { stroke: var(--line); }
+.app-shell[data-tema] .snap-eje.cero { stroke: color-mix(in srgb, var(--ink) 35%, transparent); stroke-dasharray: 3 3; }
+.app-shell[data-tema] .snap-rejilla { stroke: var(--line); stroke-width: .5; }
+.app-shell[data-tema] .snap-eje-texto { fill: var(--muted); font-size: 11px; text-anchor: middle; }
+.app-shell[data-tema] .snap-eje-texto.fin { text-anchor: end; }
+.app-shell[data-tema] .snap-eje-titulo { fill: var(--muted); font-size: 11px; text-anchor: middle; }
+/* Nombres fijos en los gráficos de puntos. El tamaño va en el propio texto
+   (el colocador de etiquetas lo usa para medir); aquí, color y peso: el
+   jugador del informe en el acento, sus parecidos en tinta y el resto en gris. */
+.app-shell[data-tema] .snap-punto-nombre { fill: var(--muted); paint-order: stroke; stroke: var(--paper); stroke-width: 2.8px; stroke-linejoin: round; }
+.app-shell[data-tema] .snap-punto-nombre.parecido { fill: var(--ink); font-weight: 600; }
+.app-shell[data-tema] .snap-punto-nombre.objetivo { fill: var(--acento-claro); font-weight: 700; }
+.app-shell[data-tema] .snap-guia { stroke: color-mix(in srgb, var(--ink) 38%, transparent); stroke-width: .7; }
+/* Las guías del resto, más suaves: en un enjambre grande son muchas y no
+   deben tapar a las del jugador y sus parecidos. */
+.app-shell[data-tema] .snap-guia.resto { stroke: color-mix(in srgb, var(--ink) 20%, transparent); stroke-width: .6; }
+.app-shell[data-tema] p.snap-vacio { margin: 8px 0; color: var(--muted); font-size: 12px; }
+
+@media print {
+  .snap-fila-1 { grid-template-columns: 240px minmax(0, 1.2fr) minmax(0, .8fr); }
+  .snap-fila-2 { grid-template-columns: minmax(0, 1.15fr) repeat(3, minmax(0, 1fr)); }
+  .snap-fila-3 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .snap-page :is(.snap-tarjeta, .snap-ficha, .snap-tabla, .snap-fila) { break-inside: avoid; }
+  :is(.snap-top, .snap-con-chip) .filtro-chip > :is(svg, select) { display: none !important; }
+  .snap-page .snap-punto, .snap-page .snap-calor-ganadas, .snap-page .snap-ocasion, .snap-page .snap-tiro { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+
+/* Las fichas de filtro también fuera de la barra: en los dos "Top 10" la
+   ficha salía sin su estilo y con el desplegable nativo a la vista debajo,
+   porque todas sus reglas colgaban de .filtros-barra. */
+.app-shell[data-tema] :is(.snap-top, .snap-con-chip) .filtro-chip { margin-bottom: 4px; }
+
+/* ---- Ficha ampliada · recepciones ---- */
+.app-shell[data-tema] .snap-recepcion { fill-opacity: .82; stroke: var(--paper); stroke-width: .12; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.app-shell[data-tema] .snap-recepcion.fallida { fill: none; fill-opacity: 1; stroke-width: .32; }
+.snap-l-grupo { display: inline-flex; align-items: center; gap: 4px; }
+.snap-l-grupo > i { width: 10px; height: 10px; flex: none; display: inline-block; border-radius: 50%; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.app-shell[data-tema] .snap-l-grupo > i.hueco { background: none; box-shadow: inset 0 0 0 1.5px var(--muted); }
+.app-shell[data-tema] .snap-l-grupo > b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.app-shell[data-tema] .snap-barras { margin: 4px 0 12px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.app-shell[data-tema] .snap-barras > li { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) 36px; align-items: center; gap: 8px; font-size: 12px; }
+.app-shell[data-tema] .snap-barras > li > span { color: var(--ink); overflow-wrap: break-word; }
+.app-shell[data-tema] .snap-barras > li > i { height: 8px; overflow: hidden; border-radius: 4px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.snap-barras > li > i > b { height: 100%; display: block; border-radius: 4px; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.app-shell[data-tema] .snap-barras > li > em { color: var(--ink); font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.app-shell[data-tema] .snap-cifras { margin: 0; padding-top: 10px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; border-top: 1px solid var(--line); }
+.app-shell[data-tema] .snap-cifras dt { color: var(--muted); font-size: 11px; }
+.app-shell[data-tema] .snap-cifras dd { margin: 0; color: var(--ink); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.app-shell[data-tema] .snap-pasadores li > small { font-variant-numeric: tabular-nums; }
+
+/* =====================================================================
+   PDF · todas las hojas con el marco de Ficha y radar
+   ---------------------------------------------------------------------
+   Legal, 8 mm de margen (lo pone .legal-page-shell) y el marco de la ficha:
+   borde fino y esquinas de 17 px. El marco lo dibuja la hoja, no la página:
+   si el contenido no cabe y el ajuste lo encoge, el marco sigue midiendo lo
+   mismo que el de Ficha y radar.
+
+   Las páginas de análisis se maquetan a su ancho de escritorio (1 / 0,72 de
+   la hoja) y se reducen al 72 % con transform: a los 816 px de la hoja sus
+   filas de cuatro columnas quedaban tan estrechas que los nombres se partían
+   letra a letra. Transform y no zoom: no altera lo que mide el ajuste, que
+   se compone encima (--print-fit) centrado en la hoja.
+
+   Todo va dos veces: con body.print-layout-check es como la app mide antes
+   de imprimir, y con @media print es lo que sale. Si difieren, el ajuste
+   mide una cosa e imprime otra.
+   ===================================================================== */
+body.print-layout-check .legal-page-shell { position: relative; }
+body.print-layout-check .legal-page-shell:has(> :is(.snap-page, .estilo-page, .rank-page, .pool-page, .runs-page, .flujo-page, .scouting-board, .similarity-report-sheet))::after {
+  content: ""; position: absolute; inset: 8mm; z-index: 2; pointer-events: none;
+  border: 1px solid #e3e3e3; border-radius: 17px;
+}
+body.print-layout-check .legal-page-shell > :is(.snap-page, .estilo-page, .rank-page, .pool-page, .runs-page, .flujo-page, .scouting-board, .similarity-report-sheet) {
+  width: 100%; max-width: none; min-height: 0; margin: 0;
+  height: calc(100% / var(--print-fit, 1)) !important;
+  box-sizing: border-box; overflow: hidden;
+  display: flex; flex-direction: column;
+  border: 0; border-radius: 17px; background: #fff; box-shadow: none;
+}
+body.print-layout-check .legal-page-shell > :is(.snap-page, .estilo-page, .rank-page, .pool-page, .runs-page, .flujo-page, .scouting-board) {
+  width: calc(100% / .72); height: calc(100% / .72 / var(--print-fit, 1)) !important; padding: 30px 34px 18px;
+  transform: translateX(calc((1 - var(--print-fit, 1)) * 36%)) scale(calc(.72 * var(--print-fit, 1))) !important;
+  transform-origin: top left !important;
+}
+body.print-layout-check .legal-page-shell > * > :is(.visual-page-footer, .dossier-footer) { margin-top: auto !important; }
+
+@media print {
+  .legal-page-shell { position: relative; }
+  .legal-page-shell:has(> :is(.snap-page, .estilo-page, .rank-page, .pool-page, .runs-page, .flujo-page, .scouting-board, .similarity-report-sheet))::after {
+    content: ""; position: absolute; inset: 8mm; z-index: 2; pointer-events: none;
+    border: 1px solid #e3e3e3; border-radius: 17px;
+  }
+  .legal-page-shell > :is(.snap-page, .estilo-page, .rank-page, .pool-page, .runs-page, .flujo-page, .scouting-board, .similarity-report-sheet) {
+    width: 100% !important; max-width: none !important; min-height: 0 !important; margin: 0 !important;
+    height: calc(100% / var(--print-fit, 1)) !important;
+    box-sizing: border-box; overflow: hidden !important;
+    display: flex !important; flex-direction: column;
+    border: 0 !important; border-radius: 17px !important; background: #fff !important; box-shadow: none !important;
+  }
+  .legal-page-shell > :is(.snap-page, .estilo-page, .rank-page, .pool-page, .runs-page, .flujo-page, .scouting-board) {
+    width: calc(100% / .72) !important; height: calc(100% / .72 / var(--print-fit, 1)) !important; padding: 30px 34px 18px !important;
+    transform: translateX(calc((1 - var(--print-fit, 1)) * 36%)) scale(calc(.72 * var(--print-fit, 1))) !important;
+    transform-origin: top left !important;
+  }
+  .legal-page-shell > * > :is(.visual-page-footer, .dossier-footer) { margin-top: auto !important; }
+}
+
+/* Ficha ampliada en tres hojas. En pantalla se leen seguidas: sin el pie de
+   las dos primeras ni la cabecera de las siguientes, y sin hueco entre ellas. */
+@media screen {
+  body:not(.print-layout-check) :is(.snap-hoja-1, .snap-hoja-2) > .visual-page-footer,
+  body:not(.print-layout-check) .snap-cabecera-continuacion { display: none; }
+  body:not(.print-layout-check) .app-shell[data-tema] .snap-page:is(.snap-hoja-1, .snap-hoja-2) { margin-bottom: 0; }
+  body:not(.print-layout-check) .app-shell[data-tema] .snap-page:is(.snap-hoja-2, .snap-hoja-3) { margin-top: 0; }
+}
+
+/* La hoja de similitud en Legal tiene más alto que la comparación: el radar
+   crece hasta llenarlo, en vez de dejar un cuarto de hoja en blanco sobre el
+   pie. Si con eso no cabe, el ajuste a la hoja la reduce como a las demás. */
+body.print-layout-check .legal-page-shell > .similarity-report-sheet .similarity-showdown.radar-only .similarity-radar-column { max-width: 640px; }
+@media print {
+  .legal-page-shell > .similarity-report-sheet .similarity-showdown.radar-only .similarity-radar-column { max-width: 640px !important; }
+}
+
+/* Estilo de juego en dos hojas: la segunda, cara a cara y top 10 lado a lado.
+   En pantalla se leen seguidas, sin el pie de la primera ni la cabecera de la
+   segunda. */
+.app-shell[data-tema] .estilo-grid-2 { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.app-shell[data-tema] .estilo-grid-2 > .estilo-bloque:only-child { grid-column: 1 / -1; }
+@media screen and (max-width: 900px) { body:not(.print-layout-check) .app-shell[data-tema] .estilo-grid-2 { grid-template-columns: minmax(0, 1fr); } }
+@media screen {
+  body:not(.print-layout-check) .estilo-hoja-1 > .visual-page-footer,
+  body:not(.print-layout-check) .estilo-cabecera-continuacion { display: none; }
+  body:not(.print-layout-check) .app-shell[data-tema] .estilo-page.estilo-hoja-1 { margin-bottom: 18px; }
+  body:not(.print-layout-check) .app-shell[data-tema] .estilo-page.estilo-hoja-2 { margin-top: 0; }
+}
+
+/* Ranking y Entre ligas en el PDF: los 15 primeros, cortados por fila entera.
+   La lista entera (40 o más) solo cabía reducida a un tercio; antes se
+   recortaba por la mitad de una fila sin avisar. Si aun así no caben, la
+   lista deja de encogerse y el ajuste reduce la hoja un poco. */
+body.print-layout-check .legal-page-shell > :is(.rank-page, .pool-page) :is(.rank-list, .pool-lista) { flex: none; overflow: visible; }
+body.print-layout-check .legal-page-shell > :is(.rank-page, .pool-page) :is(.rank-list, .pool-lista) > li:nth-child(n+16) { display: none; }
+@media print {
+  .legal-page-shell > :is(.rank-page, .pool-page) :is(.rank-list, .pool-lista) { flex: none !important; overflow: visible !important; }
+  .legal-page-shell > :is(.rank-page, .pool-page) :is(.rank-list, .pool-lista) > li:nth-child(n+16) { display: none !important; }
+}
+
+/* ---- Estilo de juego · formación y presión ---- */
+.app-shell[data-tema] .estilo-extras-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.app-shell[data-tema] .estilo-extras-equipo { min-width: 0; padding: 12px 14px; border-radius: 12px; background: var(--paper); box-shadow: 0 0 0 1px var(--line); display: flex; flex-direction: column; gap: 10px; }
+.app-shell[data-tema] .estilo-extras-equipo:only-child { grid-column: 1 / -1; }
+.app-shell[data-tema] .estilo-extras-nombre { display: flex; align-items: center; gap: 7px; color: var(--ink); font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; }
+.estilo-extras-nombre > i { width: 14px; height: 10px; flex: none; display: inline-block; border-radius: 2px; }
+.app-shell[data-tema] .estilo-extras-equipo:not(.rival) .estilo-extras-nombre > i { background: color-mix(in srgb, var(--acento) 30%, transparent); box-shadow: inset 0 0 0 2px var(--acento); }
+.app-shell[data-tema] .estilo-extras-equipo.rival .estilo-extras-nombre > i { box-shadow: inset 0 0 0 2px var(--ink); }
+.app-shell[data-tema] .estilo-extras-estado { color: var(--muted); font-size: 12px; line-height: 1.4; }
+.app-shell[data-tema] .estilo-formaciones { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+.app-shell[data-tema] .estilo-formaciones > li { display: grid; grid-template-columns: 74px minmax(0, 1fr) 38px; grid-template-rows: auto auto; align-items: center; column-gap: 8px; font-size: 12.5px; }
+.app-shell[data-tema] .estilo-formaciones > li > span { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.app-shell[data-tema] .estilo-formaciones > li > i { height: 8px; overflow: hidden; border-radius: 4px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.app-shell[data-tema] .estilo-formaciones > li > i > b { height: 100%; display: block; border-radius: 4px; background: var(--acento); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.app-shell[data-tema] .estilo-extras-equipo.rival .estilo-formaciones > li > i > b { background: var(--ink); }
+.app-shell[data-tema] .estilo-formaciones > li > em { color: var(--ink); font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.app-shell[data-tema] .estilo-formaciones > li > small { grid-column: 2 / -1; color: var(--muted); font-size: 10.5px; }
+.app-shell[data-tema] .estilo-formaciones > li.vacia { display: block; color: var(--muted); font-size: 12px; }
+.app-shell[data-tema] .estilo-ppda { margin: 0; padding-top: 10px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; border-top: 1px solid var(--line); }
+.app-shell[data-tema] .estilo-ppda dt { color: var(--muted); font-size: 10.5px; }
+.app-shell[data-tema] .estilo-ppda dd { margin: 0; color: var(--ink); font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.app-shell[data-tema] .estilo-extras-partidos { color: var(--muted); font-size: 10.5px; }
+.app-shell[data-tema] p.estilo-extras-nota { margin: 8px 2px 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
+@media screen and (max-width: 640px) { body:not(.print-layout-check) .app-shell[data-tema] .estilo-extras-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- Ficha ampliada · rol en la secuencia ---- */
+.snap-fila-roles { grid-template-columns: minmax(0, 1fr); }
+.app-shell[data-tema] .snap-roles-lista { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.app-shell[data-tema] .snap-roles-lista > li { display: grid; grid-template-columns: 120px minmax(0, 1fr) 46px; align-items: center; gap: 12px; }
+.app-shell[data-tema] .snap-roles-lista > li > span { color: var(--ink); font-size: 13px; font-weight: 600; text-align: right; }
+.app-shell[data-tema] .snap-roles-lista > li > i { height: 26px; display: flex; align-items: center; overflow: hidden; border-radius: 6px; background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.app-shell[data-tema] .snap-roles-lista > li > i > b { height: 100%; flex: none; border-radius: 6px; background: var(--acento); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.app-shell[data-tema] .snap-roles-lista > li > i > em { margin-left: 8px; color: var(--ink); font-size: 13px; font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
+.app-shell[data-tema] .snap-roles-lista > li > small { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; }
+.app-shell[data-tema] p.snap-roles-nota { margin: 10px 0 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
+
+/* ---- Estilo de juego · cara a cara por familias ----
+   Cada grupo de métricas con el nombre de su familia en vertical a la
+   izquierda: una franja con un tinte del color de la familia (el de la
+   rosa) y un borde a pleno. El texto va en tinta: sobre las familias más
+   claras, el blanco no se leía. */
+.app-shell[data-tema] .estilo-duelo-grupos { display: flex; flex-direction: column; gap: 10px; }
+.app-shell[data-tema] .estilo-duelo-grupo { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; break-inside: avoid; }
+.app-shell[data-tema] .estilo-duelo-familia {
+  margin: 0; display: flex; align-items: center; justify-content: center;
+  border-radius: 8px; background: color-mix(in srgb, var(--familia) 20%, var(--paper));
+  box-shadow: inset 3px 0 0 var(--familia);
+  print-color-adjust: exact; -webkit-print-color-adjust: exact;
+}

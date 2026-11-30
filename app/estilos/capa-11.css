@@ -1,0 +1,700 @@
+.app-shell[data-tema] h3.inspector-titulo > small { color: var(--muted); font-size: 11px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.app-shell[data-tema] h3.inspector-titulo > .designer-ai-button { margin: 0; letter-spacing: 0; text-transform: none; }
+.app-shell[data-tema] .inspector-tarjeta { overflow: hidden; border-radius: 12px; background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
+.app-shell[data-tema] .inspector-tarjeta > * { position: relative; }
+.app-shell[data-tema] .inspector-tarjeta > * + *::before {
+  content: ""; position: absolute; top: 0; right: 0; left: 12px; height: 1px; background: var(--line);
+}
+.app-shell[data-tema] .inspector-tarjeta > .inspector-accion + .inspector-accion::before { left: 50px; }
+.app-shell[data-tema] .inspector-tarjeta:has(> :is(input, textarea):focus-visible) { box-shadow: 0 0 0 1px var(--acento-borde), 0 0 0 4px var(--acento-suave); }
+.app-shell[data-tema] .inspector-fila {
+  min-height: 44px; margin: 0; padding: 8px 12px;
+  display: flex; align-items: center; gap: 10px;
+  color: var(--ink); font-size: 13px;
+}
+.app-shell[data-tema] .inspector-fila > span:not([class]) { flex: 1; min-width: 0; color: var(--ink); font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.app-shell[data-tema] .inspector-fila > b { color: var(--muted); font-size: 12.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.app-shell[data-tema] .inspector-deslizador { flex-wrap: wrap; row-gap: 2px; padding-bottom: 12px; }
+.app-shell[data-tema] .inspector-deslizador > input[type="range"] { flex: 1 0 100%; width: 100%; height: 4px; margin: 6px 0 0; accent-color: var(--acento); cursor: pointer; }
+.app-shell[data-tema] .inspector-fila > input[type="color"] {
+  flex: none; width: 26px; height: 26px; padding: 0;
+  border: 0; border-radius: 50%; background: none; cursor: pointer;
+}
+.inspector-fila > input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.inspector-fila > input[type="color"]::-webkit-color-swatch { border: 1px solid rgba(0,0,0,.12); border-radius: 50%; }
+.inspector-fila > input[type="color"]::-moz-color-swatch { border: 1px solid rgba(0,0,0,.12); border-radius: 50%; }
+.app-shell[data-tema] select.inspector-selector {
+  flex: none; max-width: 60%; min-height: 30px; margin: 0; padding: 0 4px;
+  border: 0; border-radius: 7px; background: none; box-shadow: none;
+  color: var(--acento-claro); font-size: 13px; font-weight: 500; text-align: right; cursor: pointer;
+}
+.app-shell[data-tema] select.inspector-selector:focus-visible { outline: 2px solid var(--acento-borde); outline-offset: 1px; }
+.app-shell[data-tema] .inspector-segmentos {
+  flex: none; padding: 2px;
+  display: inline-grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+  border-radius: 8px; background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.app-shell[data-tema] .inspector-segmentos.ancho { flex: 1; }
+.app-shell[data-tema] .inspector-segmentos > button {
+  min-width: 34px; min-height: 26px; padding: 0 8px;
+  border: 0; border-radius: 6px; background: none; box-shadow: none;
+  color: var(--ink); font-size: 12px; font-weight: 500; cursor: pointer;
+}
+.app-shell[data-tema] .inspector-segmentos > button.activa { background: var(--segmento); box-shadow: 0 1px 3px rgba(0,0,0,.12); font-weight: 600; }
+.app-shell[data-tema] .inspector-segmentos > button > :is(b, i) { color: inherit; font-size: 13px; }
+.app-shell[data-tema] .inspector-plantillas { padding: 10px 8px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.app-shell[data-tema] .inspector-plantillas > button {
+  padding: 8px 2px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  border: 0; border-radius: 9px; background: none; box-shadow: none;
+  color: var(--ink); cursor: pointer;
+}
+.app-shell[data-tema] .inspector-plantillas > button:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.app-shell[data-tema] .inspector-plantillas > button:active:not(:disabled) { background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.app-shell[data-tema] .inspector-plantillas > button:disabled { opacity: .38; cursor: not-allowed; }
+.app-shell[data-tema] .inspector-plantillas > button > i {
+  width: 40px; height: 30px; margin: 0; padding: 3px;
+  display: grid; gap: 2px;
+  border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); border-radius: 6px;
+}
+.app-shell[data-tema] .inspector-plantillas > button > i > b { min-width: 0; min-height: 0; display: block; border-radius: 2px; background: color-mix(in srgb, var(--ink) 28%, transparent); }
+.app-shell[data-tema] .inspector-plantillas > button > span { color: var(--ink); font-size: 11px; }
+.app-shell[data-tema] .inspector-temas { padding: 10px 6px 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 6px 2px; }
+.app-shell[data-tema] .inspector-temas > button {
+  min-width: 0; padding: 4px 0; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  border: 0; background: none; box-shadow: none; cursor: pointer;
+}
+.app-shell[data-tema] .inspector-temas > button > i {
+  position: relative; width: 30px; height: 30px; margin: 0; display: block; overflow: hidden;
+  border: 0; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.12);
+}
+.app-shell[data-tema] .inspector-temas > button > i > b { position: absolute; inset: 50% 0 0; height: auto; }
+.app-shell[data-tema] .inspector-temas > button.activo > i { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--acento); }
+.app-shell[data-tema] .inspector-temas > button > span { max-width: 100%; overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.app-shell[data-tema] .inspector-temas > button.activo > span { color: var(--ink); font-weight: 600; }
+.app-shell[data-tema] button.inspector-accion {
+  width: 100%; min-height: 52px;
+  border: 0; border-radius: 0; background: none; box-shadow: none;
+  text-align: left; cursor: pointer;
+}
+.app-shell[data-tema] button.inspector-accion:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.app-shell[data-tema] button.inspector-accion:active { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.app-shell[data-tema] .inspector-icono { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 7px; color: #fff; background: #7c7c82; }
+.inspector-accion-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.app-shell[data-tema] .inspector-accion-texto > b { color: var(--ink); font-size: 13px; font-weight: 600; }
+.app-shell[data-tema] .inspector-accion-texto > small { color: var(--muted); font-size: 11.5px; line-height: 1.35; }
+.app-shell[data-tema] .inspector-galon { flex: none; color: var(--acento-claro); }
+.app-shell[data-tema] button.inspector-restablecer {
+  width: 100%; justify-content: center; gap: 6px;
+  border: 0; border-radius: 0; background: none; box-shadow: none;
+  color: var(--acento-claro); font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.app-shell[data-tema] button.inspector-restablecer:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.app-shell[data-tema] .inspector-bloque { padding: 8px 6px 8px 12px; }
+.inspector-bloque-nombre { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.app-shell[data-tema] .inspector-bloque-nombre > b { overflow: hidden; color: var(--ink); font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.app-shell[data-tema] .inspector-bloque-nombre > small { color: var(--muted); font-size: 11.5px; }
+.inspector-orden { flex: none; display: flex; gap: 2px; }
+.app-shell[data-tema] .inspector-orden > button {
+  width: 32px; height: 32px; padding: 0; display: grid; place-items: center;
+  border: 0; border-radius: 8px; background: none; box-shadow: none;
+  color: var(--ink); cursor: pointer;
+}
+.app-shell[data-tema] .inspector-orden > button:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.app-shell[data-tema] .inspector-orden > button:disabled { opacity: .35; cursor: not-allowed; }
+.app-shell[data-tema] .inspector-orden > button.peligro { color: #ff6b6b; }
+.app-shell[data-tema="claro"] .inspector-orden > button.peligro { color: #c62828; }
+.app-shell[data-tema] input.inspector-campo {
+  width: 100%; height: 44px; margin: 0; padding: 0 12px;
+  border: 0; border-radius: 0; background: none; box-shadow: none;
+  color: var(--ink); font-size: 13px;
+}
+.app-shell[data-tema] textarea.inspector-texto {
+  width: 100%; min-height: 132px; margin: 0; padding: 10px 12px; display: block;
+  resize: vertical; border: 0; border-radius: 0; background: none; box-shadow: none;
+  color: var(--ink); font-family: inherit; font-size: 13px; line-height: 1.5;
+}
+.app-shell[data-tema] :is(input.inspector-campo, textarea.inspector-texto):focus { outline: 0; }
+.app-shell[data-tema] p.inspector-nota { margin: 0; padding: 12px; display: flex; flex-direction: column; gap: 3px; }
+.app-shell[data-tema] p.inspector-nota > b { color: var(--ink); font-size: 13px; }
+.app-shell[data-tema] p.inspector-nota > span { color: var(--muted); font-size: 12px; line-height: 1.45; }
+.app-shell[data-tema] p.inspector-pie { margin: 6px 4px 0; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
+.app-shell[data-tema] p.inspector-pie-suelto { margin: 0 4px; }
+.app-shell[data-tema] p.inspector-vacio { margin: 28px 8px; color: var(--muted); font-size: 13px; line-height: 1.5; text-align: center; }
+.app-shell[data-tema] label.inspector-pieza { position: relative; min-height: 52px; cursor: pointer; }
+.app-shell[data-tema] label.inspector-pieza:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.app-shell[data-tema] label.inspector-pieza:focus-within { box-shadow: inset 0 0 0 2px var(--acento-borde); }
+.app-shell[data-tema] label.inspector-pieza > select.inspector-selector {
+  position: absolute; inset: 0; width: 100%; max-width: none; height: 100%;
+  opacity: 0; cursor: pointer;
+}
+.app-shell[data-tema] .inspector-pieza .inspector-icono { background: var(--acento); }
+
+/* =====================================================================
+   Pizarra: el cuaderno de balón parado (Cuaderno ABP)
+   =====================================================================
+   El inspector es el mismo de las páginas de Visuales (inspector-grupo,
+   inspector-tarjeta, inspector-fila…), así que solo se añade lo propio: la
+   rejilla de herramientas, el escenario 3D y la línea de tiempo de fases.
+   El campo va siempre en oscuro, también con el tema claro: es una pizarra. */
+.seccion-grupo[data-tono="pizarra"] { --tono: #0f9d74; }
+.app-shell[data-tema] .portada h2.portada-pizarra-titulo { margin-top: 22px; }
+
+.app-shell[data-tema] .abp-page { max-width: 1440px; }
+.app-shell[data-tema] .abp-page > header.abp-cabecera { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.abp-grid { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; align-items: start; }
+.app-shell[data-tema] aside.abp-inspector { position: sticky; top: 14px; max-height: calc(100vh - 28px); overflow-y: auto; overscroll-behavior: contain; }
+
+.abp-herramientas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.app-shell[data-tema] .abp-herramientas > button {
+  min-height: 52px; padding: 7px 4px 6px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  border: 0; border-radius: 10px; background: var(--paper); box-shadow: 0 0 0 1px var(--line);
+  color: var(--ink); font-size: 11px; font-weight: 500; cursor: pointer;
+  transition: background-color var(--transicion), box-shadow var(--transicion), color var(--transicion);
+}
+.app-shell[data-tema] .abp-herramientas > button:hover { background: color-mix(in srgb, var(--ink) 5%, var(--paper)); }
+.app-shell[data-tema] .abp-herramientas > button.activa { color: #fff; background: var(--acento-degradado, var(--acento)); box-shadow: 0 0 0 1px var(--acento-borde), 0 6px 16px var(--acento-suave); font-weight: 600; }
+.app-shell[data-tema] .abp-herramientas > button:focus-visible { outline: 2px solid var(--acento-borde); outline-offset: 2px; }
+.abp-ficha-icono { width: 14px; height: 14px; display: block; border-radius: 50%; box-shadow: 0 0 0 2px rgba(255,255,255,.85); }
+.app-shell[data-tema] .abp-tarjeta-extra { margin-top: 8px; }
+/* Un botón de la barra con solo el icono (rehacer, atajos). */
+.app-shell[data-tema] .button.compact.abp-solo-icono { min-width: 32px; padding-inline: 8px; justify-content: center; }
+/* Una fila con muchos segmentos: la etiqueta arriba y los segmentos a todo lo ancho. */
+.app-shell[data-tema] .inspector-fila.abp-fila-segmentos { flex-wrap: wrap; row-gap: 6px; }
+.app-shell[data-tema] .inspector-fila.abp-fila-segmentos > .inspector-segmentos { flex: 1 0 100%; grid-auto-columns: minmax(0, 1fr); }
+.app-shell[data-tema] .inspector-fila.abp-fila-segmentos > .inspector-segmentos > button { min-width: 0; padding: 0 2px; font-size: 11px; }
+.abp-solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Una marca que sigue en las fases siguientes: el aviso y «Solo en esta fase». */
+.app-shell[data-tema] .inspector-fila.abp-enlazada { flex-wrap: wrap; row-gap: 4px; }
+.app-shell[data-tema] .inspector-fila.abp-enlazada > span:not([class]) { color: var(--muted); font-size: 12px; }
+/* Las acciones del grupo, en dos filas si no caben. */
+.app-shell[data-tema] .inspector-fila.abp-acciones-grupo { flex-wrap: wrap; justify-content: flex-start; gap: 6px; }
+/* Jugadores de la base: un equipo por lado y la tarjeta del jugador elegido. */
+.app-shell[data-tema] .abp-plantilla + .abp-plantilla { border-top: 1px solid var(--line); }
+.app-shell[data-tema] .abp-tarjeta-jugador { padding: 10px 12px 12px; }
+.app-shell[data-tema] .abp-tj-cabecera { display: grid; gap: 2px; margin-bottom: 8px; }
+.app-shell[data-tema] .abp-tj-cabecera > b { color: var(--ink); font-size: 14px; }
+.app-shell[data-tema] .abp-tj-cabecera > span { color: var(--muted); font-size: 12px; }
+.app-shell[data-tema] .abp-tj-metrica { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "nombre valor" "barra pct"; align-items: center; column-gap: 8px; row-gap: 3px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 12px; }
+.app-shell[data-tema] .abp-tj-metrica > span { grid-area: nombre; color: var(--ink); }
+.app-shell[data-tema] .abp-tj-metrica > b { grid-area: valor; color: var(--ink); font-variant-numeric: tabular-nums; }
+.app-shell[data-tema] .abp-tj-metrica > i { grid-area: barra; height: 5px; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.app-shell[data-tema] .abp-tj-metrica > i > em { display: block; height: 100%; border-radius: 3px; background: var(--acento-degradado, var(--acento)); }
+.app-shell[data-tema] .abp-tj-metrica > small { grid-area: pct; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; text-align: right; }
+/* Ctrl+K: la paleta de órdenes, centrada arriba sobre un velo. */
+.abp-paleta-fondo { position: fixed; inset: 0; z-index: 60; display: flex; justify-content: center; align-items: flex-start; padding: 12vh 16px 16px; background: rgba(4, 6, 10, .45); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.abp-paleta { width: min(560px, 100%); max-height: 70vh; display: flex; flex-direction: column; overflow: hidden; border-radius: 16px; background: var(--paper, #16161c); color: var(--ink, #f5f5f7); box-shadow: 0 0 0 1px var(--line, rgba(255,255,255,.1)), 0 24px 64px rgba(0,0,0,.45); }
+.app-shell[data-tema] .abp-paleta > input { margin: 0; padding: 16px 18px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; color: var(--ink); font: inherit; font-size: 16px; outline: none; }
+.abp-paleta > ul { margin: 0; padding: 6px; overflow: auto; list-style: none; }
+.abp-paleta li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 9px; font-size: 14px; cursor: pointer; }
+.abp-paleta li > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.abp-paleta li > small { color: var(--muted); font-size: 12px; }
+.abp-paleta li > kbd { padding: 1px 6px; border-radius: 5px; background: color-mix(in srgb, var(--ink) 10%, transparent); font: 600 11px/1.5 var(--font-geist-mono, ui-monospace, monospace); }
+.abp-paleta li[aria-selected="true"] { background: var(--acento-suave, rgba(255,59,48,.14)); }
+.abp-paleta li.abp-paleta-nada { color: var(--muted); cursor: default; }
+/* La fase en metros: dos tablas compactas, cifras alineadas. */
+.app-shell[data-tema] .abp-medidas { padding: 6px 12px 10px; }
+.app-shell[data-tema] .abp-medidas + .abp-medidas { margin-top: 8px; }
+.app-shell[data-tema] .abp-medidas table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.app-shell[data-tema] .abp-medidas table + table { margin-top: 8px; }
+.app-shell[data-tema] .abp-medidas th, .app-shell[data-tema] .abp-medidas td { padding: 5px 0; border-bottom: 1px solid var(--line); text-align: right; font-weight: 400; }
+.app-shell[data-tema] .abp-medidas tr:last-child > * { border-bottom: 0; }
+.app-shell[data-tema] .abp-medidas th[scope="row"], .app-shell[data-tema] .abp-medidas thead th:first-child { text-align: left; color: var(--ink); }
+.app-shell[data-tema] .abp-medidas thead th { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .02em; }
+.app-shell[data-tema] .abp-medidas thead i { display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; vertical-align: 0; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+.app-shell[data-tema] .abp-medidas td { width: 26%; color: var(--ink); font-variant-numeric: tabular-nums; }
+.app-shell[data-tema] .abp-superioridades td { width: 14%; font-weight: 600; }
+.app-shell[data-tema] .abp-superioridades tr[data-ventaja="nuestra"] td:nth-of-type(1) { color: #2fbf71; }
+.app-shell[data-tema] .abp-superioridades tr[data-ventaja="suya"] td:nth-of-type(2) { color: #ff6b5e; }
+.app-shell[data-tema] .abp-medidas-acciones { margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.app-shell[data-tema] .abp-medidas-acciones > button {
+  min-height: 30px; padding: 0 8px; border: 0; border-radius: 8px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); font-size: 12px; font-weight: 500; cursor: pointer;
+}
+.app-shell[data-tema] .abp-medidas-acciones > button:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 12%, transparent); }
+.app-shell[data-tema] .abp-medidas-acciones > button:disabled { opacity: .4; cursor: not-allowed; }
+
+/* El material de entrenamiento: una rejilla de piezas, como el carro del almacén. */
+.app-shell[data-tema] .abp-material { padding: 8px 6px 4px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
+.app-shell[data-tema] .abp-material > button {
+  min-width: 0; padding: 6px 1px 4px;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  border: 0; border-radius: 8px; background: none; box-shadow: none;
+  color: var(--ink); font-size: 9.5px; line-height: 1.15; cursor: pointer;
+}
+.app-shell[data-tema] .abp-material > button > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-shell[data-tema] .abp-material > button:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.app-shell[data-tema] .abp-material > button.activa { background: var(--acento-suave); box-shadow: inset 0 0 0 1px var(--acento-borde); font-weight: 600; }
+/* Las equipaciones: el dibujo de la camiseta en fichas pequeñas. */
+.app-shell[data-tema] .abp-equipacion + .abp-equipacion { margin-top: 8px; }
+.app-shell[data-tema] .abp-equipacion > .inspector-fila:first-child > span { font-weight: 600; }
+.app-shell[data-tema] .abp-patrones { padding: 2px 8px 8px; display: flex; flex-wrap: wrap; gap: 3px; }
+.app-shell[data-tema] .abp-patrones > button {
+  width: 28px; height: 28px; padding: 0;
+  display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: none; box-shadow: none; cursor: pointer;
+}
+.app-shell[data-tema] .abp-patrones > button:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.app-shell[data-tema] .abp-patrones > button.activa { box-shadow: 0 0 0 2px var(--acento); }
+.app-shell[data-tema] :is(.abp-material, .abp-patrones, .abp-petos, .abp-espacios) > button:focus-visible { outline: 2px solid var(--acento-borde); outline-offset: 1px; }
+/* Los petos: una camiseta sin mangas de cada color, y «sin peto». */
+.app-shell[data-tema] .abp-petos { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px; }
+.app-shell[data-tema] .abp-petos > button {
+  width: 26px; height: 26px; padding: 0;
+  display: grid; place-items: center;
+  border: 0; border-radius: 7px; background: none; box-shadow: none; color: var(--ink); cursor: pointer;
+}
+.app-shell[data-tema] .abp-petos > button:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.app-shell[data-tema] .abp-petos > button.activa { box-shadow: 0 0 0 2px var(--acento); }
+/* Los espacios de juego: su rectángulo a escala y su nombre. */
+.app-shell[data-tema] .abp-espacios { padding: 2px 6px 6px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; }
+.app-shell[data-tema] .abp-espacios > button {
+  min-width: 0; min-height: 34px; padding: 4px 6px;
+  display: flex; align-items: center; gap: 6px;
+  border: 0; border-radius: 8px; background: color-mix(in srgb, var(--ink) 4%, transparent); box-shadow: none;
+  color: var(--ink); font-size: 11px; line-height: 1.15; text-align: left; cursor: pointer;
+}
+.app-shell[data-tema] .abp-espacios > button > svg { flex: none; color: var(--acento-claro); }
+.app-shell[data-tema] .abp-espacios > button:hover { background: var(--acento-suave); }
+/* Largo × ancho de una zona, en metros. */
+.app-shell[data-tema] .abp-medidas-zona { display: flex; align-items: center; gap: 4px; }
+.app-shell[data-tema] .abp-medidas-zona > i { font-style: normal; color: var(--ink-suave, currentColor); opacity: .7; }
+.app-shell[data-tema] .abp-medida-zona { display: flex; align-items: center; gap: 2px; }
+.app-shell[data-tema] .abp-medida-zona > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.app-shell[data-tema] .abp-medida-zona input.abp-campo.corto { width: 44px; }
+.app-shell[data-tema] .abp-medida-zona > small { opacity: .7; }
+
+.app-shell[data-tema] input.abp-campo {
+  flex: 1; min-width: 0; max-width: 62%; min-height: 28px; margin: 0; padding: 0 2px;
+  border: 0; border-radius: 6px; background: none; box-shadow: none;
+  color: var(--acento-claro); font: inherit; font-size: 13px; font-weight: 500; text-align: right;
+}
+.app-shell[data-tema] input.abp-campo.corto { flex: none; width: 56px; }
+.app-shell[data-tema] input.abp-campo:focus-visible { outline: 2px solid var(--acento-borde); outline-offset: 1px; }
+.app-shell[data-tema] input.abp-campo::placeholder { color: var(--muted); }
+.app-shell[data-tema] .abp-acciones { flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.app-shell[data-tema] .abp-acciones > button {
+  min-height: 28px; padding: 0 10px;
+  display: inline-flex; align-items: center; gap: 5px;
+  border: 0; border-radius: var(--radio-pill); background: color-mix(in srgb, var(--ink) 7%, transparent);
+  color: var(--ink); font-size: 12px; font-weight: 500; cursor: pointer;
+}
+.app-shell[data-tema] .abp-acciones > button:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 12%, transparent); }
+.app-shell[data-tema] .abp-acciones > button:disabled { opacity: .4; cursor: default; }
+.app-shell[data-tema] .abp-acciones > button.peligro { color: #ff6961; }
+.app-shell[data-tema] .abp-enlace { margin: 0; padding: 0 4px; border: 0; background: none; color: var(--acento-claro); font-size: 12px; cursor: pointer; }
+
+/* El escenario: el lienzo 3D llena la caja, y las piezas flotantes van encima. */
+.abp-principal { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.abp-escenario {
+  position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: 340px; max-height: calc(100vh - 210px);
+  overflow: hidden; border-radius: 16px; background: #08080a;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 24px 60px -30px rgba(0,0,0,.7);
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.abp-escenario > canvas.abp-lienzo { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; outline: none; }
+.abp-escenario:not(.herramienta-mover) > canvas.abp-lienzo { cursor: crosshair; }
+.abp-escenario.herramienta-mover > canvas.abp-lienzo { cursor: grab; }
+.abp-cargando { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; padding: 24px; color: #b7b7c2; font-size: 13px; text-align: center; }
+
+/* Lo flotante siempre en oscuro, como un HUD sobre el campo. */
+.abp-flotante {
+  --ink: #f5f5f7; --segmento: rgba(255,255,255,.16);
+  position: absolute; z-index: 2;
+  color: #f5f5f7;
+  background: rgba(14,14,18,.72); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 8px 24px rgba(0,0,0,.35);
+}
+.abp-vistas { top: 12px; right: 12px; display: flex; align-items: center; gap: 6px; padding: 4px; border-radius: 11px; }
+.app-shell[data-tema] .abp-vistas .inspector-segmentos { background: rgba(255,255,255,.07); }
+.app-shell[data-tema] .abp-vistas .inspector-segmentos > button { color: #f5f5f7; }
+.abp-boton-flotante {
+  min-height: 26px; padding: 0 10px;
+  display: inline-flex; align-items: center; gap: 5px;
+  border: 0; border-radius: 7px; background: none; color: #f5f5f7; font-size: 12px; font-weight: 500; cursor: pointer;
+}
+.abp-boton-flotante:hover { background: rgba(255,255,255,.1); }
+.abp-aviso { left: 12px; bottom: 12px; max-width: min(460px, calc(100% - 24px)); margin: 0; padding: 8px 12px; border-radius: 10px; font-size: 12px; line-height: 1.4; pointer-events: none; }
+.abp-aviso:empty { display: none; }
+
+/* Fases y reproducción, debajo del campo. */
+.abp-linea-de-tiempo { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
+.abp-fases { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.app-shell[data-tema] .abp-fases > button {
+  min-height: 30px; padding: 0 12px 0 6px;
+  display: inline-flex; align-items: center; gap: 7px;
+  border: 0; border-radius: var(--radio-pill); background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--ink); font-size: 12.5px; font-weight: 500; cursor: pointer;
+}
+.app-shell[data-tema] .abp-fases > button > b {
+  width: 20px; height: 20px; display: grid; place-items: center;
+  border-radius: 50%; background: color-mix(in srgb, var(--ink) 12%, transparent); font-size: 11px; font-variant-numeric: tabular-nums;
+}
+.app-shell[data-tema] .abp-fases > button.activa { color: #fff; background: var(--acento-degradado, var(--acento)); font-weight: 600; }
+.app-shell[data-tema] .abp-fases > button.activa > b { background: rgba(255,255,255,.22); }
+.abp-fases-acciones { margin-left: auto; display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.app-shell[data-tema] .abp-fases-acciones > button {
+  min-height: 28px; padding: 0 9px;
+  display: inline-flex; align-items: center; gap: 4px;
+  border: 0; border-radius: 7px; background: none; color: var(--muted); font-size: 12px; cursor: pointer;
+}
+.app-shell[data-tema] .abp-fases-acciones > button:hover:not(:disabled) { color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.app-shell[data-tema] .abp-fases-acciones > button:disabled { opacity: .35; cursor: default; }
+.abp-reproductor { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.app-shell[data-tema] .abp-reproductor .button.compact { min-height: 32px; gap: 6px; }
+.app-shell[data-tema] .abp-play { min-width: 112px; }
+.abp-progreso { flex: 1 1 160px; min-width: 120px; height: 4px; margin: 0 6px; accent-color: var(--acento); cursor: pointer; }
+.abp-descargas { display: inline-flex; gap: 6px; }
+
+@media screen and (max-width: 1080px) {
+  .abp-grid { grid-template-columns: 1fr; }
+  .app-shell[data-tema] aside.abp-inspector { position: static; max-height: none; order: 2; }
+  .abp-escenario { max-height: none; }
+}
+@media screen and (max-width: 640px) {
+  .abp-escenario { aspect-ratio: 4 / 5; }
+  .abp-vistas { top: 8px; right: 8px; left: 8px; justify-content: space-between; }
+  .abp-fases-acciones { margin-left: 0; }
+}
+
+/* ---- Pizarra: el estudio táctico en tres columnas ----
+   Como las pizarras de análisis: arriba la barra de herramientas, a la
+   izquierda el tablero y los equipos, en el centro el campo, a la derecha la
+   fase y lo elegido, y abajo la tira con la foto de cada fase. El Pintado de
+   acciones sigue con la rejilla de dos columnas de .abp-grid. */
+.abp-grid.abp-estudio {
+  grid-template-columns: 252px minmax(0, 1fr) 284px;
+  /* La tira va bajo el campo, en la columna del centro: las fotos de las fases a mano sin bajar. */
+  grid-template-areas: "barra barra barra" "izq centro der" "izq tira der";
+  gap: 12px;
+}
+/* Abierto desde un enlace: solo el campo, la reproducción y las fases. */
+.abp-grid.abp-estudio.abp-ver { grid-template-columns: minmax(0, 1fr); grid-template-areas: "barra" "centro" "tira"; }
+.abp-estudio.abp-ver > .abp-izquierda, .abp-estudio.abp-ver > .abp-derecha, .abp-estudio.abp-ver .abp-herramientas,
+.abp-estudio.abp-ver .abp-barra-acciones > button.secondary, .abp-estudio.abp-ver .abp-miniatura-nueva, .abp-estudio.abp-ver .abp-tira-acciones { display: none; }
+.abp-estudio.abp-ver > .abp-barra { justify-content: flex-end; }
+.abp-cabecera .abp-compartido { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.abp-estudio > .abp-barra { grid-area: barra; }
+.abp-estudio > .abp-izquierda { grid-area: izq; }
+.abp-estudio > .abp-principal { grid-area: centro; }
+.abp-estudio > .abp-derecha { grid-area: der; }
+.abp-estudio > .abp-tira { grid-area: tira; }
+.app-shell[data-tema] .abp-estudio aside.abp-inspector { max-height: calc(100vh - 250px); align-self: start; }
+
+.abp-barra {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 6px; border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--line);
+}
+.abp-estudio .abp-herramientas { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 2px; border-radius: 11px; background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.app-shell[data-tema] .abp-estudio .abp-herramientas > button {
+  min-height: 32px; padding: 0 10px;
+  flex-direction: row; gap: 6px;
+  border-radius: 9px; background: none; box-shadow: none;
+  font-size: 12.5px; font-weight: 500; color: var(--ink);
+}
+.app-shell[data-tema] .abp-estudio .abp-herramientas > button:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+/* Con sitio, solo el nombre, como en las pizarras de análisis; las fichas de color sí llevan su punto. */
+.app-shell[data-tema] .abp-estudio .abp-herramientas > button > svg { display: none; }
+.app-shell[data-tema] .abp-estudio .abp-herramientas > button.activa { color: #fff; background: var(--acento-degradado, var(--acento)); box-shadow: 0 4px 12px var(--acento-suave); font-weight: 600; }
+.abp-separador { width: 1px; height: 20px; margin: 0 4px; display: inline-block; background: var(--line); }
+.abp-barra-acciones { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.app-shell[data-tema] .abp-barra-acciones .button.compact { min-height: 32px; gap: 6px; }
+.app-shell[data-tema] .abp-estudio .abp-play { min-width: 112px; }
+.abp-exportar { position: relative; }
+.abp-exportar > summary { list-style: none; cursor: pointer; }
+.abp-exportar > summary::-webkit-details-marker { display: none; }
+.abp-menu {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 240px;
+  display: flex; flex-direction: column; padding: 6px; border-radius: 12px;
+  background: var(--paper); box-shadow: 0 0 0 1px var(--line), 0 18px 40px rgba(0,0,0,.35);
+}
+.app-shell[data-tema] .abp-menu > button {
+  min-height: 34px; padding: 0 10px; display: flex; align-items: center; gap: 8px;
+  border: 0; border-radius: 8px; background: none; color: var(--ink); font-size: 13px; text-align: left; cursor: pointer;
+}
+.app-shell[data-tema] .abp-menu > button:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.app-shell[data-tema] .abp-menu > button:disabled { opacity: .45; cursor: default; }
+
+/* El campo: horizontal ancho; vertical, alto y centrado. */
+.abp-estudio .abp-escenario { aspect-ratio: 3 / 2; min-height: 340px; max-height: calc(100vh - 440px); }
+.abp-estudio .abp-escenario[data-orientacion="vertical"] { aspect-ratio: 5 / 7; width: auto; height: calc(100vh - 440px); min-height: 420px; max-width: 100%; margin: 0 auto; }
+/* En el estudio la cabecera se queda en una línea: el sitio es para el campo. */
+.app-shell[data-tema] .abp-page > header.abp-cabecera.compacta { align-items: center; margin-bottom: 10px; }
+.app-shell[data-tema] .abp-page > header.abp-cabecera.compacta h2 { margin: 2px 0 0; font-size: 22px; }
+.abp-estudio .abp-escenario:fullscreen { aspect-ratio: auto; width: 100vw; height: 100vh; max-height: none; border-radius: 0; }
+.abp-zoom { left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 11px; }
+/* Explicar: el lápiz encima del tablero y su barra, arriba en el centro. */
+.abp-telestrador { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+.abp-telestrador.pintando { pointer-events: auto; cursor: crosshair; touch-action: none; }
+.abp-explicar { top: 12px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 11px; white-space: nowrap; }
+.abp-explicar .abp-boton-flotante.activa { background: rgba(255,255,255,.16); }
+.abp-explicar .abp-grabar { color: #ff6b6b; font-weight: 650; }
+.abp-explicar .abp-grabando { background: #e5484d; color: #fff; font-weight: 650; font-variant-numeric: tabular-nums; }
+.abp-explicar .abp-grabando > i { width: 8px; height: 8px; border-radius: 2px; background: #fff; animation: abp-latido 1.2s ease-in-out infinite; }
+@keyframes abp-latido { 50% { opacity: .35; } }
+.abp-explicar-colores { display: flex; gap: 4px; padding: 0 6px; }
+.abp-explicar-colores > button { width: 16px; height: 16px; padding: 0; border: 0; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.5); cursor: pointer; }
+.abp-explicar-colores > button.activa { box-shadow: 0 0 0 2px rgba(14,14,18,.9), 0 0 0 4px #f5f5f7; }
+.abp-explicar-borra { display: flex; align-items: center; gap: 6px; padding: 0 6px; font-size: 12px; }
+@media (max-width: 720px) {
+  .abp-explicar { top: auto; bottom: 56px; max-width: calc(100% - 16px); overflow-x: auto; }
+  .abp-explicar-borra > span { display: none; }
+}
+/* La chuleta de atajos: arriba a la izquierda del campo, sin tapar el centro. */
+.abp-atajos { top: 12px; left: 12px; width: min(340px, calc(100% - 24px)); max-height: calc(100% - 80px); overflow: auto; padding: 12px 14px; border-radius: 14px; font-size: 12.5px; }
+.abp-atajos > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.abp-atajos dl { display: grid; gap: 7px; margin: 0; }
+.abp-atajos dl > div { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.abp-atajos dt { display: flex; flex-wrap: wrap; gap: 3px; }
+.abp-atajos dd { margin: 0; color: rgba(245,245,247,.78); }
+.abp-atajos kbd { padding: 1px 6px; border-radius: 5px; background: rgba(255,255,255,.12); box-shadow: inset 0 -1px rgba(0,0,0,.4); font: 600 11px/1.5 var(--font-geist-mono, ui-monospace, monospace); white-space: nowrap; }
+.abp-zoom .abp-separador { background: rgba(255,255,255,.16); height: 18px; }
+.abp-zoom .abp-boton-flotante { min-width: 28px; justify-content: center; font-size: 13px; }
+.abp-zoom .abp-zoom-valor { min-width: 52px; font-variant-numeric: tabular-nums; }
+.abp-estudio .abp-aviso { bottom: 60px; }
+.abp-pie { display: flex; flex-direction: column; gap: 6px; }
+.abp-pie-fase { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.4; text-align: center; }
+.abp-pie-fase > b { color: var(--ink); font-weight: 600; }
+.abp-estudio .abp-progreso { flex: none; width: 100%; margin: 0; }
+
+/* La tira de fases: una foto por pose, la elegida con el acento. */
+.abp-tira { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 10px 12px; border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
+.abp-miniaturas { flex: 1 1 420px; min-width: 0; display: flex; align-items: center; gap: 8px; overflow-x: auto; padding: 4px 2px; scrollbar-width: thin; }
+.app-shell[data-tema] .abp-miniaturas > button {
+  position: relative; flex: none; width: 104px; height: 68px; padding: 0;
+  border: 0; border-radius: 8px; overflow: hidden; background: #0c1511; cursor: pointer;
+  box-shadow: 0 0 0 1px var(--line);
+  transition: box-shadow var(--transicion), transform var(--transicion);
+}
+.app-shell[data-tema] .abp-miniaturas > button[data-orientacion="vertical"] { width: 56px; height: 78px; }
+.app-shell[data-tema] .abp-miniaturas > button:hover { transform: translateY(-1px); }
+.app-shell[data-tema] .abp-miniaturas > button.activa { box-shadow: 0 0 0 2px var(--acento), 0 6px 16px var(--acento-suave); }
+.abp-miniaturas > button > img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.abp-miniatura-vacia { position: absolute; inset: 0; background: linear-gradient(135deg, #0c1511, #13211a); }
+.abp-miniaturas > button > b {
+  position: absolute; left: 4px; bottom: 4px; min-width: 18px; height: 18px; padding: 0 5px;
+  display: grid; place-items: center; border-radius: 6px;
+  background: rgba(8,10,9,.78); color: #f5f5f7; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.abp-miniaturas > button.activa > b { background: var(--acento); color: #fff; }
+.app-shell[data-tema] .abp-miniaturas > button.abp-miniatura-nueva {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--muted); font-size: 11.5px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.app-shell[data-tema] .abp-miniaturas > button.abp-miniatura-nueva:hover { color: var(--ink); }
+.abp-tira-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.abp-tira-fase { margin-right: 6px; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.app-shell[data-tema] .abp-tira-acciones > button {
+  min-height: 30px; padding: 0 10px; display: inline-flex; align-items: center; gap: 4px;
+  border: 0; border-radius: 8px; background: none; color: var(--ink); font-size: 12.5px; cursor: pointer;
+}
+.app-shell[data-tema] .abp-tira-acciones > button:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.app-shell[data-tema] .abp-tira-acciones > button:disabled { opacity: .35; cursor: default; }
+.app-shell[data-tema] .abp-tira-acciones > button.peligro { color: #ff6961; }
+
+/* Donde se hacen las fotos de la tira: con tamaño, para que el lienzo dibuje, pero fuera de la vista. */
+.abp-fotografo { position: fixed; left: -10000px; top: 0; width: 416px; height: 272px; pointer-events: none; }
+.abp-fotografo[data-orientacion="vertical"] { width: 224px; height: 312px; }
+
+@media screen and (max-width: 1360px) {
+  /* Con menos ancho, la barra se queda en iconos; el nombre sigue en la ayuda al pasar por encima. */
+  .app-shell[data-tema] .abp-estudio .abp-herramientas > button > span { display: none; }
+  .app-shell[data-tema] .abp-estudio .abp-herramientas > button > svg { display: block; }
+  .app-shell[data-tema] .abp-estudio .abp-herramientas > button { padding: 0 9px; }
+}
+@media screen and (max-width: 1200px) {
+  .abp-grid.abp-estudio { grid-template-columns: 236px minmax(0, 1fr); grid-template-areas: "barra barra" "izq centro" "izq tira" "der tira"; }
+}
+@media screen and (max-width: 900px) {
+  .abp-grid.abp-estudio { grid-template-columns: 1fr; grid-template-areas: "barra" "centro" "tira" "der" "izq"; }
+  .app-shell[data-tema] .abp-estudio aside.abp-inspector { position: static; max-height: none; }
+  .abp-estudio .abp-escenario[data-orientacion="vertical"] { height: auto; width: 100%; min-height: 0; }
+}
+
+/* ---- Pizarra: la biblioteca de sistemas ----
+   Por temas, cada uno con su frase; las tarjetas llevan la foto de la fase
+   central del sistema, el tema, el título, la pregunta que contesta y sus fases. */
+.app-shell[data-tema] .abp-modos { min-width: 240px; }
+.biblioteca { display: flex; flex-direction: column; gap: 26px; }
+.biblioteca-tema > header { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+.biblioteca-tema > header h3 { margin: 0; display: flex; align-items: baseline; gap: 10px; color: var(--ink); font-size: 18px; font-weight: 650; letter-spacing: -0.01em; }
+.biblioteca-tema > header h3 > small { color: var(--muted); font-size: 12px; font-weight: 500; }
+.biblioteca-tema > header p { margin: 0; color: var(--muted); font-size: 13.5px; }
+.biblioteca-tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 340px)); gap: 14px; }
+.app-shell[data-tema] .biblioteca-tarjeta {
+  display: flex; flex-direction: column; padding: 0; overflow: hidden;
+  border: 0; border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--line);
+  color: var(--ink); text-align: left; cursor: pointer;
+  transition: transform var(--transicion), box-shadow var(--transicion);
+}
+.app-shell[data-tema] .biblioteca-tarjeta:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px var(--acento-borde), 0 14px 30px -14px rgba(0,0,0,.6); }
+.app-shell[data-tema] .biblioteca-tarjeta:focus-visible { outline: 2px solid var(--acento-borde); outline-offset: 2px; }
+.biblioteca-foto { position: relative; aspect-ratio: 26 / 17; display: block; background: linear-gradient(135deg, #0e1c15, #12241b); }
+.biblioteca-foto > img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.biblioteca-chip {
+  position: absolute; left: 10px; top: 10px; padding: 3px 8px; border-radius: 6px;
+  background: rgba(8,10,9,.74); color: #f5f5f7; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+}
+.biblioteca-texto { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px 14px; }
+.biblioteca-texto > b { font-size: 15px; font-weight: 650; }
+.biblioteca-texto > span { color: var(--muted); font-size: 13px; line-height: 1.4; }
+.biblioteca-texto > small { margin-top: 6px; color: var(--acento-claro); font-size: 12px; font-weight: 600; }
+.biblioteca-pie { margin: 0; color: var(--muted); font-size: 12.5px; }
+
+/* ---- Pizarra: el pintado de acciones ----
+   Mismo armazón que el cuaderno: el escenario 16:9 lleva el fondo (imagen,
+   vídeo o YouTube) encajado sin recortar y, encima, el lienzo de los trazos. */
+.pintado-escenario { background: #08080a; }
+.pintado-fondo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; border: 0; display: block; }
+.pintado-congelado { z-index: 1; }
+.pintado-lienzo { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; display: block; touch-action: none; pointer-events: none; }
+.pintado-escenario.dibujando .pintado-lienzo { pointer-events: auto; cursor: crosshair; }
+.pintado-escenario .abp-aviso { z-index: 3; }
+.pintado-vacio { z-index: 0; max-width: 46ch; margin: auto; line-height: 1.5; }
+
+.pintado-dorsales { margin-top: 8px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+/* La perspectiva: los puntos del campo para calibrar y las herramientas del césped. */
+.pintado-campo { margin-top: 8px; }
+.pintado-campo > button:disabled { opacity: .4; cursor: default; }
+.pintado-puntos { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 8px 2px; }
+.app-shell[data-tema] .pintado-puntos > small { flex-basis: 100%; color: var(--muted); font-size: 10.5px; font-weight: 650; letter-spacing: .05em; text-transform: uppercase; }
+.app-shell[data-tema] .pintado-puntos > button {
+  max-width: 100%; min-height: 26px; padding: 0 8px 0 4px;
+  display: inline-flex; align-items: center; gap: 5px;
+  border: 0; border-radius: 7px; background: color-mix(in srgb, var(--ink) 5%, transparent); box-shadow: none;
+  color: var(--ink); font-size: 11px; cursor: pointer;
+}
+.app-shell[data-tema] .pintado-puntos > button > b {
+  min-width: 18px; height: 18px; display: grid; place-items: center; border-radius: 5px;
+  background: color-mix(in srgb, var(--ink) 10%, transparent); font-size: 10px;
+}
+.app-shell[data-tema] .pintado-puntos > button > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-shell[data-tema] .pintado-puntos > button.puesto > b { background: var(--acento); color: #fff; }
+.app-shell[data-tema] .pintado-puntos > button.activa { box-shadow: inset 0 0 0 1.5px var(--acento); background: var(--acento-suave); }
+.pintado-calibrar { margin: 0; padding: 8px 10px 0; }
+.pintado-jugadores { margin-top: 8px; }
+/* La presentación: la lista en el inspector y el presentador a pantalla completa. */
+.pintado-presentacion-lista { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 4px; }
+.app-shell[data-tema] .pintado-presentacion-lista > li { display: grid; gap: 3px; padding: 6px 8px; border-radius: 10px; background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.app-shell[data-tema] .pintado-presentacion-lista > li.falta { opacity: .55; }
+.pintado-presentacion-fila { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 12px; }
+.app-shell[data-tema] .pintado-presentacion-fila > b { color: var(--acento-claro); font-variant-numeric: tabular-nums; }
+.pintado-presentacion-fila > span:not(.pintado-presentacion-mover) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pintado-presentacion-mover { display: flex; flex: none; gap: 1px; }
+.app-shell[data-tema] .pintado-presentacion-mover > button { width: 22px; height: 22px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; box-shadow: none; color: var(--muted); cursor: pointer; }
+.app-shell[data-tema] .pintado-presentacion-mover > button:hover:not(:disabled) { color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.app-shell[data-tema] .pintado-presentacion-mover > button:disabled { opacity: .3; cursor: default; }
+.app-shell[data-tema] .pintado-presentacion-lista input.abp-campo { max-width: none; text-align: left; font-size: 12px; }
+.pintado-presentacion { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; background: #050507; color: #f5f5f7; }
+.pintado-presentacion-escenario { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; }
+.pintado-presentacion-escenario > video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+.pintado-presentacion-tablero { position: absolute; inset: 0; }
+.pintado-presentacion-tablero > canvas { width: 100%; height: 100%; display: block; }
+.pintado-presentacion-falta { margin: 0; padding: 24px; color: rgba(245,245,247,.7); font-size: 18px; text-align: center; }
+.pintado-presentacion-lapiz { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; touch-action: none; }
+.pintado-presentacion-lapiz.activo { pointer-events: auto; cursor: crosshair; }
+.pintado-presentacion-pie { flex: none; display: flex; align-items: center; gap: 18px; padding: 14px 22px; background: rgba(14,14,18,.92); box-shadow: 0 -1px 0 rgba(255,255,255,.08); }
+.pintado-presentacion-cuenta { flex: none; color: rgba(245,245,247,.55); font-size: 14px; font-variant-numeric: tabular-nums; }
+.pintado-presentacion-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.pintado-presentacion-texto > b { font-size: 18px; font-weight: 650; }
+.pintado-presentacion-texto > span { color: rgba(245,245,247,.85); font-size: 16px; }
+.pintado-presentacion-botones { flex: none; display: flex; align-items: center; gap: 4px; }
+.pintado-presentacion-botones > i { width: 1px; height: 22px; margin: 0 6px; background: rgba(255,255,255,.14); }
+.pintado-presentacion-botones > button { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 10px; background: rgba(255,255,255,.06); color: #f5f5f7; cursor: pointer; }
+.pintado-presentacion-botones > button:hover:not(:disabled) { background: rgba(255,255,255,.14); }
+.pintado-presentacion-botones > button:disabled { opacity: .3; cursor: default; }
+.pintado-presentacion-botones > button.activa { background: #ffd23f; color: #0b0b0e; }
+@media (max-width: 720px) {
+  .pintado-presentacion-pie { flex-wrap: wrap; gap: 10px; padding: 10px 12px; }
+  .pintado-presentacion-texto { flex-basis: 100%; order: -1; }
+}
+/* Codificar el partido: los códigos, las marcas en la línea de tiempo y la lista de momentos. */
+.pintado-codigos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; margin-bottom: 8px; }
+.app-shell[data-tema] .pintado-codigos > button {
+  min-width: 0; min-height: 32px; padding: 0 8px; display: flex; align-items: center; gap: 6px;
+  border: 0; border-radius: 8px; background: color-mix(in srgb, var(--ink) 5%, transparent); box-shadow: none;
+  color: var(--ink); font-size: 11.5px; text-align: left; cursor: pointer;
+}
+.app-shell[data-tema] .pintado-codigos > button:hover { background: var(--acento-suave); }
+.app-shell[data-tema] .pintado-codigos > button:active { transform: scale(.98); }
+.pintado-codigos > button > i, .pintado-filtros > button > i, .pintado-momento-ir > i { flex: none; width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+.pintado-codigos > button > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-shell[data-tema] .pintado-codigos kbd { flex: none; min-width: 16px; padding: 0 4px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 10%, transparent); font: 600 10px/16px ui-monospace, monospace; text-align: center; }
+.app-shell[data-tema] .pintado-codigos > button > b { flex: none; color: var(--acento-claro); font-size: 10.5px; }
+.pintado-codigo-editable { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; padding: 2px 4px; }
+.app-shell[data-tema] .pintado-codigo-editable > input.abp-campo { flex: 1; max-width: none; text-align: left; }
+.pintado-segundos { display: flex; align-items: center; gap: 4px; }
+.app-shell[data-tema] .pintado-segundos small { color: var(--muted); font-size: 11px; white-space: nowrap; }
+.app-shell[data-tema] .pintado-segundos input.abp-campo.corto { width: 40px; }
+.pintado-marcas { position: relative; height: 10px; margin: 2px 0 0; border-radius: 3px; background: color-mix(in srgb, var(--ink, #f5f5f7) 6%, transparent); }
+.pintado-marcas > button { position: absolute; top: 0; width: 3px; height: 10px; margin-left: -1.5px; padding: 0; border: 0; border-radius: 1px; cursor: pointer; }
+.pintado-marcas > button:hover { width: 5px; margin-left: -2.5px; }
+.pintado-momentos { margin-top: 10px; display: grid; gap: 6px; }
+.pintado-filtros { display: flex; flex-wrap: wrap; gap: 4px; }
+.app-shell[data-tema] .pintado-filtros > button {
+  min-height: 26px; padding: 0 9px; display: inline-flex; align-items: center; gap: 5px;
+  border: 0; border-radius: 999px; background: color-mix(in srgb, var(--ink) 5%, transparent); box-shadow: none; color: var(--ink); font-size: 11.5px; cursor: pointer;
+}
+.app-shell[data-tema] .pintado-filtros > button.activa { background: var(--acento-suave); box-shadow: inset 0 0 0 1px var(--acento-borde); }
+.app-shell[data-tema] .pintado-filtros > button > b { color: var(--muted); font-size: 10.5px; }
+.pintado-momentos > ol { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow: auto; display: grid; gap: 3px; }
+.app-shell[data-tema] .pintado-momentos li { display: flex; align-items: center; gap: 6px; padding: 3px 6px; border-radius: 8px; background: color-mix(in srgb, var(--ink) 3%, transparent); }
+.app-shell[data-tema] .pintado-momentos li.ahora { box-shadow: inset 0 0 0 1px var(--acento-borde); background: var(--acento-suave); }
+.app-shell[data-tema] .pintado-momento-ir { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 0 6px; border: 0; border-radius: 6px; background: none; box-shadow: none; color: var(--ink); font-size: 11.5px; cursor: pointer; }
+.app-shell[data-tema] .pintado-momento-ir:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.app-shell[data-tema] .pintado-momento-ir > span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.app-shell[data-tema] .pintado-momentos li > input.abp-campo { flex: 1; max-width: none; text-align: left; font-size: 12px; }
+.app-shell[data-tema] .pintado-momentos li > button:not(.pintado-momento-ir) { flex: none; min-height: 24px; padding: 0 6px; border: 0; border-radius: 6px; background: none; box-shadow: none; color: var(--muted); font-size: 11px; cursor: pointer; }
+.app-shell[data-tema] .pintado-momentos li > button:not(.pintado-momento-ir):hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); }
+/* Las secuencias guardadas: el tramo de fases y la lista para soltarlas. */
+.abp-secuencia-tramo { display: flex; align-items: center; gap: 4px; min-width: 0; max-width: 70%; }
+.abp-secuencia-tramo > select { min-width: 0; flex: 1; }
+.abp-secuencia-tramo > i { font-style: normal; opacity: .6; }
+.abp-secuencias { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.app-shell[data-tema] .abp-secuencias > li {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 8px 7px 10px;
+  border-radius: 10px; background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+.abp-secuencias > li > div { display: flex; flex-direction: column; min-width: 0; }
+.app-shell[data-tema] .abp-secuencias b { overflow: hidden; color: var(--ink); font-size: 12.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.app-shell[data-tema] .abp-secuencias small { color: var(--muted); font-size: 11px; }
+.abp-secuencia-botones { display: flex; flex: none; gap: 2px; }
+.app-shell[data-tema] .abp-secuencia-botones > button {
+  min-height: 26px; padding: 0 8px; border: 0; border-radius: 7px; background: none; box-shadow: none;
+  color: var(--acento-claro); font-size: 11.5px; font-weight: 600; cursor: pointer;
+}
+.app-shell[data-tema] .abp-secuencia-botones > button:hover { background: var(--acento-suave); }
+.app-shell[data-tema] .abp-secuencia-botones > button.peligro { color: var(--muted); }
+.pintado-muestra { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.45); vertical-align: -1px; }
+.app-shell[data-tema] .pintado-dorsales > button {
+  min-height: 30px; padding: 0;
+  border: 0; border-radius: 50%; aspect-ratio: 1; background: var(--paper); box-shadow: 0 0 0 1px var(--line);
+  color: var(--ink); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.app-shell[data-tema] .pintado-dorsales > button.activa { color: #fff; background: var(--acento-degradado, var(--acento)); box-shadow: 0 0 0 1px var(--acento-borde); }
+
+.app-shell[data-tema] label.pintado-subir { cursor: pointer; }
+.app-shell[data-tema] label.pintado-subir:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.app-shell[data-tema] .pintado-youtube { gap: 8px; }
+.app-shell[data-tema] .pintado-youtube input.abp-campo { max-width: none; text-align: left; color: var(--ink); }
+.app-shell[data-tema] .pintado-youtube > button {
+  flex: none; min-height: 28px; padding: 0 12px;
+  border: 0; border-radius: var(--radio-pill); background: var(--acento-degradado, var(--acento)); color: #fff; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.app-shell[data-tema] .pintado-youtube > button:disabled { opacity: .4; cursor: default; }
+
+.pintado-modo { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-size: 12.5px; font-weight: 500; }
+.pintado-tiempo { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.pintado-nota { flex: 1; min-width: 160px; color: var(--muted); font-size: 12px; }
+.pintado-cuenta { color: var(--muted); font-size: 11px; }
+
+/* ---- Pizarra: el estudio táctico (portal de sistemas y escenario) ----
+   El portal es una rejilla de tarjetas con la foto del último estado de
+   cada sistema, como las páginas de Visuales: misma superficie, mismo radio. */
+.abp-grid[hidden] { display: none; }
+.abp-cabecera-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.tactico-portal { display: flex; flex-direction: column; gap: 14px; }
+.tactico-portal-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.tactico-filtros { display: flex; flex-wrap: wrap; gap: 6px; }

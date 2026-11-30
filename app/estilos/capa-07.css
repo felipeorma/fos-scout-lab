@@ -1,0 +1,703 @@
+.app-shell[data-tema] .como-se-calcula > p { margin: 8px 0 0; max-width: 72ch; color: var(--muted); font-size: 11px; line-height: 1.55; }
+
+/* Avisos: una tarjeta tintada, sin borde, con la tinta del tema. */
+.app-shell[data-tema] :is(.rank-muestra, .pool-aviso-anios) {
+  margin: 12px 0; padding: 10px 12px;
+  border: 0; border-radius: 12px;
+  color: var(--ink); background: color-mix(in srgb, #e6a817 14%, transparent);
+  font-size: 11.5px; line-height: 1.5;
+}
+.app-shell[data-tema] .rank-muestra.grave { background: color-mix(in srgb, #d93025 13%, transparent); }
+
+/* ---- Ranking ---- */
+.app-shell[data-tema] .rank-herramientas { margin: 16px 0 10px; gap: 10px 12px; }
+.app-shell[data-tema] .rank-herramientas .rank-tabs { margin-left: 0; }
+
+/* Las dos listas son tarjetas agrupadas: papel, esquina de 14 px y
+   separadores que empiezan después del número, como en Ajustes. */
+.app-shell[data-tema] :is(.rank-list, .pool-lista) {
+  margin: 0; padding: 0; list-style: none;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.app-shell[data-tema] :is(.rank-list, .pool-lista) > li {
+  position: relative;
+  display: grid; grid-template-columns: 30px minmax(0, 1fr) auto 14px;
+  align-items: center; gap: 12px;
+  padding: 11px 14px;
+  border: 0;
+}
+.app-shell[data-tema] :is(.rank-list, .pool-lista) > li + li::before {
+  content: ""; position: absolute; top: 0; right: 0; left: 56px;
+  height: 1px; background: var(--line);
+}
+.app-shell[data-tema] :is(.rank-list, .pool-lista) > li.clicable { cursor: pointer; }
+.app-shell[data-tema] :is(.rank-list, .pool-lista) > li.clicable:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.app-shell[data-tema] :is(.rank-list, .pool-lista) > li.clicable:active { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.app-shell[data-tema] :is(.rank-list, .pool-lista) > li:focus-visible { outline: 2px solid var(--acento-borde); outline-offset: -2px; }
+
+.app-shell[data-tema] .rank-pos { color: var(--muted); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: center; }
+.app-shell[data-tema] .rank-pos.podio { color: var(--acento-claro); font-weight: 700; }
+.rank-cuerpo { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.app-shell[data-tema] .rank-cuerpo .rank-nombre { color: var(--ink); font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; }
+.app-shell[data-tema] .rank-cuerpo .rank-nombre > small { margin-top: 1px; color: var(--muted); font-size: 11px; font-weight: 400; }
+.rank-progreso { display: block; max-width: 260px; height: 4px; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.rank-progreso > em { display: block; height: 100%; border-radius: inherit; background: var(--acento-claro); }
+.app-shell[data-tema] .rank-flags { gap: 4px; }
+.app-shell[data-tema] .rank-flags em { padding: 2px 7px; border-radius: 999px; color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); font-size: 11px; }
+.app-shell[data-tema] .rank-flags em > u { color: var(--acento-claro); font-weight: 600; text-decoration: none; }
+.app-shell[data-tema] .rank-list > li > b.rank-indice {
+  flex-direction: column; align-items: flex-end; gap: 0;
+  color: var(--ink); font-size: 20px; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.app-shell[data-tema] .rank-list > li > b.rank-indice > u { color: var(--muted); font-size: 11px; font-weight: 500; }
+.rank-chevron { color: var(--muted); opacity: .6; }
+.app-shell[data-tema] .rank-pie { margin: 8px 4px 0; color: var(--muted); font-size: 11px; }
+
+/* Los arquetipos: tinta del tema. El nombre y la cifra iban con un blanco
+   fijo pensado para fondo oscuro, que en tema claro quedaba sobre papel. */
+.app-shell[data-tema] .rank-arq-card > p,
+.app-shell[data-tema] .rank-arq-metricas { color: var(--muted); }
+.app-shell[data-tema] .rank-arq-card .rank-nombre,
+.app-shell[data-tema] .rank-arq-card li > b { color: var(--ink); }
+.app-shell[data-tema] .rank-arq-card .rank-nombre > small { color: var(--muted); }
+.app-shell[data-tema] .rank-arq-card li:focus-visible { outline: 2px solid var(--acento-borde); outline-offset: -2px; }
+
+/* ---- Entre ligas ---- */
+.app-shell[data-tema] .pool-buscar { margin-top: 12px; padding: 0; border: 0; background: none; }
+.app-shell[data-tema] .pool-buscar .campo-busqueda { min-height: 40px; }
+.app-shell[data-tema] .pool-buscar .campo-busqueda > input { height: 38px; font-size: 15px; }
+.app-shell[data-tema] .pool-sugerencias {
+  margin: 8px 0 0; padding: 0; list-style: none;
+  display: block; max-height: 360px; overflow-y: auto;
+  border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--line);
+}
+.app-shell[data-tema] .pool-sugerencias > li + li > button { box-shadow: inset 0 1px 0 var(--line); }
+.app-shell[data-tema] .pool-sugerencias button {
+  width: 100%; min-height: 48px; padding: 8px 14px;
+  display: flex; align-items: center; gap: 10px;
+  border: 0; border-radius: 0;
+  color: var(--ink); background: none;
+  font: inherit; text-align: left; cursor: pointer;
+}
+.app-shell[data-tema] .pool-sugerencias button:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.app-shell[data-tema] .pool-sugerencias button > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.app-shell[data-tema] .pool-sugerencias b { color: var(--ink); font-size: 13.5px; font-weight: 600; }
+.app-shell[data-tema] .pool-sugerencias small { color: var(--muted); font-size: 11px; }
+.app-shell[data-tema] .pool-sugerencias .ui-icon { flex: none; color: var(--muted); opacity: .6; }
+.app-shell[data-tema] .pool-sin-resultados { margin: 10px 4px 0; color: var(--muted); font-size: 12px; }
+
+.pool-referencia { margin-top: 12px; overflow: hidden; border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
+.pool-referencia-fila {
+  position: relative; min-height: 54px; padding: 10px 14px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.pool-referencia-fila + .pool-referencia-fila::before { content: ""; position: absolute; top: 0; right: 0; left: 14px; height: 1px; background: var(--line); }
+.pool-referencia-fila > span { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.app-shell[data-tema] .pool-referencia small { color: var(--muted); font-size: 11px; }
+.app-shell[data-tema] .pool-referencia-fila:first-child b { color: var(--ink); font-size: 16px; font-weight: 650; letter-spacing: -0.015em; }
+.app-shell[data-tema] .pool-referencia-fila > span > span { color: var(--muted); font-size: 11.5px; }
+.app-shell[data-tema] .pool-flanco b { color: var(--ink); font-size: 13px; font-weight: 500; }
+.app-shell[data-tema] .pool-flanco small { font-size: 11.5px; line-height: 1.45; }
+.pool-cambiar {
+  flex: none; padding: 4px 2px;
+  border: 0; background: none;
+  color: var(--acento-claro); font: inherit; font-size: 13px; font-weight: 600;
+  cursor: pointer;
+}
+
+.app-shell[data-tema] .pool-resultado { margin-top: 16px; }
+.app-shell[data-tema] .pool-resultado > h3 {
+  margin: 0 4px 8px;
+  display: block;
+  color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+}
+.pool-cuerpo { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.app-shell[data-tema] .pool-cuerpo > b { overflow: hidden; color: var(--ink); font-size: 13.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.app-shell[data-tema] .pool-cuerpo > small { overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.pool-cifras { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; font-variant-numeric: tabular-nums; }
+.app-shell[data-tema] .pool-cifras > b { color: var(--ink); font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+.app-shell[data-tema] .pool-cifras > small { color: var(--muted); font-size: 11px; white-space: nowrap; }
+/* La cobertura baja avisa de que el parecido vale menos: en color, legible
+   en los dos temas. */
+.app-shell[data-tema] .pool-cifras .pool-baja { color: #ff8a80; font-weight: 600; }
+.app-shell[data-tema="claro"] .pool-cifras .pool-baja { color: #b3261e; }
+.app-shell[data-tema] .pool-aviso { margin: 10px 4px 0; padding: 0; border: 0; background: none; color: var(--muted); font-size: 11px; line-height: 1.5; }
+
+@media screen and (max-width: 640px) {
+  body:not(.print-layout-check) .app-shell[data-tema] :is(.rank-list, .pool-lista) > li { grid-template-columns: 24px minmax(0, 1fr) auto; }
+  body:not(.print-layout-check) .app-shell[data-tema] :is(.rank-list, .pool-lista) > li > .rank-chevron, body:not(.print-layout-check) .app-shell[data-tema] :is(.rank-list, .pool-lista) > li > span:last-child:empty { display: none; }
+}
+@media print {
+  .como-se-calcula, .pool-cambiar, .pool-flanco, .rank-chevron { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .como-se-calcula > summary > .ui-icon { transition: none; }
+}
+
+/* =====================================================================
+   Colores intencionados frente a la regla de herencia del tema claro
+   =====================================================================
+   En tema claro hay una regla deliberadamente amplia que hace heredar el
+   color a b, i, u, em, small, span, p, label, li, h1-h4… dentro del chrome
+   (.rank-page, .pool-page, .control-panel, .topbar,
+   .filtros-barra, .studio-flow…). Pesa (0,3,1): gana a cualquier color
+   escrito con menos, y lo convierte en la tinta del contenedor.
+
+   Se midió en el navegador: el número de puesto del ranking salía en tinta en
+   claro y en gris en oscuro, y el título de cada arquetipo perdía el acento.
+   Recorriendo las reglas contra esa lista aparecieron once colores así, todos
+   grises o acentos que en claro quedaban en negro. Aquí se les da el peso que
+   necesitan —el elemento delante de la clase basta para empatar, y al ir
+   después ganan— sin tocar la regla, que sigue siendo lo que arregla las 141
+   heredadas del tema oscuro. */
+.app-shell[data-tema] span.rank-pos { color: var(--muted); }
+.app-shell[data-tema] span.rank-pos.podio { color: var(--acento-claro); }
+.app-shell[data-tema] p.rank-pie { color: var(--muted); }
+.app-shell[data-tema] small.rank-arq-metricas { color: var(--muted); }
+.app-shell[data-tema] .rank-arq-card > h3 { color: var(--acento-claro); }
+.app-shell[data-tema] p.pool-sin-resultados { color: var(--muted); }
+.app-shell[data-tema] p.pool-aviso { color: var(--muted); }
+.app-shell[data-tema] span.panel-seccion-titulo { color: var(--muted); }
+.app-shell[data-tema] .control-panel :is(.field-label, .selection-step-title) { color: var(--muted); }
+.app-shell[data-tema] span.menu-grupo-titulo { color: var(--muted); }
+.app-shell[data-tema] .studio-flow li small { color: var(--muted); }
+
+/* =====================================================================
+   Rediseño 6 · Carreras
+   ===================================================================== */
+/* Competición y equipo, como fichas; cargar, como la acción principal. */
+.app-shell[data-tema] .runs-origen .filtro-chip > b { max-width: 30ch; }
+.app-shell[data-tema] :is(.runs-origen, .runs-seleccion) { margin: 0 0 12px; }
+.app-shell[data-tema] .filtros-barra-cola > button.runs-cargar {
+  min-height: 32px; padding: 0 16px;
+  border-radius: 999px;
+  color: #fff; background: var(--acento);
+  font-size: 12px; font-weight: 600;
+}
+.app-shell[data-tema] .filtros-barra-cola > button.runs-cargar:hover:not(:disabled) { opacity: .9; }
+.app-shell[data-tema] .filtros-barra-cola > button.runs-cargar:active:not(:disabled) { transform: scale(.97); }
+.app-shell[data-tema] .filtros-barra-cola > button.runs-cargar:disabled { opacity: .45; cursor: default; }
+.app-shell[data-tema] p.runs-estado { margin: -4px 4px 14px; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+.runs-intensidad { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.app-shell[data-tema] .runs-intensidad > span { color: var(--ink); font-size: 12px; }
+.app-shell[data-tema] p.runs-sin-ficha {
+  margin: 0 0 12px; padding: 10px 12px;
+  border: 0; border-radius: 12px;
+  color: var(--ink); background: color-mix(in srgb, #e6a817 14%, transparent);
+  font-size: 11.5px; line-height: 1.5;
+}
+
+/* Mapa y lateral, en tarjetas. El margen de scroll deja sitio a la barra
+   fija de arriba cuando se sube al mapa desde la lista del plantel. */
+.app-shell[data-tema] .runs-grid { margin-top: 4px; gap: 16px; scroll-margin-top: 72px; }
+.runs-side { display: flex; flex-direction: column; gap: 16px; }
+.app-shell[data-tema] :is(.runs-grid > .run-map, .runs-side > div) {
+  margin: 0; padding: 14px;
+  border: 0; border-radius: 14px;
+  background: var(--paper); box-shadow: 0 0 0 1px var(--line);
+}
+
+/* El campo va oscuro en los dos temas. Está dibujado en blanco —líneas,
+   carreras a ritmo normal, el aro de recepción— y en tema claro quedaba
+   blanco sobre la tarjeta blanca: solo se veían los sprints verdes. Un campo
+   oscuro fijo es además como lo pinta SkillCorner. */
+.run-map { --campo: #0e1512; }
+.app-shell[data-tema] .run-map figcaption { margin-bottom: 10px; display: flex; flex-direction: column; gap: 1px; }
+.app-shell[data-tema] .run-map figcaption b { color: var(--ink); font-family: inherit; font-size: 14px; font-weight: 650; letter-spacing: -0.01em; }
+.app-shell[data-tema] .run-map figcaption small { color: var(--muted); font-size: 11px; }
+.app-shell[data-tema] .run-map svg { display: block; border-radius: 10px; background: var(--campo); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.app-shell[data-tema] .run-map-legend { margin-top: 10px; gap: 6px 14px; }
+.app-shell[data-tema] .run-map-legend span { gap: 6px; color: var(--muted); font-size: 11px; }
+.app-shell[data-tema] .run-map-legend i {
+  width: 18px; height: 10px; border-radius: 3px;
+  background: linear-gradient(var(--muestra), var(--muestra)) center / 12px 3px no-repeat, var(--campo);
+}
+.app-shell[data-tema] .run-map-legend i.run-map-recibida {
+  width: 18px; height: 10px; border: 0; border-radius: 3px;
+  background: radial-gradient(circle, transparent 2.4px, #fff 2.6px, #fff 3.4px, transparent 3.6px), var(--campo);
+}
+.app-shell[data-tema] small.run-map-total { margin-top: 6px; color: var(--muted); font-size: 11px; }
+.app-shell[data-tema] p.run-map-vacio { padding: 22px 12px; border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); font-size: 12px; }
+
+/* Los KPI: una rejilla de cifras en una sola tarjeta, con separadores finos,
+   en vez de seis cajitas con su borde y su etiqueta en versalitas de 7,5 px. */
+.app-shell[data-tema] .runs-side > .runs-kpis {
+  padding: 0; overflow: hidden;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0;
+}
+.app-shell[data-tema] .runs-kpis > div { padding: 12px 14px; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.app-shell[data-tema] .runs-kpis > div:is(:nth-child(2), :nth-child(3)) { box-shadow: inset 1px 0 0 var(--line); }
+.app-shell[data-tema] .runs-kpis > div:nth-child(4) { box-shadow: inset 0 1px 0 var(--line); }
+.app-shell[data-tema] .runs-kpis > div:is(:nth-child(5), :nth-child(6)) { box-shadow: inset 1px 0 0 var(--line), inset 0 1px 0 var(--line); }
+.app-shell[data-tema] .runs-kpis b { color: var(--ink); font-family: inherit; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.app-shell[data-tema] .runs-kpis span { margin-top: 2px; color: var(--muted); font-size: 11px; letter-spacing: normal; text-transform: none; }
+
+.app-shell[data-tema] .runs-reparto h4 { margin: 0 0 10px; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.app-shell[data-tema] .run-mix-row { grid-template-columns: minmax(0, 128px) minmax(0, 1fr) 62px; gap: 10px; margin-bottom: 7px; }
+.app-shell[data-tema] .run-mix-row > span { overflow: hidden; color: var(--ink); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.app-shell[data-tema] .run-mix-row > i { height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.app-shell[data-tema] .run-mix-row > i > em { border-radius: inherit; background: var(--acento-claro); }
+.app-shell[data-tema] .run-mix-row > b { color: var(--ink); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.app-shell[data-tema] .run-mix-row > b > small { margin-left: 4px; color: var(--muted); font-size: 10.5px; font-weight: 400; }
+
+/* El plantel, con la misma lista que el ranking. */
+.app-shell[data-tema] .runs-squad { margin-top: 18px; }
+.app-shell[data-tema] .runs-squad > h3 { margin: 0 4px 4px; display: block; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.app-shell[data-tema] .runs-squad > p { margin: 0 4px 10px; max-width: 72ch; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.app-shell[data-tema] .runs-lista > li.activa { background: var(--acento-suave); }
+.app-shell[data-tema] .runs-lista > li.activa::before,
+.app-shell[data-tema] .runs-lista > li.activa + li::before { opacity: 0; }
+
+@media screen and (max-width: 780px) {
+  body:not(.print-layout-check) .runs-intensidad { margin-left: 0; }
+}
+@media print {
+  .runs-intensidad, .runs-estado { display: none !important; }
+}
+
+/* =====================================================================
+   Rediseño 7 · Base activa y la línea de estado de los datos
+   ===================================================================== */
+/* La línea de estado encima de cada página: sin tarjeta, en una línea. */
+.app-shell[data-tema] .datos-barra {
+  margin: 12px 0 0; padding: 0 4px; min-height: 30px;
+  gap: 8px;
+  border: 0; border-radius: 0; background: none; box-shadow: none;
+}
+.app-shell[data-tema] .datos-barra .datos-chip { min-height: 0; padding: 0; border: 0; background: none; opacity: 1; }
+.app-shell[data-tema] span.datos-barra-base { color: var(--ink); font-size: 12px; font-weight: 600; }
+.app-shell[data-tema] small.datos-barra-cuenta { margin: 0; color: var(--muted); font-size: 11.5px; }
+.app-shell[data-tema] .datos-barra .datos-conectar {
+  margin-left: auto; padding: 4px 2px;
+  display: inline-flex; align-items: center; gap: 3px;
+  border: 0; background: none;
+  color: var(--acento-claro); font-size: 12px; font-weight: 600;
+}
+.app-shell[data-tema] .datos-barra .datos-conectar:hover { opacity: .75; }
+
+/* El resumen: tres cifras con separadores y las plataformas al pie. */
+.app-shell[data-tema] .datos-resumen {
+  margin: 0 0 22px; padding: 0; display: block; overflow: hidden;
+  border: 0; border-radius: 14px;
+  background: var(--paper); box-shadow: 0 0 0 1px var(--line);
+}
+.datos-cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.app-shell[data-tema] .datos-cifra { padding: 14px 16px; gap: 2px; }
+.app-shell[data-tema] .datos-cifra + .datos-cifra { box-shadow: inset 1px 0 0 var(--line); }
+.app-shell[data-tema] div.datos-cifra > b { color: var(--ink); font-size: 26px; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; }
+.app-shell[data-tema] div.datos-cifra > span { color: var(--muted); font-size: 11.5px; font-weight: 500; letter-spacing: normal; text-transform: none; }
+.app-shell[data-tema] .datos-resumen .datos-plataformas { margin: 0; padding: 10px 16px; gap: 6px; box-shadow: inset 0 1px 0 var(--line); }
+
+/* Secciones con su rótulo, como en Ajustes. */
+.app-shell[data-tema] .datos-seccion { margin: 0 0 22px; }
+.app-shell[data-tema] h3.datos-lista-titulo {
+  margin: 0 4px 8px; display: block;
+  color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+}
+.app-shell[data-tema] p.datos-lista-ayuda { margin: 8px 4px 0; max-width: 72ch; color: var(--muted); font-size: 11px; line-height: 1.5; }
+
+/* Los años, como fichas. */
+.app-shell[data-tema] .datos-anios-fila { gap: 8px; }
+.app-shell[data-tema] .datos-anio {
+  min-height: 32px; padding: 0 12px;
+  flex-direction: row; align-items: center; gap: 6px;
+  border: 1px solid transparent; border-radius: 999px;
+  color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent);
+  font-size: 13px; font-weight: 600;
+}
+.app-shell[data-tema] .datos-anio > small { color: var(--muted); font-size: 11px; font-weight: 400; opacity: 1; }
+.app-shell[data-tema] .datos-anio.on { border-color: var(--acento-borde); color: var(--acento-claro); background: var(--acento-suave); }
+.app-shell[data-tema] .datos-anio.nuevo { border: 1px dashed var(--line); color: var(--acento-claro); background: none; }
+
+/* Lo cargado: lista agrupada. Sin overflow oculto, para que el menú de cada
+   fila no quede recortado por la tarjeta: las esquinas las redondea el
+   primer y el último elemento. */
+.app-shell[data-tema] .datos-competiciones {
+  margin: 0; padding: 0; list-style: none;
+  border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--line);
+}
+.app-shell[data-tema] .datos-competiciones > li {
+  position: relative; min-height: 56px; padding: 10px 10px 10px 14px;
+  display: flex; align-items: center; gap: 12px;
+}
+.app-shell[data-tema] .datos-competiciones > li + li::before {
+  content: ""; position: absolute; top: 0; right: 0; left: 14px;
+  height: 1px; background: var(--line);
+}
+.app-shell[data-tema] .datos-competiciones .datos-origen { flex: none; display: flex; gap: 4px; }
+.datos-competicion { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.app-shell[data-tema] .datos-competicion > b { overflow: hidden; color: var(--ink); font-size: 13.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.app-shell[data-tema] .datos-competicion > small { color: var(--muted); font-size: 11px; }
+.app-shell[data-tema] .datos-competiciones > li.apagada :is(.datos-origen, .datos-competicion) { opacity: .45; }
+.app-shell[data-tema] .datos-mas .menu-flotante-boton { min-height: 30px; padding: 0 6px; color: var(--muted); }
+
+/* Añadir datos: tres filas con baldosa, texto y galón. */
+.app-shell[data-tema] .datos-acciones {
+  display: block; gap: 0; overflow: hidden;
+  border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--line);
+}
+.app-shell[data-tema] .datos-accion {
+  position: relative; width: 100%; min-height: 64px; padding: 12px 14px;
+  display: flex; flex-direction: row; align-items: center; gap: 12px;
+  border: 0; border-radius: 0; background: none; box-shadow: none;
+  color: var(--ink); text-align: left; transform: none;
+}
+.app-shell[data-tema] .datos-accion + .datos-accion::before {
+  content: ""; position: absolute; top: 0; right: 0; left: 60px;
+  height: 1px; background: var(--line);
+}
+.app-shell[data-tema] .datos-accion.destacada { border: 0; background: none; }
+.app-shell[data-tema] .datos-accion:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 4%, transparent); transform: none; }
+.app-shell[data-tema] .datos-accion:active:not(:disabled) { background: color-mix(in srgb, var(--ink) 8%, transparent); transform: none; }
+.app-shell[data-tema] .datos-accion-icono { flex: none; width: 34px; height: 34px; border-radius: 9px; color: #fff; background: #7c7c82; }
+.app-shell[data-tema] .datos-accion.destacada .datos-accion-icono { background: var(--acento); }
+.datos-accion-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.app-shell[data-tema] .datos-accion-texto > b { color: var(--ink); font-size: 13.5px; font-weight: 600; }
+.app-shell[data-tema] .datos-accion-texto > small { color: var(--muted); font-size: 11.5px; line-height: 1.45; }
+.app-shell[data-tema] .datos-accion-galon { flex: none; color: var(--muted); opacity: .6; }
+.datos-preferencia { display: flex; align-items: center; gap: 14px; margin-top: 10px; padding: 12px 14px; border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
+.datos-preferencia > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.datos-preferencia b { color: var(--ink); font-size: 13px; font-weight: 600; }
+.datos-preferencia small { color: var(--muted); font-size: 11.5px; line-height: 1.45; }
+.app-shell[data-tema] p.datos-cargando { margin: 0 4px; color: var(--muted); font-size: 12px; }
+.app-shell[data-tema] p.datos-vacio { margin: 0 0 22px; padding: 14px 16px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: 12px; }
+
+@media (max-width: 640px) {
+  .datos-cifras { grid-template-columns: 1fr; }
+  .app-shell[data-tema] .datos-cifra + .datos-cifra { box-shadow: inset 0 1px 0 var(--line); }
+}
+
+/* =====================================================================
+   Rediseño 8 · Portada
+   ===================================================================== */
+
+/* ---- Portada: una columna sobre el fondo, sin tarjeta alrededor ---- */
+.app-shell[data-tema] .portada {
+  max-width: 580px; margin: 0 auto; padding: 36px 20px 56px;
+  display: flex; flex-direction: column; gap: 28px;
+  color: var(--ink);
+}
+.app-shell[data-tema] .portada .portada-marca { max-width: none; margin: 0; text-align: center; }
+.app-shell[data-tema] .portada img.portada-retrato { width: 84px; height: 84px; margin: 0 auto 14px; }
+.app-shell[data-tema] .portada .portada-marca h1 {
+  margin: 0 0 6px; color: var(--ink);
+  font-size: clamp(34px, 5vw, 44px); font-weight: 700; letter-spacing: -.028em; line-height: 1.05;
+}
+.app-shell[data-tema] .portada p.portada-oficio { margin: 0 0 4px; color: var(--acento-claro); font-size: 15px; font-weight: 600; }
+.app-shell[data-tema] .portada p.portada-lema { margin: 0 0 16px; color: var(--muted); font-size: 13px; letter-spacing: 0; }
+.app-shell[data-tema] .portada .portada-plataformas { gap: 12px; padding: 0; border: 0; }
+
+/* Las cifras, en la misma tarjeta que el resumen de Base activa. */
+.app-shell[data-tema] .portada .portada-cifras {
+  margin: 0; padding: 0; gap: 0;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 0; border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--line);
+}
+.app-shell[data-tema] .portada .portada-cifras > span { padding: 14px 12px; align-items: center; gap: 3px; text-align: center; }
+.app-shell[data-tema] .portada .portada-cifras > span + span { box-shadow: inset 1px 0 0 var(--line); }
+.app-shell[data-tema] .portada .portada-cifras b { color: var(--ink); font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; }
+.app-shell[data-tema] .portada .portada-cifras small { color: var(--muted); font-size: 11.5px; font-weight: 500; letter-spacing: normal; text-transform: none; }
+
+/* Las tres entradas: filas con baldosa, texto y galón. */
+.app-shell[data-tema] .portada h2 { margin: 0 4px 10px; color: var(--ink); font-size: 17px; font-weight: 600; letter-spacing: -.01em; text-align: left; }
+.app-shell[data-tema] .portada-opciones {
+  overflow: hidden; border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--line);
+}
+.app-shell[data-tema] button.portada-opcion {
+  position: relative; width: 100%; min-height: 68px; margin: 0; padding: 12px 14px;
+  display: flex; align-items: center; gap: 12px;
+  border: 0; border-radius: 0; background: none; box-shadow: none;
+  color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+  transition: background-color .15s var(--curva);
+}
+.app-shell[data-tema] button.portada-opcion + button.portada-opcion::before {
+  content: ""; position: absolute; top: 0; right: 0; left: 60px; height: 1px; background: var(--line);
+}
+.app-shell[data-tema] button.portada-opcion:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.app-shell[data-tema] button.portada-opcion:active:not(:disabled) { background: color-mix(in srgb, var(--ink) 8%, transparent); transition: none; }
+.app-shell[data-tema] button.portada-opcion:disabled { cursor: progress; }
+.app-shell[data-tema] button.portada-opcion:disabled:not(.destacada) { opacity: .5; }
+.app-shell[data-tema] .portada-opcion-icono {
+  flex: none; width: 34px; height: 34px; display: grid; place-items: center;
+  border-radius: 9px; color: #fff; background: #7c7c82;
+}
+.app-shell[data-tema] .portada-opcion.destacada .portada-opcion-icono { background: var(--acento); }
+.portada-opcion-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.app-shell[data-tema] .portada-opcion-texto > b { color: var(--ink); font-size: 14px; font-weight: 600; }
+.app-shell[data-tema] .portada-opcion-texto > b > em {
+  margin-left: 4px; padding: 2px 7px; display: inline-block; vertical-align: 1px;
+  border-radius: 999px; color: var(--acento-claro); background: var(--acento-suave);
+  font-size: 11px; font-style: normal; font-weight: 600; line-height: 1.2;
+}
+.app-shell[data-tema] .portada-opcion-texto > small { color: var(--muted); font-size: 12px; line-height: 1.45; }
+.app-shell[data-tema] .portada-opcion-galon { flex: none; color: var(--muted); opacity: .6; }
+.app-shell[data-tema] span.portada-opcion-estado { flex: none; color: var(--muted); font-size: 12px; }
+.app-shell[data-tema] .portada div.carga-total { margin: 10px 4px 0; padding: 0; border: 0; background: none; color: var(--acento-claro); font-size: 12px; }
+.app-shell[data-tema] .portada p.portada-pie { margin: 8px 4px 0; max-width: none; color: var(--muted); font-size: 11.5px; line-height: 1.5; text-align: left; }
+.app-shell[data-tema] .portada .inline-error { margin: 10px 0 0; }
+.app-shell .portada-empezar { animation: portada-entra .42s var(--curva) both; animation-delay: .26s; }
+@media (prefers-reduced-motion: reduce) { .app-shell .portada-empezar { animation: none; } }
+@media (max-width: 480px) {
+  .app-shell[data-tema] .portada { padding-top: 24px; }
+  .app-shell[data-tema] .portada .portada-cifras b { font-size: 22px; }
+  .app-shell[data-tema] .portada .portada-cifras small { font-size: 11px; }
+}
+
+/* ---- Controles segmentados ---- */
+/* El segmento elegido va más claro que su carril en los dos temas: en claro
+   es el papel; en oscuro el papel es MÁS oscuro que el carril y el segmento
+   elegido parecería hundido, así que se aclara con la tinta. */
+.app-shell[data-tema] { --segmento: var(--paper); }
+.app-shell[data-tema="oscuro"] { --segmento: color-mix(in srgb, var(--ink) 16%, var(--paper)); }
+
+/* =====================================================================
+   Rediseño 9 · Mesa de detección y diálogo de impresión
+   ===================================================================== */
+
+/* ---- La mesa, sobre el fondo: sin la tarjeta que lo envolvía todo ---- */
+.app-shell[data-tema] .scouting-board {
+  --aviso-tinta: #f0b45a; --aviso-suave: rgba(240, 180, 90, .12);
+  --sube: #34c759; --baja: #ff6961; --nuevo: #f0b45a;
+  max-width: 980px; margin: 18px auto 32px; padding: 0 4px;
+  border: 0; border-radius: 0; background: none; box-shadow: none;
+  color: var(--ink);
+}
+.app-shell[data-tema="claro"] .scouting-board {
+  --aviso-tinta: #8a5300; --aviso-suave: rgba(240, 160, 40, .14);
+  --sube: #1a7f37; --baja: #c62828; --nuevo: #8a5300;
+  background: none;
+}
+.app-shell[data-tema] .scouting-board > header {
+  margin: 0 0 16px; padding: 0 4px; border: 0;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+}
+.app-shell[data-tema] .scouting-board > header span { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .06em; }
+.app-shell[data-tema] .scouting-board > header h2 { margin: 2px 0 4px; color: var(--ink); font-family: inherit; font-size: 28px; font-weight: 700; letter-spacing: -.025em; line-height: 1.1; }
+.app-shell[data-tema] .scouting-board > header p { margin: 0; max-width: 64ch; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.app-shell[data-tema] .scouting-board > header b { color: var(--muted); font-family: inherit; font-size: 13px; font-weight: 500; white-space: nowrap; }
+
+.app-shell[data-tema] .scouting-board .board-filtros { margin: 0 0 12px; }
+.app-shell[data-tema] .scouting-board .board-interruptor { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; }
+.app-shell[data-tema] .scouting-board .board-interruptor > span { color: var(--ink); font-size: 12.5px; }
+
+.app-shell[data-tema] .scouting-board .board-excluidos { margin: -4px 0 12px; padding: 0 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.app-shell[data-tema] .scouting-board .board-excluidos > span { color: var(--muted); font-size: 11.5px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.app-shell[data-tema] .scouting-board .board-excluidos > button {
+  min-height: 26px; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px;
+  border: 0; border-radius: 999px; background: color-mix(in srgb, var(--ink) 7%, transparent);
+  color: var(--ink); font-size: 12px; font-weight: 500; cursor: pointer;
+}
+.app-shell[data-tema] .scouting-board .board-excluidos > button:hover { background: color-mix(in srgb, var(--ink) 12%, transparent); }
+.app-shell[data-tema] .scouting-board .board-excluidos > button > i { color: var(--muted); font-style: normal; }
+
+.app-shell[data-tema] .scouting-board .board-banner {
+  width: 100%; margin: 0 0 12px; padding: 10px 14px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  border: 0; border-radius: 12px; background: var(--aviso-suave); color: var(--aviso-tinta);
+  font: inherit; font-size: 12.5px; text-align: left; cursor: pointer;
+}
+.app-shell[data-tema] .scouting-board .board-banner > span { color: inherit; }
+.app-shell[data-tema] .scouting-board .board-banner > b { flex: none; display: inline-flex; align-items: center; gap: 2px; color: inherit; font-weight: 600; }
+
+/* ---- Las cinco partes, en un control segmentado ---- */
+.app-shell[data-tema] .scouting-board .board-vistas {
+  margin: 0 0 20px; padding: 2px;
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+  border-radius: 10px; background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.app-shell[data-tema] .scouting-board .board-vistas > button {
+  min-width: 0; min-height: 30px; padding: 0 8px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: 0; border-radius: 8px; background: none; box-shadow: none;
+  color: var(--ink); font: inherit; font-size: 13px; font-weight: 500; white-space: nowrap; cursor: pointer;
+  transition: background-color .2s var(--curva), box-shadow .2s var(--curva);
+}
+.app-shell[data-tema] .scouting-board .board-vistas > button.on { background: var(--segmento); box-shadow: 0 1px 3px rgba(0,0,0,.12), 0 0 0 .5px rgba(0,0,0,.04); font-weight: 600; }
+.app-shell[data-tema] .scouting-board .board-vistas > button:disabled { opacity: .4; cursor: not-allowed; }
+.app-shell[data-tema] .scouting-board .board-vistas > button > i {
+  min-width: 18px; height: 18px; padding: 0 5px; display: inline-grid; place-items: center;
+  border-radius: 999px; color: #fff; background: #b45309;
+  font-size: 10.5px; font-style: normal; font-weight: 700;
+}
+
+/* En pantalla se ve una parte; al imprimir, todas: el PDF es el entregable. */
+@media screen {
+  .scouting-board .board-seccion:not(.activa) { display: none; }
+  .scouting-board .board-lista > li.extra { display: none; }
+}
+@media print {
+  .board-filtros, .board-vistas, .board-banner, .board-mas, .board-guardar { display: none !important; }
+}
+
+/* Lo que venía con caja propia pierde la caja: las tarjetas son las listas. */
+.app-shell[data-tema] .scouting-board :is(.board-seccion, .board-group, .board-teams, .board-ligas, .board-once, .board-fotos, .board-escudos, .board-onces, .board-variacion, .board-opta, .board-respaldo) {
+  margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+}
+.app-shell[data-tema] .scouting-board .board-group + .board-group { margin-top: 24px; }
+.board-titulo { margin: 0 4px 8px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.app-shell[data-tema] .scouting-board .board-titulo > h3 { margin: 0; display: block; color: var(--ink); font-size: 17px; font-weight: 600; letter-spacing: -.01em; text-transform: none; }
+.app-shell[data-tema] .scouting-board .board-titulo > small { color: var(--muted); font-size: 12px; }
+.app-shell[data-tema] .scouting-board .board-subtitulo { margin-top: 24px; }
+.app-shell[data-tema] .scouting-board p.board-nota { margin: -2px 4px 12px; max-width: 72ch; color: var(--muted); font-size: 12px; line-height: 1.5; }
+
+/* Listas: las del Ranking, con los colores atados aquí porque en tema claro
+   la mesa hace heredar la tinta a todo span, small y b que lleve dentro. */
+.app-shell[data-tema] .scouting-board .board-lista .rank-pos { color: var(--muted); }
+.app-shell[data-tema] .scouting-board .board-lista .rank-pos.podio { color: var(--acento-claro); }
+.app-shell[data-tema] .scouting-board .board-lista .pool-cuerpo > b,
+.app-shell[data-tema] .scouting-board .board-lista .pool-cifras > b { color: var(--ink); }
+.app-shell[data-tema] .scouting-board .board-lista .pool-cuerpo > small,
+.app-shell[data-tema] .scouting-board .board-lista .pool-cifras > small { color: var(--muted); }
+.app-shell[data-tema] .scouting-board .board-flags { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px; }
+.app-shell[data-tema] .scouting-board .board-flags em {
+  margin: 0; padding: 2px 7px; border-radius: 999px;
+  color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent);
+  font-size: 10.5px; font-style: normal;
+}
+.app-shell[data-tema] .scouting-board .board-flags em > u { color: var(--acento-claro); font-weight: 600; text-decoration: none; opacity: 1; }
+.app-shell[data-tema] .scouting-board .board-mas {
+  margin: 6px 4px 0; padding: 4px 2px; border: 0; background: none;
+  color: var(--acento-claro); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.app-shell[data-tema] .scouting-board .board-mas:hover { opacity: .75; }
+.app-shell[data-tema] .scouting-board p.board-empty { margin: 12px 4px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 13px; }
+
+/* ---- Once ideal: la cancha al lado de sus candidatos ---- */
+.app-shell[data-tema] .scouting-board .board-once-tabs { margin: 0 0 12px; }
+.app-shell[data-tema] .scouting-board .board-descuento {
+  margin: 0 0 14px; padding: 12px 14px;
+  border: 0; border-radius: 12px; background: var(--paper); box-shadow: 0 0 0 1px var(--line);
+}
+.app-shell[data-tema] .scouting-board .board-descuento > p { margin: 0 0 8px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.app-shell[data-tema] .scouting-board .board-descuento ul { gap: 6px 16px; }
+.app-shell[data-tema] .scouting-board .board-descuento li { color: var(--ink); font-size: 12.5px; }
+.app-shell[data-tema] .scouting-board .board-descuento li span { color: var(--acento-claro); font-family: inherit; font-weight: 600; font-variant-numeric: tabular-nums; }
+.app-shell[data-tema] .scouting-board .board-descuento li em { color: var(--aviso-tinta); font-size: 11.5px; }
+.app-shell[data-tema] .scouting-board .board-onces { display: flex; flex-direction: column; gap: 16px; }
+.app-shell[data-tema] .scouting-board .once-card {
+  min-width: 0; margin: 0; padding: 14px;
+  display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  grid-template-areas: "cabeza cabeza" "campo lista"; gap: 12px 20px; align-items: start;
+  border: 0; border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--line);
+}
+.app-shell[data-tema] .scouting-board .once-head { grid-area: cabeza; margin: 0; }
+.app-shell[data-tema] .scouting-board .once-campo { grid-area: campo; border-radius: 8px; }
+.app-shell[data-tema] .scouting-board .once-lista { grid-area: lista; margin: 0; }
+.app-shell[data-tema] .scouting-board .once-head h4 { color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 600; }
+.app-shell[data-tema] .scouting-board .once-head small { color: var(--muted); font-size: 11.5px; }
+.app-shell[data-tema] .scouting-board .once-head b { color: var(--muted); font-family: inherit; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.app-shell[data-tema] .scouting-board .once-lista h5 { margin: 0 0 4px; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; }
+.app-shell[data-tema] .scouting-board .once-lista th { width: 120px; padding: 7px 8px 7px 0; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 11.5px; font-weight: 500; }
+.app-shell[data-tema] .scouting-board .once-lista td { padding: 5px 0; border-bottom: 1px solid var(--line); }
+.app-shell[data-tema] .scouting-board .once-lista tr:last-child > :is(th, td) { border-bottom: 0; }
+.app-shell[data-tema] .scouting-board .once-cand { margin: 2px 0; gap: 6px; color: var(--ink); font-size: 12.5px; }
+.app-shell[data-tema] .scouting-board .once-cand > b { color: var(--ink); font-weight: 600; }
+.app-shell[data-tema] .scouting-board .once-cand > i { padding: 0 5px; color: var(--muted); background: color-mix(in srgb, var(--ink) 7%, transparent); font-size: 10px; }
+.app-shell[data-tema] .scouting-board .once-cand > em { color: var(--muted); font-size: 11.5px; }
+.app-shell[data-tema] .scouting-board .once-cand > u { color: var(--ink); font-family: inherit; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.app-shell[data-tema] .scouting-board .once-cand.clicable:hover > b { color: var(--acento-claro); }
+.app-shell[data-tema] .scouting-board .once-cand.vacio { color: var(--muted); font-size: 12px; }
+
+/* ---- Foto del mes y variación ---- */
+.app-shell[data-tema] .scouting-board .board-fotos-acciones { margin: 0 0 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.app-shell[data-tema] .scouting-board .board-guardar {
+  min-height: 34px; padding: 0 16px; border: 0; border-radius: 999px;
+  color: #fff; background: var(--acento); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.app-shell[data-tema] .scouting-board .board-guardar:hover { filter: brightness(1.06); }
+.app-shell[data-tema] .scouting-board .board-respaldo {
+  padding: 4px 2px; border: 0; background: none; box-shadow: none;
+  color: var(--acento-claro); font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer;
+}
+.app-shell[data-tema] .scouting-board label.board-respaldo > input { display: none; }
+.app-shell[data-tema] .scouting-board p.board-estado { margin: -4px 4px 12px; color: var(--muted); font-size: 12px; }
+.app-shell[data-tema] .scouting-board p.board-aviso {
+  margin: 10px 0 0; padding: 10px 14px; border: 0; border-radius: 12px;
+  color: var(--aviso-tinta); background: var(--aviso-suave); font-size: 12px; line-height: 1.5;
+}
+.app-shell[data-tema] .scouting-board .board-variacion {
+  margin: 12px 0 0; padding: 14px;
+  border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--line);
+}
+.app-shell[data-tema] .scouting-board .board-variacion h4 { margin: 0 0 10px; color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 600; }
+.app-shell[data-tema] .scouting-board .board-variacion h4 span { color: var(--muted); font-family: inherit; font-size: 12px; font-weight: 400; letter-spacing: 0; }
+.app-shell[data-tema] .scouting-board .board-variacion-cols { gap: 16px; }
+.app-shell[data-tema] .scouting-board .board-variacion-cols h5 { margin: 0 0 6px; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; }
+.app-shell[data-tema] .scouting-board .board-variacion-cols p { margin: 0 0 4px; gap: 6px; color: var(--ink); font-size: 12.5px; }
+.app-shell[data-tema] .scouting-board .board-variacion-cols p b { color: var(--ink); font-weight: 600; }
+.app-shell[data-tema] .scouting-board .board-variacion-cols p em { color: var(--muted); font-size: 11.5px; }
+.app-shell[data-tema] .scouting-board .board-variacion-cols p u { font-family: inherit; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.app-shell[data-tema] .scouting-board .board-variacion-cols u.sube { color: var(--sube); }
+.app-shell[data-tema] .scouting-board .board-variacion-cols u.baja { color: var(--baja); }
+.app-shell[data-tema] .scouting-board .board-variacion-cols u.nuevo { color: var(--nuevo); }
+.app-shell[data-tema] .scouting-board .board-variacion-cols p.board-vacio { color: var(--muted); font-size: 12px; }
+.app-shell[data-tema] .scouting-board .board-variacion > small { margin-top: 10px; color: var(--muted); font-size: 11.5px; }
+
+/* ---- Ligas del mes: archivos y escudos como filas ---- */
+.app-shell[data-tema] .scouting-board :is(.board-archivos, .board-escudos) {
+  margin: 0; padding: 0; list-style: none; display: block;
+  overflow: hidden; border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--line);
+}
+.app-shell[data-tema] .scouting-board :is(.board-archivos, .board-escudos) > li {
+  position: relative; min-height: 56px; margin: 0; padding: 10px 14px;
+  display: flex; align-items: center; gap: 12px;
+  border: 0; border-radius: 0; background: none;
+}
+.app-shell[data-tema] .scouting-board :is(.board-archivos, .board-escudos) > li + li::before {
+  content: ""; position: absolute; top: 0; right: 0; left: 14px; height: 1px; background: var(--line);
+}
+.board-archivo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.app-shell[data-tema] .scouting-board .board-archivo > b { overflow: hidden; color: var(--ink); font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.app-shell[data-tema] .scouting-board .board-archivo > small { color: var(--muted); font-size: 11.5px; }
+.app-shell[data-tema] .scouting-board .board-archivos > li.pendiente .board-archivo > small { color: var(--aviso-tinta); font-weight: 600; }
+.app-shell[data-tema] .scouting-board .board-archivos select {
+  flex: none; width: auto; max-width: 45%; min-height: 32px; padding: 0 6px;
+  border: 0; border-radius: 8px; background: none; box-shadow: none;
+  color: var(--acento-claro); font: inherit; font-size: 13px; font-weight: 500; text-align: right; cursor: pointer;
+}
+.app-shell[data-tema] .scouting-board .board-archivos > li.pendiente select { color: var(--aviso-tinta); }
+.app-shell[data-tema] .scouting-board .board-escudo img,
+.app-shell[data-tema] .scouting-board .board-escudo-vacio { flex: none; width: 32px; height: 32px; }
+.app-shell[data-tema] .scouting-board .board-escudo-vacio { border: 1px dashed color-mix(in srgb, var(--ink) 25%, transparent); border-radius: 8px; color: var(--muted); font-size: 10px; }
+.app-shell[data-tema] .scouting-board .board-escudo-acciones { flex: none; margin: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.app-shell[data-tema] .scouting-board .board-escudo-subir { color: var(--acento-claro); font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; cursor: pointer; }
+.app-shell[data-tema] .scouting-board input.board-escudo-link {
+  width: 200px; min-height: 28px; padding: 0 8px;
+  border: 0; border-radius: 7px; background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--ink); font-size: 12px;
+}
+.app-shell[data-tema] .scouting-board small.board-escudo-link-aviso { color: var(--baja); font-size: 11px; }
+.app-shell[data-tema] .scouting-board p.board-opta { margin: 8px 4px 0; color: var(--muted); font-size: 11.5px; letter-spacing: 0; }
+
+@media screen and (max-width: 760px) {
+  body:not(.print-layout-check) .app-shell[data-tema] .scouting-board .once-card { grid-template-columns: minmax(0, 1fr); grid-template-areas: "cabeza" "campo" "lista"; }
+  body:not(.print-layout-check) .app-shell[data-tema] .scouting-board .once-campo { max-width: 360px; justify-self: center; }
+  body:not(.print-layout-check) .app-shell[data-tema] .scouting-board .board-variacion-cols { grid-template-columns: minmax(0, 1fr); }
+  body:not(.print-layout-check) .app-shell[data-tema] .scouting-board .board-vistas { overflow-x: auto; grid-auto-columns: max-content; }
+}
+
+/* ---- Imprimir / PDF: una hoja de iOS ---- */
+.app-shell[data-tema="claro"] .print-dialog-overlay { background: rgba(0, 0, 0, .28); }
+.app-shell[data-tema] .print-dialog.hoja-impresion {
+  width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow-y: auto;
+  padding: 0 16px 16px;
+  border: 0; border-radius: 20px;
+  color: var(--ink); background: var(--canvas);
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .45), 0 0 0 1px var(--line);
+}
+.app-shell[data-tema] .impresion-cabecera {
+  position: sticky; top: 0; z-index: 1;
+  margin: 0 -16px 4px; padding: 12px 16px;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  background: color-mix(in srgb, var(--canvas) 86%, transparent);
+  backdrop-filter: blur(20px) saturate(1.4);
+}
+.app-shell[data-tema] .impresion-cabecera h3 { margin: 0; color: var(--ink); font-size: 15px; font-weight: 600; }
+.app-shell[data-tema] .impresion-cancelar {
+  justify-self: start; padding: 4px 2px; border: 0; background: none;
+  color: var(--acento-claro); font: inherit; font-size: 14px; cursor: pointer;
+}

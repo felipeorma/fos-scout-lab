@@ -1,0 +1,700 @@
+.app-shell[data-tema="claro"] :is(.topbar, .control-panel, .report-page-tabs, .datos-page, .rank-page, .pool-page, .similarity-studio, .runs-page, .filtros-barra, .datos-barra, .landing-hero, .database-choice, .datos-accion, .studio-flow)
+  :is(b, i, u, em, small, span, p, label, td, th, li, h1, h2, h3, h4, output, figcaption) {
+  color: inherit;
+}
+
+/* Lo que sí va sobre color: ahí el blanco es lo correcto. */
+.app-shell[data-tema="claro"] .button.primary,
+.app-shell[data-tema="claro"] .button.primary *,
+.app-shell[data-tema="claro"] .studio-flow li.current > span,
+.app-shell[data-tema="claro"] .studio-flow li.done > span,
+.app-shell[data-tema="claro"] .espacio-switch button.active,
+.app-shell[data-tema="claro"] .studio-brand-mark,
+.app-shell[data-tema="claro"] .report-page-tabs button.active > b { color: #fff; }
+.app-shell[data-tema="claro"] .report-page-tabs button.active > b { color: var(--ink); }
+
+/* Los contenedores tienen que declarar su color para que heredar signifique
+   algo; varios solo lo tenían en el tema oscuro. */
+.app-shell[data-tema="claro"] .topbar,
+.app-shell[data-tema="claro"] .control-panel,
+.app-shell[data-tema="claro"] .report-page-tabs,
+.app-shell[data-tema="claro"] .datos-page,
+.app-shell[data-tema="claro"] .rank-page,
+.app-shell[data-tema="claro"] .pool-page,
+.app-shell[data-tema="claro"] .similarity-studio,
+.app-shell[data-tema="claro"] .runs-page,
+.app-shell[data-tema="claro"] .filtros-barra,
+.app-shell[data-tema="claro"] .datos-barra,
+.app-shell[data-tema="claro"] .landing-hero { color: var(--ink); }
+
+/* Lo secundario se distingue por tono, no por opacidad sobre negro. */
+.app-shell[data-tema="claro"] :is(.filtros-barra, .datos-page, .rank-page, .pool-page, .similarity-studio, .control-panel, .datos-barra, .landing-hero)
+  :is(small, .datos-lista th, .tab-grupo-nombre, .datos-lista-titulo, .datos-lista-ayuda) {
+  color: var(--muted);
+}
+
+/* Los colores que SÍ son intencionados van después de la regla de herencia y
+   con más peso, porque aquélla es deliberadamente amplia: cubre las 141
+   reglas heredadas del tema oscuro, y sin esto se llevaría por delante los
+   estados que sí quieren su propio color. */
+.app-shell .interruptor > .interruptor-lado:first-of-type,
+.app-shell .interruptor.on > .interruptor-lado:last-of-type { color: var(--ink); font-weight: 800; }
+.app-shell .interruptor.on > .interruptor-lado:first-of-type,
+.app-shell .interruptor:not(.on) > .interruptor-lado:last-of-type { color: var(--muted); font-weight: 600; }
+
+.app-shell[data-tema="claro"] .report-page-tabs button > b { color: var(--ink); }
+.app-shell[data-tema="claro"] .report-page-tabs button > small,
+.app-shell[data-tema="claro"] .tab-grupo-nombre { color: var(--muted); }
+.app-shell[data-tema="claro"] .datos-cifra > b { color: var(--acento, var(--ink)); }
+.app-shell[data-tema="claro"] .filtros-barra-cola > b { color: var(--acento, var(--ink)); }
+.app-shell[data-tema="claro"] .button.secondary,
+.app-shell[data-tema="claro"] .datos-conectar,
+.app-shell[data-tema="claro"] .api-connect-button { color: var(--ink); border-color: var(--line); }
+.app-shell[data-tema="claro"] .privacy-pill { color: var(--muted); }
+.app-shell[data-tema="claro"] .rank-list > li > b { color: var(--ink); }
+.app-shell[data-tema="claro"] .rank-list > li > b > u,
+.app-shell[data-tema="claro"] .rank-nombre small { color: var(--muted); }
+
+/* El interruptor de "medir contra" necesita aire y una etiqueta encima. */
+.app-shell .similarity-base-modo { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-1); }
+.app-shell .similarity-base-modo > span { color: var(--muted); font-size: var(--ui-micro); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+
+/* Los pasos de la similitud: la página tenía cuatro bloques del mismo peso y
+   no decía en qué orden se usan. Un rótulo por paso basta para ordenarla. */
+.app-shell .paso-rotulo, .app-shell .similarity-paso { display: flex; align-items: baseline; gap: var(--sp-2); margin: var(--sp-6) 0 var(--sp-3); color: var(--muted); font-size: var(--ui-label); }
+.app-shell .paso-rotulo:first-of-type, .app-shell .similarity-paso:first-of-type { margin-top: 0; }
+.app-shell .paso-rotulo > b, .app-shell .similarity-paso > b { display: inline-grid; place-items: center; min-width: 54px; min-height: 22px; padding: 0 var(--sp-2); border-radius: var(--radio-pill); background: var(--acento-suave, rgba(255,255,255,.08)); color: var(--acento-claro, var(--ink)); font-size: var(--ui-micro); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.app-shell .similarity-weight-panel { margin-top: var(--sp-6); }
+.app-shell .similarity-weight-panel.plegado { opacity: .75; }
+.app-shell .similarity-weight-panel.plegado:hover { opacity: 1; }
+
+/* Los años de la base: los que están, y los que se pueden pedir. */
+.app-shell .datos-anios { margin-bottom: var(--sp-5); }
+.app-shell .datos-anios-fila { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.app-shell .datos-anio { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; min-height: var(--toque); padding: var(--sp-1) var(--sp-3); border: 1px solid var(--line); border-radius: var(--radio-sm); background: none; color: var(--muted); font-family: inherit; font-size: var(--ui-body); font-variant-numeric: tabular-nums; cursor: pointer; transition: border-color var(--transicion), background var(--transicion), color var(--transicion); }
+.app-shell .datos-anio > small { font-size: var(--ui-micro); opacity: .8; }
+.app-shell .datos-anio.on { border-color: var(--acento-borde, rgba(255,255,255,.35)); background: var(--acento-suave, rgba(255,255,255,.07)); color: var(--acento-claro, var(--ink)); }
+.app-shell .datos-anio.nuevo { border-style: dashed; }
+.app-shell .datos-anio:hover:not(:disabled) { border-color: var(--acento-borde, rgba(255,255,255,.3)); }
+.app-shell .datos-anio:disabled { opacity: .45; cursor: wait; }
+
+/* ---- Tema claro: las superficies de similitud -------------------------
+   Estas se habían quedado en cristal oscuro y sobre papel formaban islas
+   negras con texto blanco encima. Se pasan a papel con línea, como el resto
+   del chrome. */
+.app-shell[data-tema="claro"] .similarity-target-bar,
+.app-shell[data-tema="claro"] .similarity-filter-panel,
+.app-shell[data-tema="claro"] .similarity-ranking-card,
+.app-shell[data-tema="claro"] .similarity-weight-panel,
+.app-shell[data-tema="claro"] .similarity-comparison-card {
+  border-color: var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+.app-shell[data-tema="claro"] .similarity-target-copy,
+.app-shell[data-tema="claro"] .similarity-target-copy b,
+.app-shell[data-tema="claro"] .similarity-results-head b,
+.app-shell[data-tema="claro"] .similarity-panel-title b,
+.app-shell[data-tema="claro"] .similarity-table td { color: var(--ink); }
+.app-shell[data-tema="claro"] .similarity-target-copy > span,
+.app-shell[data-tema="claro"] .similarity-target-copy small,
+.app-shell[data-tema="claro"] .similarity-results-head span,
+.app-shell[data-tema="claro"] .similarity-panel-title small,
+.app-shell[data-tema="claro"] .similarity-table th { color: var(--muted); }
+.app-shell[data-tema="claro"] .similarity-table tr { border-color: var(--line); }
+.app-shell[data-tema="claro"] .similarity-table tbody tr:hover { background: rgba(0,0,0,.035); }
+.app-shell[data-tema="claro"] .similarity-model-badge { border-color: var(--line); background: var(--canvas); color: var(--muted); }
+.app-shell[data-tema="claro"] .similarity-weight-grid label { border-color: var(--line); background: var(--canvas); }
+.app-shell[data-tema="claro"] .paso-rotulo > b, .app-shell[data-tema="claro"] .similarity-paso > b { background: var(--acento-suave, rgba(0,0,0,.06)); }
+.app-shell[data-tema="claro"] .similarity-results-head,
+.app-shell[data-tema="claro"] .similarity-results-head h2,
+.app-shell[data-tema="claro"] .similarity-results-head b { color: var(--ink); background: var(--paper); }
+.app-shell[data-tema="claro"] .similarity-table thead tr,
+.app-shell[data-tema="claro"] .similarity-table thead th { background: var(--canvas); color: var(--muted); border-color: var(--line); }
+.app-shell[data-tema="claro"] .similarity-table tbody td { color: var(--ink); }
+.app-shell .similarity-rol-metricas { display: flex; flex-direction: column; gap: var(--sp-1); }
+.app-shell .similarity-rol-metricas > span { color: var(--muted); font-size: var(--ui-micro); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.app-shell .similarity-rol-metricas > select { min-height: var(--toque); padding: 0 var(--sp-2); border: 1px solid var(--line); border-radius: var(--radio-sm); background: transparent; color: inherit; font-family: inherit; font-size: var(--ui-body); }
+
+/* ---- Tema claro: las páginas mismas -----------------------------------
+   Ranking, carreras y la mesa se pintan sobre un degradado oscuro propio y
+   definen sus tokens de tinta —--rk-ink, --brd-ink— fijados a un
+   blanco roto. Sobre papel eso deja una tarjeta negra en medio de la página
+   con el texto invisible. Basta redefinir sus tokens y su fondo: el resto de
+   sus reglas ya los usan. */
+.app-shell[data-tema="claro"] .rank-page,
+.app-shell[data-tema="claro"] .runs-page,
+.app-shell[data-tema="claro"] .pool-page {
+  --rk-ink: var(--ink); --rk-dim: var(--muted);
+  --brd-ink: var(--ink); --brd-dim: var(--muted);
+  --pl-ink: var(--ink); --pl-dim: var(--muted);
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.app-shell[data-tema="claro"] .rank-page > header,
+.app-shell[data-tema="claro"] .runs-page > header { border-color: var(--line); }
+.app-shell[data-tema="claro"] .rank-page h2,
+.app-shell[data-tema="claro"] .pool-page h2,
+.app-shell[data-tema="claro"] .pool-page h3,
+.app-shell[data-tema="claro"] .runs-page h2 { color: var(--ink); }
+.app-shell[data-tema="claro"] .rank-filters select,
+.app-shell[data-tema="claro"] .runs-controls select,
+.app-shell[data-tema="claro"] .runs-controls input { border-color: var(--line); background: var(--canvas); color: var(--ink); }
+.app-shell[data-tema="claro"] .rank-tabs button { border-color: var(--line); color: var(--muted); }
+.app-shell[data-tema="claro"] .rank-tabs button.on { color: var(--ink); background: var(--acento-suave, rgba(0,0,0,.06)); }
+.app-shell .similarity-efecto-modo { margin: var(--sp-3) 0 0; padding: var(--sp-3) var(--sp-4); border: 1px solid var(--acento-borde, rgba(255,255,255,.16)); border-radius: var(--radio-sm); background: var(--acento-suave, rgba(255,255,255,.04)); color: var(--acento-claro, inherit); font-size: var(--ui-body); line-height: 1.55; }
+.app-shell[data-tema="claro"] .similarity-efecto-modo { border-color: var(--line); background: var(--canvas); color: var(--ink); }
+
+/* Recordatorio de la base activa en la barra lateral. Sustituye al panel que
+   repetía, con otro aspecto, lo que ya hace la etapa "1 · Datos". */
+.app-shell .base-recordatorio { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); width: 100%; min-height: var(--toque); margin-bottom: var(--sp-3); padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); border-radius: var(--radio-sm); background: none; color: inherit; font-family: inherit; text-align: left; cursor: pointer; transition: border-color var(--transicion), background var(--transicion); }
+.app-shell .base-recordatorio:hover { border-color: var(--acento-borde, rgba(255,255,255,.3)); background: var(--acento-suave, rgba(255,255,255,.04)); }
+.app-shell .base-recordatorio b { display: block; font-size: var(--ui-label); }
+.app-shell .base-recordatorio small { display: block; color: var(--muted); font-size: var(--ui-micro); }
+.app-shell .base-recordatorio em { flex: none; color: var(--acento-claro, inherit); font-size: var(--ui-micro); font-style: normal; font-weight: 700; }
+
+/* =====================================================================
+   Sistema de superficies · una sola escala para toda la interfaz
+   =====================================================================
+
+   El diagnóstico antes de escribir esto: catorce radios distintos en uso
+   —3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 px—, sesenta y dos superficies con
+   su propio borde y fondo, y setenta y dos sombras diferentes. No era un
+   sistema: eran setenta y dos decisiones sueltas tomadas en momentos
+   distintos, y por eso dos tarjetas contiguas nunca acababan de parecer de
+   la misma aplicación.
+
+   Aquí hay una escala y todo se pliega a ella:
+
+   - Tres radios: control, tarjeta y contenedor. Más que eso no se
+     distingue y menos se nota rígido.
+   - Una escalera de elevación de tres peldaños, con sombras grandes y muy
+     suaves. La profundidad la hace la capa, no un borde duro.
+   - Un solo material: fondo translúcido con desenfoque detrás y una línea
+     de un píxel. Es lo que separa una superficie de la de abajo sin
+     dibujar una caja.
+
+   Sigue fuera el informe impreso: se compone sobre papel y no tiene capas.
+   ===================================================================== */
+.app-shell {
+  --r-control: 10px;
+  --r-tarjeta: 16px;
+  --r-contenedor: 22px;
+
+  --elev-1: 0 1px 2px rgba(0,0,0,.16);
+  --elev-2: 0 8px 28px -12px rgba(0,0,0,.45);
+  --elev-3: 0 24px 64px -24px rgba(0,0,0,.6);
+
+  --linea: rgba(255,255,255,.09);
+  --material: rgba(255,255,255,.035);
+  --material-alto: rgba(255,255,255,.055);
+}
+.app-shell[data-tema="claro"] {
+  --elev-1: 0 1px 2px rgba(0,0,0,.06);
+  --elev-2: 0 8px 28px -14px rgba(0,0,0,.18);
+  --elev-3: 0 24px 64px -28px rgba(0,0,0,.22);
+  --linea: rgba(0,0,0,.09);
+  --material: #ffffff;
+  --material-alto: #ffffff;
+}
+
+/* ---- Contenedores: lo que sostiene una sección entera ---- */
+.app-shell :is(.datos-page, .rank-page, .pool-page, .runs-page, .flujo-page, .blueprints-page, .landing-hero, .board-page) {
+  border-radius: var(--r-contenedor);
+  border: 1px solid var(--linea);
+  background: var(--material);
+  box-shadow: var(--elev-2);
+}
+
+/* ---- Tarjetas: los bloques dentro de una sección ---- */
+.app-shell :is(.control-panel, .filtros-barra, .datos-resumen, .datos-accion, .database-choice, .similarity-target-bar, .similarity-filter-panel, .similarity-ranking-card, .similarity-weight-panel, .similarity-comparison-card, .rank-arq-card, .once-card, .runs-kpis, .api-dialog, .board-preview-dialog, .capability-card) {
+  border-radius: var(--r-tarjeta);
+  border: 1px solid var(--linea);
+  background: var(--material);
+  box-shadow: var(--elev-1);
+}
+
+/* ---- Controles: lo que se pincha o se escribe ---- */
+.app-shell :is(select, input[type="number"], input[type="text"], input[type="search"], textarea) {
+  border-radius: var(--r-control);
+}
+.app-shell :is(.filtros-barra, .rank-filters, .runs-controls, .similarity-filter-panel, .similarity-target-bar, .player-selector-flow) :is(select, input) {
+  border: 1px solid var(--linea);
+  background: var(--material-alto);
+}
+
+/* ---- Diálogos: la capa de más arriba ---- */
+.app-shell :is(.api-dialog, .board-preview-dialog, .print-dialog) {
+  border-radius: var(--r-contenedor);
+  box-shadow: var(--elev-3);
+  backdrop-filter: blur(24px) saturate(1.4);
+}
+
+/* ---- Pastillas: lo que es una etiqueta o un estado, no una caja ---- */
+.app-shell :is(.datos-chip, .privacy-pill, .datos-anio, .interruptor-pista, .filtros-barra-cola > button, .rank-tabs button, .pool-ligas button, .datos-quitar > button) {
+  border-radius: var(--r-control);
+}
+.app-shell :is(.datos-chip, .privacy-pill, .interruptor-pista, .filtros-barra-cola > button, .rank-tabs button) {
+  border-radius: var(--radio-pill);
+}
+
+/* =====================================================================
+   Cabeceras de sección
+   =====================================================================
+   Cada pantalla tenía la suya: un rótulo en versalitas, un título de 24px
+   y un párrafo, con espaciados distintos en cada una. Aquí van todas a la
+   misma jerarquía —rótulo pequeño, título grande y ligero, párrafo de
+   apoyo— que es lo que hace que dos pantallas parezcan la misma
+   aplicación. El título va con tracking negativo, que es lo que separa un
+   titular de un texto grande. */
+.app-shell :is(.datos-page, .rank-page, .pool-page, .runs-page, .flujo-page, .blueprints-page) > header {
+  padding: 0 0 var(--sp-4);
+  margin-bottom: var(--sp-5);
+  border-bottom: 1px solid var(--linea);
+}
+.app-shell :is(.datos-page, .rank-page, .pool-page, .runs-page, .flujo-page, .blueprints-page) > header span:first-child {
+  display: block;
+  margin-bottom: var(--sp-1);
+  color: var(--muted);
+  font-size: var(--ui-micro);
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.app-shell :is(.datos-page, .rank-page, .pool-page, .runs-page, .flujo-page, .blueprints-page) > header :is(h2, b) {
+  display: block;
+  margin: 0 0 var(--sp-2);
+  font-size: var(--ui-hero);
+  font-weight: 600;
+  letter-spacing: -.022em;
+  line-height: 1.12;
+}
+.app-shell :is(.datos-page, .rank-page, .pool-page, .runs-page, .flujo-page, .blueprints-page) > header p {
+  margin: 0;
+  max-width: 68ch;
+  color: var(--muted);
+  font-size: var(--ui-body);
+  line-height: 1.55;
+}
+
+/* La navegación: pestañas que se apoyan en el material, no botones con
+   caja. El activo se distingue por fondo, no por borde. */
+.app-shell .report-page-tabs {
+  padding: var(--sp-2);
+  border-radius: var(--r-tarjeta);
+  border: 1px solid var(--linea);
+  background: var(--material);
+  box-shadow: var(--elev-1);
+}
+.app-shell .report-page-tabs button { border: 0; background: none; }
+.app-shell .report-page-tabs button.active { background: var(--material-alto); box-shadow: var(--elev-1); }
+.app-shell[data-tema="claro"] .report-page-tabs button.active { background: rgba(0,0,0,.055); box-shadow: none; }
+
+/* La barra superior: material, no un bloque opaco. */
+.app-shell .topbar {
+  border-bottom: 1px solid var(--linea);
+  background: color-mix(in srgb, var(--canvas) 78%, transparent);
+  backdrop-filter: blur(22px) saturate(1.5);
+}
+
+/* ---- Contraste del texto en las superficies claras ---------------------
+   La regla de heredar se rompe en cuanto un elemento intermedio lleva el
+   color escrito a mano: los hijos heredan de ÉL y no del contenedor con
+   tema. Pasaba en las tablas —el texto quedaba a 2,6:1 sobre papel, muy por
+   debajo del 4,5 que pide AA— así que aquí se fija de forma explícita en
+   lugar de confiar en la cadena. */
+.app-shell :is(.datos-lista, .pool-resultado, .similarity-table, .rank-list) :is(td, li) { color: var(--ink); }
+.app-shell :is(.datos-lista, .pool-resultado, .similarity-table) th { color: var(--muted); }
+.app-shell .datos-lista td:first-child,
+.app-shell .pool-name { font-weight: 600; }
+.app-shell :is(.datos-lista, .pool-resultado, .similarity-table) :is(td, th) { border-color: var(--linea); }
+
+/* =====================================================================
+   Mesa de detección y diseñador visual
+   =====================================================================
+   Las dos zonas que quedaban fuera del sistema. Se escribieron antes y
+   tienen sus propios radios, bordes y grises, así que al lado del resto
+   parecían de otra aplicación. Aquí entran en la misma escala.
+
+   Lo que NO se toca: las hojas del informe —.legal-page-shell y todo lo que
+   va dentro del PDF—, porque eso se
+   compone sobre papel y su medida está atada al tamaño de página. Lo que
+   cambia es el chrome que las rodea. */
+
+/* ---- Mesa de detección ---- */
+.app-shell :is(.board-group, .board-teams, .board-ligas, .board-escudos, .board-onces, .board-variacion, .board-opta, .board-respaldo, .board-best) {
+  border-radius: var(--r-tarjeta);
+  border: 1px solid var(--linea);
+  background: var(--material);
+  box-shadow: var(--elev-1);
+}
+.app-shell :is(.board-filters, .board-once-tabs, .board-excluidos, .board-escudo-acciones, .board-fotos-acciones) {
+  gap: var(--sp-2);
+}
+.app-shell :is(.board-filters, .board-teams, .board-ligas) :is(select, input) {
+  min-height: var(--toque);
+  border-radius: var(--r-control);
+  border: 1px solid var(--linea);
+  background: var(--material-alto);
+  font-size: var(--ui-body);
+}
+.app-shell :is(.board-once-tabs, .board-escudo-acciones, .board-fotos-acciones) button,
+.app-shell .board-excluidos button {
+  min-height: 30px;
+  padding: 0 var(--sp-3);
+  border-radius: var(--radio-pill);
+  font-size: var(--ui-micro);
+}
+.app-shell .board-escudo { border-radius: var(--r-control); }
+.app-shell :is(.board-aviso, .board-como, .board-empty, .board-descuento) {
+  border-radius: var(--r-control);
+  font-size: var(--ui-body);
+  line-height: 1.55;
+}
+.app-shell :is(.board-name, .board-flags) { font-size: var(--ui-body); }
+
+/* ---- Diseñador visual ---- */
+.app-shell :is(.asset-source-editor, .asset-grid) {
+  border-radius: var(--r-tarjeta);
+  border: 1px solid var(--linea);
+  background: var(--material);
+}
+.app-shell :is(.add-block-buttons, .align-buttons, .order-buttons) button {
+  min-height: 30px;
+  border-radius: var(--radio-pill);
+  font-size: var(--ui-micro);
+}
+.app-shell :is(.asset-upload) {
+  border-radius: var(--r-control);
+  border: 1px solid var(--linea);
+  background: var(--material-alto);
+  font-size: var(--ui-body);
+}
+.app-shell :is(.asset-source-heading, .asset-source-name, .asset-help) { font-size: var(--ui-micro); }
+.app-shell .asset-preview { border-radius: var(--r-control); }
+
+/* ---- Tema claro para las dos ---- */
+.app-shell[data-tema="claro"] :is(.board-group, .board-teams, .board-ligas, .board-escudos, .board-onces, .board-variacion, .board-opta, .board-respaldo, .board-best, .asset-source-editor, .asset-grid) {
+  border-color: var(--linea);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--elev-1);
+}
+
+/* La mesa de detección, en el sistema y en los dos temas.
+   Fijaba su tinta a un blanco roto y su verde propio, heredados de cuando
+   solo había tema oscuro; sobre papel quedaba invisible, y al lado del resto
+   de la plataforma parecía de otra aplicación. */
+.app-shell .scouting-board {
+  border-radius: var(--r-contenedor);
+  border: 1px solid var(--linea);
+  background: var(--material);
+  box-shadow: var(--elev-2);
+}
+.app-shell .scouting-board > header {
+  padding-bottom: var(--sp-4);
+  margin-bottom: var(--sp-5);
+  border-bottom: 1px solid var(--linea);
+}
+.app-shell .scouting-board > header span { font-size: var(--ui-micro); letter-spacing: .14em; }
+.app-shell .scouting-board > header h2 { font-size: var(--ui-hero); font-weight: 600; letter-spacing: -.022em; }
+.app-shell .scouting-board > header p { font-size: var(--ui-body); line-height: 1.55; }
+.app-shell[data-tema="claro"] .scouting-board {
+  --brd-ink: var(--ink);
+  --brd-dim: var(--muted);
+  --brd-green: var(--acento, var(--ink));
+  color: var(--ink);
+  background: var(--paper);
+}
+.app-shell[data-tema="claro"] .scouting-board :is(td, th, li, b, small, span, p) { color: inherit; }
+.app-shell[data-tema="claro"] .scouting-board :is(small, th, .board-como, .board-aviso) { color: var(--muted); }
+.app-shell[data-tema="claro"] .scouting-board :is(select, input) {
+  border-color: var(--linea); background: var(--canvas); color: var(--ink);
+}
+
+/* =====================================================================
+   Portada
+   =====================================================================
+   Empezaba con "¿Qué quieres hacer?" sin decir dónde estabas ni con qué se
+   trabaja. Ahora se presenta primero —de quién es la mesa, para qué clubes
+   y con qué proveedores— y luego pregunta.
+
+   La animación entra escalonada, de abajo a arriba y con seis fotogramas de
+   diferencia entre elementos. Es la única de la plataforma y dura menos de
+   medio segundo: en una herramienta que se abre veinte veces al día, una
+   entrada larga se convierte en una espera. Bajo prefers-reduced-motion no
+   se mueve nada. */
+.app-shell .portada-marca { max-width: 62ch; margin: 0 auto var(--sp-7); text-align: center; }
+.app-shell .portada-firma {
+  display: block; margin-bottom: var(--sp-2);
+  color: var(--acento-claro, var(--muted));
+  font-size: var(--ui-label); font-weight: 700; letter-spacing: .28em; text-transform: uppercase;
+}
+.app-shell .portada-marca h1 {
+  margin: 0 0 var(--sp-3);
+  font-size: clamp(34px, 5vw, 52px); font-weight: 600; letter-spacing: -.03em; line-height: 1.04;
+}
+.app-shell .portada-lema {
+  margin: 0 auto var(--sp-5); max-width: 54ch;
+  color: var(--muted); font-size: var(--ui-lead); line-height: 1.5;
+}
+.app-shell .portada-clientes { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); margin-bottom: var(--sp-4); }
+.app-shell .portada-cliente {
+  display: inline-flex; align-items: center; gap: var(--sp-2);
+  min-height: var(--toque); padding: 0 var(--sp-4) 0 var(--sp-2);
+  border: 1px solid color-mix(in srgb, var(--club) 40%, transparent);
+  border-radius: var(--radio-pill);
+  background: color-mix(in srgb, var(--club) 10%, transparent);
+  font-size: var(--ui-body); font-weight: 600;
+}
+.app-shell .portada-cliente > i {
+  display: grid; place-items: center; width: 24px; height: 24px;
+  border-radius: 50%; background: var(--club); color: #fff;
+  font-style: normal; font-size: var(--ui-micro); font-weight: 800;
+}
+.app-shell .portada-plataformas {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--sp-3);
+  padding-top: var(--sp-4); border-top: 1px solid var(--linea);
+}
+.app-shell .portada-plataformas > span { color: var(--muted); font-size: var(--ui-micro); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.app-shell .portada-plataformas .logo-plataforma { border-radius: var(--radio-sm); opacity: .9; }
+
+@keyframes portada-entra { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.app-shell .portada-firma,
+.app-shell .portada-marca h1,
+.app-shell .portada-lema,
+.app-shell .portada-clientes,
+.app-shell .portada-plataformas,
+.app-shell .database-gate > h2,
+.app-shell .database-gate > p,
+.app-shell .database-choice-grid {
+  animation: portada-entra .42s var(--curva) both;
+}
+.app-shell .portada-marca h1 { animation-delay: .06s; }
+.app-shell .portada-lema { animation-delay: .12s; }
+.app-shell .portada-clientes { animation-delay: .18s; }
+.app-shell .portada-plataformas { animation-delay: .24s; }
+.app-shell .database-gate > h2 { animation-delay: .3s; }
+.app-shell .database-gate > p { animation-delay: .34s; }
+.app-shell .database-choice-grid { animation-delay: .38s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .portada-firma, .app-shell .portada-marca h1, .app-shell .portada-lema,
+  .app-shell .portada-clientes, .app-shell .portada-plataformas,
+  .app-shell .database-gate > h2, .app-shell .database-gate > p,
+  .app-shell .database-choice-grid { animation: none; }
+}
+
+/* La portada pintaba su propio degradado oscuro por encima del fondo del
+   tema, así que en claro quedaba una isla negra con el título en tinta
+   oscura: 1,17:1. Aquí el degradado se cambia por uno claro y el texto
+   vuelve a los tokens. */
+.app-shell[data-tema="claro"] :is(.dataset-onboarding, .database-gate, .landing-page) {
+  background-image: radial-gradient(circle at 50% 0, color-mix(in srgb, var(--acento, #888) 7%, transparent), transparent 62%);
+  color: var(--ink);
+}
+.app-shell[data-tema="claro"] :is(.database-gate > h2, .portada-marca h1) { color: var(--ink); }
+.app-shell[data-tema="claro"] :is(.database-gate > p, .portada-lema) { color: var(--muted); }
+.app-shell[data-tema="claro"] .portada-cliente { color: var(--ink); }
+.app-shell[data-tema="claro"] .portada-plataformas { border-color: var(--linea); }
+
+/* Y en oscuro, que el título y las pastillas usen la tinta del tema en vez
+   de heredar de donde caiga. */
+.app-shell .portada-marca h1 { color: var(--ink); }
+.app-shell .portada-cliente { color: var(--ink); }
+.app-shell .database-gate > h2 { color: var(--ink); }
+
+/* El logotipo de Wyscout se guardó en blanco sobre transparente, que es lo
+   que necesita el tema oscuro. Sobre papel desaparece, así que en claro se
+   invierte: es monocromo, de modo que invertirlo lo devuelve al negro del
+   original sin tocar los otros dos, que llevan color propio. */
+.app-shell[data-tema="claro"] .logo-plataforma[title="Wyscout"] { filter: invert(1); }
+
+/* =====================================================================
+   Patrones de iOS
+   =====================================================================
+   Faltaban los dos que hacen que una interfaz se lea como de iOS aunque
+   nadie sepa nombrarlos:
+
+   - El control segmentado: un carril hundido con las opciones dentro y un
+     pulgar que se desliza. No son botones sueltos con borde, es UNA pieza
+     con varias posiciones, que es exactamente lo que significa elegir entre
+     opciones excluyentes.
+   - La lista agrupada: filas sin borde exterior, separadas por una línea
+     que no llega al margen izquierdo, dentro de una tarjeta redondeada. La
+     tabla deja de parecer una hoja de cálculo y pasa a leerse como una
+     lista. */
+
+/* ---- Control segmentado ---- */
+.app-shell :is(.rank-tabs, .espacio-switch, .board-once-tabs) {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.app-shell :is(.rank-tabs, .espacio-switch, .board-once-tabs) > button {
+  min-height: 28px;
+  padding: 0 var(--sp-3);
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: var(--ui-micro);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transicion), color var(--transicion), box-shadow var(--transicion);
+}
+.app-shell :is(.rank-tabs, .espacio-switch, .board-once-tabs) > button:is(.on, .active) {
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: var(--elev-1);
+}
+.app-shell[data-tema="claro"] :is(.rank-tabs, .espacio-switch, .board-once-tabs) > button:is(.on, .active) {
+  background: #fff;
+}
+
+/* ---- Lista agrupada ---- */
+.app-shell :is(.datos-lista, .pool-resultado) table {
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border-radius: var(--r-tarjeta);
+  background: color-mix(in srgb, var(--ink) 3%, transparent);
+}
+.app-shell :is(.datos-lista, .pool-resultado) :is(th, td) { border: 0; }
+.app-shell :is(.datos-lista, .pool-resultado) thead th {
+  padding-top: var(--sp-3);
+  padding-bottom: var(--sp-3);
+  background: none;
+}
+/* La línea no llega al margen: separa las filas sin dibujar una rejilla. */
+.app-shell :is(.datos-lista, .pool-resultado) tbody tr + tr td { box-shadow: inset 0 1px 0 var(--linea); }
+.app-shell :is(.datos-lista, .pool-resultado) tbody tr + tr td:first-child { box-shadow: none; }
+.app-shell :is(.datos-lista, .pool-resultado) tbody tr:hover td {
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+
+/* ---- El interruptor, a la medida real de iOS ---- */
+.app-shell .interruptor-pista { width: 51px; height: 31px; }
+.app-shell .interruptor-pista > i { width: 27px; height: 27px; box-shadow: 0 3px 8px rgba(0,0,0,.15), 0 1px 1px rgba(0,0,0,.16); }
+.app-shell .interruptor.on .interruptor-pista > i { transform: translateX(20px); }
+.app-shell .interruptor-pista { transition: background .22s var(--curva); }
+.app-shell .interruptor-pista > i { transition: transform .22s var(--curva); }
+
+/* ---- Al pulsar, la pieza cede: es el gesto que da sensación de materia ---- */
+.app-shell :is(.datos-accion, .database-choice, .datos-anio, .interruptor):active {
+  transform: scale(.985);
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell :is(.datos-accion, .database-choice, .datos-anio, .interruptor):active { transform: none; }
+}
+
+/* ---- Listado de similitud: compacto, con la cabecera fija --------------
+   Ocupaba 525px de alto y crecía con los resultados, así que para volver a
+   los filtros o al jugador objetivo había que subir toda la lista. Ahora se
+   queda en una altura fija con su propio scroll y la cabecera pegada
+   arriba: las columnas siguen visibles al bajar, que es lo que hace
+   legible una tabla larga.
+
+   Las filas se aprietan un punto respecto al resto de la plataforma. Aquí
+   la densidad sí ayuda: es una lista para recorrer con la vista, no para
+   leer con calma, y una pantalla que muestra veinte candidatos en lugar de
+   ocho ahorra un scroll por consulta. */
+.app-shell .similarity-table-wrap {
+  max-height: min(58vh, 520px);
+  overflow: auto;
+  border-radius: var(--r-control);
+  overscroll-behavior: contain;
+}
+.app-shell .similarity-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: var(--sp-2) var(--sp-3);
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  backdrop-filter: blur(12px);
+  font-size: var(--ui-micro);
+}
+.app-shell[data-tema="claro"] .similarity-table thead th { background: color-mix(in srgb, #fff 94%, transparent); }
+.app-shell .similarity-table tbody td {
+  padding: 5px var(--sp-3);
+  font-size: var(--ui-label);
+  line-height: 1.35;
+}
+.app-shell .similarity-table tbody tr { cursor: pointer; }
+.app-shell .similarity-table tbody tr:hover td { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.app-shell .similarity-table tbody tr.seleccionado td,
+.app-shell .similarity-table tbody tr[aria-selected="true"] td {
+  background: var(--acento-suave, color-mix(in srgb, var(--ink) 7%, transparent));
+}
+/* La barra de scroll, discreta y solo cuando hace falta. */
+.app-shell .similarity-table-wrap::-webkit-scrollbar { width: 10px; }
+.app-shell .similarity-table-wrap::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: var(--radio-pill);
+  background-clip: content-box;
+  background-color: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+.app-shell .similarity-table-wrap::-webkit-scrollbar-track { background: transparent; }
+
+/* Correcciones tras pasar los conmutadores a control segmentado.
+   El activo llevaba texto blanco porque antes se apoyaba en un degradado de
+   color; ahora se apoya en papel, así que el blanco lo dejaba invisible. Va
+   después y con más peso que aquella regla. */
+.app-shell :is(.espacio-switch, .rank-tabs, .board-once-tabs) > button:is(.on, .active), .app-shell[data-tema="claro"] :is(.espacio-switch, .rank-tabs, .board-once-tabs) > button:is(.on, .active) {
+  color: var(--ink);
+}
+.app-shell .espacio-switch > button:is(.on, .active) {
+  box-shadow: var(--elev-1), inset 0 0 0 1px color-mix(in srgb, var(--acento, var(--ink)) 30%, transparent);
+}
+
+/* Los desplegables y campos: el texto tiene que ser tinta, no el gris de la
+   etiqueta. Se leían casi en blanco sobre papel. */
+.app-shell :is(select, input, textarea) { color: var(--ink); }
+.app-shell :is(select, input)::placeholder { color: var(--muted); }
+.app-shell :is(select, input):disabled { color: var(--muted); }
+
+/* Y las cabeceras de los paneles, que heredaban un blanco del tema oscuro. */
+.app-shell :is(.similarity-weight-panel, .similarity-filter-panel, .similarity-ranking-card) :is(h2, b) { color: var(--ink); }
+.app-shell :is(.similarity-weight-panel, .similarity-filter-panel) :is(span, small, p) { color: var(--muted); }
+
+/* =====================================================================
+   Navegación lateral
+   =====================================================================
+   La navegación era una tira horizontal de nueve destinos repartidos en
+   cuatro grupos, y por eso ocupaba todo el ancho y aun así recortaba los
+   últimos. Una tira horizontal funciona con tres o cuatro destinos; con
+   nueve deja de leerse y obliga a buscar.
+
+   Pasa a columna, que es el patrón de iPadOS y macOS para exactamente este
+   caso: secciones con nombre, destinos apilados debajo, el activo marcado
+   con un fondo y no con un borde. Cabe entera sin recortar, los grupos se
+   leen como lo que son, y el contenido gana el ancho que antes gastaba la
+   tira.
+
+   Por debajo de 1100px vuelve a ser tira horizontal: en una pantalla
+   estrecha una columna fija se come el contenido. */
+
+/* =====================================================================
+   La pizza comparativa: los efectos del radar de la ficha
+   =====================================================================
+   Cada métrica son dos cuñas juntas (objetivo a la izquierda, comparable a
+   la derecha) sobre su pista tenue, en degradado de oscuro a claro según el
+   percentil, con el anillo de conjuntos por fuera y el parecido en el disco
+   del centro. Los colores son los de cada jugador (Paleta de comparación).
+
+   Y crecen desde el centro al aparecer. No es adorno: el radar cambia entero
+   al elegir otro candidato, y sin transición el salto es tan brusco que no
+   se ve qué se movió. Medio segundo basta para seguirlo con la vista. */
+.comparison-radar-anillo { fill: none; stroke: var(--report-line); stroke-width: 1; }
+.comparison-radar-anillo.mediana { stroke-dasharray: 4 4; }
+.comparison-radar-anillo-base { fill: none; stroke: color-mix(in srgb, var(--report-ink) 7%, transparent); stroke-width: 12; }
+.comparison-pizza-pista { fill: color-mix(in srgb, var(--report-ink) 4%, transparent); }
+.comparison-pizza-objetivo { fill: color-mix(in srgb, var(--comparison-target) 13%, transparent); }
+.comparison-pizza-cuna { print-color-adjust: exact; -webkit-print-color-adjust: exact; }

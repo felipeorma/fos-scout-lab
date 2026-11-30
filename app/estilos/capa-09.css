@@ -1,0 +1,700 @@
+.app-shell[data-tema] .estilo-duelo-familia > span {
+  writing-mode: vertical-rl; transform: rotate(180deg);
+  padding: 8px 0; white-space: nowrap;
+  color: var(--ink); font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+}
+
+/* Familias de SkillCorner en la tabla de la ficha ampliada: una etiqueta
+   pequeña en el verde de SkillCorner, el mismo de los radares. */
+.app-shell[data-tema] .snap-fuente-sc {
+  margin-left: 6px; padding: 0 5px; border-radius: 4px;
+  color: #0b7d59; background: color-mix(in srgb, #12c48b 16%, transparent);
+  font-size: 9.5px; font-style: normal; font-weight: 700; letter-spacing: .04em; vertical-align: 1px;
+}
+@media screen { .app-shell[data-tema="oscuro"] .snap-fuente-sc { color: #3fdca6; } }
+
+/* =====================================================================
+   Ficha ampliada · encaje con un equipo
+   ---------------------------------------------------------------------
+   Cuatro partes en fila, cada una con su cifra y lo que la explica; debajo,
+   el detalle dimensión a dimensión: lo que pide el puesto (aro) frente a lo
+   que da el jugador (punto), en la misma escala de desviaciones típicas.
+   ===================================================================== */
+.snap-fila-encaje { grid-template-columns: minmax(0, 1fr); }
+.app-shell[data-tema] .encaje {
+  --encaje-alto: #1a7f37; --encaje-medio: #9a5a00; --encaje-bajo: #c62828;
+  display: flex; flex-direction: column; gap: 14px;
+}
+@media screen { .app-shell[data-tema="oscuro"] .encaje { --encaje-alto: #34c759; --encaje-medio: #ffb340; --encaje-bajo: #ff6961; } }
+.app-shell[data-tema] .encaje-titulo { display: flex; flex-direction: column; gap: 2px; }
+.app-shell[data-tema] .encaje-titulo > b { color: var(--ink); font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+.app-shell[data-tema] .encaje-titulo > small { color: var(--muted); font-size: 12px; }
+.app-shell[data-tema] .encaje-cabecera { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.app-shell[data-tema] .encaje-cabecera .filtro-chip { margin: 0; }
+.app-shell[data-tema] .encaje-aviso { color: var(--muted); font-size: 12px; }
+.app-shell[data-tema] p.encaje-lectura {
+  margin: 0; padding: 12px 14px; border-radius: 12px;
+  color: var(--ink); background: color-mix(in srgb, var(--acento) 7%, var(--paper));
+  box-shadow: inset 3px 0 0 var(--acento);
+  font-size: 14px; line-height: 1.55;
+  print-color-adjust: exact; -webkit-print-color-adjust: exact;
+}
+.app-shell[data-tema] .encaje-partes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media screen and (max-width: 900px) { body:not(.print-layout-check) .app-shell[data-tema] .encaje-partes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media screen and (max-width: 520px) { body:not(.print-layout-check) .app-shell[data-tema] .encaje-partes { grid-template-columns: minmax(0, 1fr); } }
+.app-shell[data-tema] .encaje-parte {
+  min-width: 0; padding: 12px 14px; border-radius: 12px;
+  display: flex; flex-direction: column; gap: 6px;
+  background: var(--paper); box-shadow: 0 0 0 1px var(--line);
+}
+.app-shell[data-tema] .encaje-parte > h4,
+.app-shell[data-tema] .encaje-detalle > h4 { margin: 0; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.app-shell[data-tema] .encaje-parte > small { color: var(--muted); font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+.app-shell[data-tema] .encaje-parte > p { margin: auto 0 0; padding-top: 6px; color: var(--muted); font-size: 11px; line-height: 1.4; }
+.app-shell[data-tema] .encaje-cifra { color: var(--ink); font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.app-shell[data-tema] .encaje-cifra.alto { color: var(--encaje-alto); }
+.app-shell[data-tema] .encaje-cifra.medio { color: var(--encaje-medio); }
+.app-shell[data-tema] .encaje-cifra.bajo { color: var(--encaje-bajo); }
+.app-shell[data-tema] .encaje-listas { margin: 4px 0 0; display: flex; flex-direction: column; gap: 7px; }
+.app-shell[data-tema] .encaje-listas dt { color: var(--encaje-alto); font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.app-shell[data-tema] .encaje-listas .falta dt { color: var(--encaje-bajo); }
+.app-shell[data-tema] .encaje-listas .extra dt { color: var(--muted); }
+.app-shell[data-tema] .encaje-listas dd { margin: 1px 0 0; color: var(--ink); font-size: 12.5px; line-height: 1.4; }
+.app-shell[data-tema] .encaje-barra { height: 8px; overflow: hidden; border-radius: 4px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.app-shell[data-tema] .encaje-barra > b { height: 100%; display: block; border-radius: 4px; background: var(--acento); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.app-shell[data-tema] .encaje-plantilla { margin: 4px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.app-shell[data-tema] .encaje-plantilla > li { display: grid; grid-template-columns: minmax(0, 1fr) 64px 26px; align-items: center; gap: 8px; font-size: 12px; }
+.app-shell[data-tema] .encaje-plantilla > li > span { overflow: hidden; color: var(--ink); text-overflow: ellipsis; white-space: nowrap; }
+.app-shell[data-tema] .encaje-plantilla > li > i { height: 6px; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.app-shell[data-tema] .encaje-plantilla > li > i > b { height: 100%; display: block; border-radius: 3px; background: color-mix(in srgb, var(--ink) 40%, transparent); }
+.app-shell[data-tema] .encaje-plantilla > li.suyo > span { font-weight: 700; }
+.app-shell[data-tema] .encaje-plantilla > li.suyo > i > b { background: var(--acento); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.app-shell[data-tema] .encaje-plantilla > li > em { color: var(--ink); font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+
+.app-shell[data-tema] .encaje-detalle { padding-top: 4px; }
+.app-shell[data-tema] .encaje-detalle-leyenda { margin: 6px 0 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; color: var(--ink); font-size: 12px; }
+.encaje-detalle-leyenda > span { display: inline-flex; align-items: center; gap: 6px; }
+.app-shell[data-tema] .encaje-detalle-leyenda i { width: 12px; height: 12px; display: inline-block; border-radius: 50%; }
+.app-shell[data-tema] .encaje-detalle-leyenda i.puesto { box-shadow: inset 0 0 0 2px var(--ink); }
+.app-shell[data-tema] .encaje-detalle-leyenda i.jugador { background: var(--acento); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.app-shell[data-tema] .encaje-detalle-leyenda small { color: var(--muted); font-size: 11px; }
+.app-shell[data-tema] .encaje-mancuernas { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.app-shell[data-tema] .encaje-mancuernas > li { display: grid; grid-template-columns: 200px minmax(0, 1fr) 96px; align-items: center; gap: 12px; font-size: 12.5px; }
+.app-shell[data-tema] .encaje-mancuernas > li > span { color: var(--ink); text-align: right; }
+.app-shell[data-tema] .encaje-mancuernas .pista { position: relative; height: 18px; border-radius: 9px; background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.app-shell[data-tema] .encaje-mancuernas .pista > b { position: absolute; display: block; }
+.app-shell[data-tema] .encaje-mancuernas .pista > .cero { top: 2px; bottom: 2px; left: 50%; width: 1px; background: color-mix(in srgb, var(--ink) 28%, transparent); }
+.app-shell[data-tema] .encaje-mancuernas .pista > .tramo { top: 8px; height: 2px; background: color-mix(in srgb, var(--ink) 35%, transparent); }
+.app-shell[data-tema] .encaje-mancuernas .pista > :is(.puesto, .jugador) { top: 3px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; }
+.app-shell[data-tema] .encaje-mancuernas .pista > .puesto { background: var(--paper); box-shadow: inset 0 0 0 2px var(--ink); }
+.app-shell[data-tema] .encaje-mancuernas .pista > .jugador { background: var(--acento); box-shadow: 0 0 0 2px var(--paper); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.app-shell[data-tema] .encaje-mancuernas > li > em { color: var(--muted); font-size: 11.5px; font-style: normal; font-variant-numeric: tabular-nums; text-align: right; }
+@media screen and (max-width: 640px) { body:not(.print-layout-check) .app-shell[data-tema] .encaje-mancuernas > li { grid-template-columns: 110px minmax(0, 1fr); } body:not(.print-layout-check) .app-shell[data-tema] .encaje-mancuernas > li > em { grid-column: 2; text-align: left; } }
+@media print { .snap-encaje .encaje-cabecera .filtro-chip > :is(svg, select) { display: none !important; } }
+
+/* ---- Ranking y Entre ligas · encaje con un equipo (columna opcional) ----
+   Una columna más, al lado del encaje de estilo: la cifra grande es cuánto se
+   parece a lo que el equipo pide en su puesto; debajo, lugar en la plantilla
+   y % de partidos con su puesto. */
+.app-shell[data-tema] :is(.rank-list, .pool-lista).con-encaje.con-encaje-equipo > li { grid-template-columns: 30px minmax(0, 1fr) 54px 64px auto 14px; }
+@media screen and (max-width: 640px) {
+  body:not(.print-layout-check) .app-shell[data-tema] :is(.rank-list, .pool-lista).con-encaje.con-encaje-equipo > li { grid-template-columns: 24px minmax(0, 1fr) 44px 52px auto; }
+}
+.app-shell[data-tema] span.celda-encaje-equipo > small { white-space: nowrap; }
+.app-shell[data-tema] .pool-encaje-barra { margin: 6px 0 10px; }
+
+/* ---- Encaje · lo que necesita el puesto ----
+   La pregunta al scout y las áreas para reforzar, como fichas que se
+   encienden. Lo sugerido lleva un punto; al imprimir solo sale lo elegido. */
+.app-shell[data-tema] .encaje-necesidad {
+  padding: 12px 14px; border-radius: 12px;
+  display: flex; flex-direction: column; gap: 8px;
+  background: var(--paper); box-shadow: 0 0 0 1px var(--line);
+}
+.app-shell[data-tema] .encaje-necesidad > header { display: flex; flex-direction: column; gap: 2px; }
+.app-shell[data-tema] .encaje-necesidad > header > b { color: var(--ink); font-size: 14px; font-weight: 700; }
+.app-shell[data-tema] .encaje-necesidad > header > small { color: var(--muted); font-size: 12px; line-height: 1.45; }
+.app-shell[data-tema] p.encaje-sugeridas { margin: 0; color: var(--ink); font-size: 12.5px; }
+.app-shell[data-tema] .encaje-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.app-shell[data-tema] .encaje-chips > button {
+  min-height: 28px; padding: 3px 11px; border: 0; border-radius: 999px;
+  color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); box-shadow: none;
+  font: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+  transition: background .15s ease, transform .1s ease;
+}
+.app-shell[data-tema] .encaje-chips > button:hover { background: color-mix(in srgb, var(--ink) 12%, transparent); }
+.app-shell[data-tema] .encaje-chips > button:active { transform: scale(.97); }
+.app-shell[data-tema] .encaje-chips > button:focus-visible { outline: 2px solid var(--acento-borde); outline-offset: 1px; }
+.app-shell[data-tema] .encaje-chips > button.sugerida::before { content: ""; width: 6px; height: 6px; margin-right: 6px; display: inline-block; border-radius: 50%; background: var(--acento); vertical-align: 1px; }
+.app-shell[data-tema] .encaje-chips > button[aria-pressed="true"] { color: #fff; background: var(--acento); font-weight: 600; }
+.app-shell[data-tema] .encaje-chips > button[aria-pressed="true"].sugerida::before { background: #fff; }
+.app-shell[data-tema] .encaje-chips > button.encaje-limpiar { color: var(--muted); background: none; text-decoration: underline; }
+.app-shell[data-tema] small.encaje-sin-ajuste { color: var(--acento-claro); font-weight: 600; }
+.app-shell[data-tema] .encaje-mancuernas > li > span > em { margin-left: 6px; padding: 0 5px; border-radius: 4px; color: var(--acento-claro); background: var(--acento-suave); font-size: 11px; font-style: normal; font-weight: 700; }
+.app-shell[data-tema] .encaje-mancuernas .pista > .original { top: 3px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 40%, transparent); border: 0; background: none; }
+.app-shell[data-tema] .encaje-detalle-leyenda i.original { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 40%, transparent); }
+.app-shell[data-tema] p.rank-ajuste { margin: 0 4px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; color: var(--ink); font-size: 12.5px; }
+.app-shell[data-tema] p.rank-ajuste > button { padding: 0; border: 0; background: none; color: var(--acento-claro); font: inherit; font-weight: 600; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .app-shell[data-tema] .encaje-chips > button { transition: none; } }
+@media print {
+  .encaje-chips > button:not([aria-pressed="true"]), .encaje-chips > .encaje-limpiar, p.rank-ajuste > button { display: none !important; }
+}
+
+/* Escudos de club (API-Football, ver app/Escudo.tsx). En línea dentro del
+   texto de las listas; en las cabeceras, a la izquierda del nombre. */
+.escudo { flex: none; display: inline-block; margin-right: .4em; object-fit: contain; vertical-align: -.22em; }
+:where(.estilo-extras-nombre, .con-escudo, .snap-ficha-texto > small) > .escudo { margin-right: 0; }
+.app-shell[data-tema] :is(.estilo-ficha, .encaje-titulo) > b.con-escudo { display: flex; align-items: center; gap: 10px; }
+.app-shell[data-tema] .pool-cuerpo > b.con-escudo > .escudo { margin-right: .45em; }
+.escudo-vacio { display: inline-grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--muted); font-weight: 700; letter-spacing: .02em; line-height: 1; }
+
+/* ---- Menú con logos (app/MenuDesplegable.tsx) ------------------------
+   El select nativo no admite imágenes en sus opciones. Por fuera es la
+   misma ficha (o el mismo campo); por dentro, una lista anclada a ella que
+   crece desde su esquina, como un menú de iOS. */
+.menu-desplegable { position: relative; min-width: 0; display: inline-flex; }
+.app-shell[data-tema] button.filtro-chip.menu-chip { font-family: inherit; line-height: inherit; text-align: left; appearance: none; -webkit-appearance: none; }
+.app-shell[data-tema] button.filtro-chip.menu-chip:focus-visible { outline: none; border-color: var(--acento-borde); }
+.filtro-chip > :is(.escudo, .logo-liga) { margin: 0; }
+
+.menu-lista {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 60;
+  min-width: max(100%, 230px); max-width: min(360px, calc(100vw - 32px)); max-height: min(380px, 62vh);
+  padding: 6px;
+  overflow-y: auto; overscroll-behavior: contain;
+  border: 1px solid var(--linea, rgba(148,163,184,.3)); border-radius: 12px; outline: none;
+  /* Opaco: con translucidez se leía lo de debajo entre las opciones. En
+     el tema oscuro, un punto más claro que el lienzo, como una capa encima. */
+  --menu-fondo: color-mix(in srgb, var(--ink) 7%, var(--canvas));
+  color: var(--ink);
+  background: var(--menu-fondo);
+  box-shadow: var(--elev-3, 0 24px 64px -24px rgba(0,0,0,.6));
+  transform-origin: top left;
+  animation: menu-aparece .14s cubic-bezier(.32,.72,0,1);
+}
+.menu-lista.al-derecha { left: auto; right: 0; transform-origin: top right; }
+.app-shell[data-tema="claro"] .menu-lista { --menu-fondo: #fff; }
+@keyframes menu-aparece { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .menu-lista { animation: none; } }
+
+/* La cabecera de cada grupo se queda arriba al bajar: se sabe en qué liga se está. */
+.menu-grupo {
+  position: sticky; top: -6px; z-index: 1;
+  margin: 0 -6px; padding: 10px 14px 5px;
+  display: flex; align-items: center; gap: 8px;
+  color: var(--muted);
+  background: var(--menu-fondo);
+  font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+}
+.menu-caja:first-child > .menu-grupo { padding-top: 6px; }
+.menu-opcion {
+  min-height: 32px; padding: 6px 8px;
+  display: flex; align-items: center; gap: 9px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.menu-opcion > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-caja > .menu-opcion { padding-left: 36px; }
+.menu-opcion.activa { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.menu-opcion.elegida { color: var(--acento-claro, var(--ink)); font-weight: 600; }
+
+/* Logos de liga: una teja clara en el tema oscuro, donde los logos negros se perderían. */
+.logo-liga { flex: none; box-sizing: border-box; padding: 1.5px; border-radius: 4px; object-fit: contain; }
+.app-shell:not([data-tema="claro"]) .logo-liga { background: #fff; }
+.logo-liga-hueco { flex: none; display: inline-block; }
+/* Dentro de una línea de texto (las filas de Entre ligas), como el escudo. */
+.pool-cuerpo > small .logo-liga { display: inline-block; margin-right: .35em; vertical-align: -.24em; }
+
+/* La variante campo: un select de formulario, a todo el ancho. */
+.menu-campo-caja { width: 100%; display: flex; }
+.menu-campo {
+  width: 100%; min-height: 36px; padding: 0 10px;
+  display: flex; align-items: center; gap: 8px;
+  border: 1px solid var(--linea, rgba(148,163,184,.3)); border-radius: 9px;
+  color: var(--ink, inherit);
+  background: color-mix(in srgb, var(--ink, #fff) 4%, transparent);
+  font: inherit; font-size: 12.5px; text-align: left;
+  cursor: pointer;
+}
+.menu-campo > b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.menu-campo.vacio > b { color: var(--muted); }
+.menu-campo > .ui-icon { flex: none; color: var(--muted); }
+.menu-campo:focus-visible { outline: none; border-color: var(--acento-borde); box-shadow: 0 0 0 3px var(--acento-suave); }
+.api-platform-row .menu-campo-caja { margin-bottom: 9px; }
+/* La misma altura que el select del año, a su lado. */
+.app-shell .similarity-target-bar .menu-campo { min-height: 38px; border-radius: var(--radio-sm, 8px); font-size: var(--ui-body, 12.5px); }
+.similarity-target-campo { min-width: 0; }
+.similarity-target-campo > span { display: block; margin-bottom: 5px; color: var(--muted); font-size: 8px; font-weight: 700; letter-spacing: .055em; text-transform: uppercase; }
+@media print { .menu-lista { display: none !important; } }
+
+/* Card & Radar: liga y año, lado a lado, como primer paso del selector. */
+.seleccion-liga-anio { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 8px; }
+.seleccion-liga-anio > .menu-desplegable:only-child { grid-column: 1 / -1; }
+/* El campo, con la misma caja que los selects del panel. */
+.app-shell .player-selector-flow .menu-campo { min-height: 40px; border: 1px solid var(--linea); border-radius: var(--r-control, 10px); background: var(--material-alto); font-size: 11.5px; }
+.app-shell .player-selector-flow .menu-campo:disabled { color: var(--muted); cursor: not-allowed; }
+.app-shell .player-selector-flow .menu-lista { max-width: min(340px, calc(100vw - 32px)); }
+
+/* Ranking: valor y contrato de Transfermarkt en la línea de cada jugador. Un
+   punto más de tinta que el resto de la línea: es lo que se vino a filtrar. */
+.rank-mercado-dato { color: color-mix(in srgb, var(--ink) 82%, transparent); font-variant-numeric: tabular-nums; }
+
+/* =====================================================================
+   Flujo de posesión
+   =====================================================================
+   Las rutas del balón de cada equipo como un mapa de viento: dos canchas
+   lado a lado, con los números del equipo debajo y la liga en una tabla.
+   El campo va oscuro en los dos temas, como el de Carreras: las partículas
+   son claras y sobre papel no se verían. */
+.flujo-page { --campo: #0e1512; width: 100%; max-width: 990px; margin: 18px auto 24px; padding: 24px 28px; box-sizing: border-box; color: var(--ink); font-family: var(--font-barlow), Arial, sans-serif; }
+.app-shell[data-tema] .flujo-controles { margin: 0 0 12px; }
+.app-shell[data-tema] .flujo-controles .filtro-chip > b { max-width: 30ch; }
+.app-shell[data-tema] p.flujo-estado { margin: -4px 4px 14px; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+.app-shell[data-tema] p.flujo-estado .flujo-avance { display: block; width: min(320px, 100%); height: 4px; margin: 6px 0 0; border: 0; border-radius: 999px; overflow: hidden; appearance: none; background: var(--line); }
+.app-shell[data-tema] p.flujo-estado .flujo-avance::-webkit-progress-bar { background: var(--line); }
+.app-shell[data-tema] p.flujo-estado .flujo-avance::-webkit-progress-value { background: var(--green); transition: width .4s ease; }
+.app-shell[data-tema] p.flujo-estado .flujo-avance::-moz-progress-bar { background: var(--green); }
+
+.flujo-ajustes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 18px; margin: 0 0 14px; padding: 12px 14px; border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
+.flujo-ajustes label { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.flujo-ajustes label > span { display: flex; justify-content: space-between; gap: 8px; color: var(--ink); font-size: 12px; font-weight: 600; }
+.flujo-ajustes label > span > b { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+.flujo-ajustes input[type="range"] { width: 100%; height: 16px; margin: 0; accent-color: var(--acento-claro, #12c48b); cursor: pointer; }
+.flujo-ajustes label > small { color: var(--muted); font-size: 10.5px; }
+
+.flujo-canchas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.flujo-ficha { margin: 0; padding: 14px; min-width: 0; border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
+.flujo-ficha > figcaption { display: flex; flex-direction: column; gap: 1px; margin-bottom: 10px; }
+.flujo-ficha > figcaption > b { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 14px; font-weight: 650; letter-spacing: -0.01em; }
+.flujo-ficha > figcaption > small { color: var(--muted); font-size: 11px; }
+.flujo-cancha { position: relative; width: 100%; }
+.flujo-cancha canvas { display: block; width: 100%; border-radius: 10px; background: var(--campo); print-color-adjust: exact; -webkit-print-color-adjust: exact; cursor: crosshair; }
+.flujo-lectura { position: absolute; z-index: 2; transform: translate(-50%, calc(-100% - 12px)); padding: 4px 8px; border-radius: 7px; background: rgba(8, 14, 12, .92); box-shadow: 0 0 0 1px rgba(255,255,255,.12); color: #eaf2f0; font-size: 11px; white-space: nowrap; pointer-events: none; }
+
+.flujo-cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0 10px; }
+.flujo-cifras > div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.flujo-cifras dt { color: var(--muted); font-size: 10.5px; }
+.flujo-cifras dd { margin: 0; color: var(--ink); font-family: var(--font-space-grotesk), sans-serif; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.flujo-dif { color: var(--muted); font-size: 10.5px; font-variant-numeric: tabular-nums; }
+/* Más o menos que la liga no es mejor ni peor: la flecha dice el sentido, sin color. */
+.flujo-dif.sube::before { content: "▲ "; font-size: 8px; }
+.flujo-dif.baja::before { content: "▼ "; font-size: 8px; }
+
+/* El reparto por carril: una barra con tres tramos separados por un hueco. */
+.flujo-carriles { display: flex; gap: 2px; margin: 0 0 10px; }
+.flujo-carriles > span { flex-basis: 0; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding-top: 9px; background: linear-gradient(var(--tramo), var(--tramo)) top / 100% 6px no-repeat; }
+.flujo-carriles > span:nth-child(1) { --tramo: color-mix(in srgb, var(--acento-claro, #12c48b) 55%, transparent); border-radius: 3px 0 0 3px; }
+.flujo-carriles > span:nth-child(2) { --tramo: color-mix(in srgb, var(--acento-claro, #12c48b) 85%, transparent); }
+.flujo-carriles > span:nth-child(3) { --tramo: color-mix(in srgb, var(--acento-claro, #12c48b) 55%, transparent); border-radius: 0 3px 3px 0; }
+.flujo-carriles b { color: var(--ink); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.flujo-carriles small { overflow: hidden; color: var(--muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+
+.flujo-tercios { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 10px 0 0; border-top: 1px solid var(--line); list-style: none; }
+.flujo-tercios li { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.flujo-tercios span { color: var(--muted); font-size: 10.5px; }
+.flujo-tercios b { color: var(--ink); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.flujo-leyenda { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin: 12px 0 18px; padding: 10px 14px; border-radius: 12px; background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
+.flujo-leyenda > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.flujo-leyenda > div > span { color: var(--ink); font-size: 11.5px; font-weight: 600; }
+.flujo-leyenda small { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 11px; }
+.flujo-leyenda > p { flex-basis: 100%; margin: 0; color: var(--muted); font-size: 10.5px; line-height: 1.45; }
+.flujo-rampa { display: inline-flex; gap: 2px; padding: 3px; border-radius: 5px; background: var(--campo); }
+.flujo-rampa u { width: 14px; height: 8px; border-radius: 2px; }
+.flujo-grosor svg { padding: 2px 3px; border-radius: 4px; background: var(--campo); }
+
+.flujo-liga > h3 { margin: 0 0 4px; color: var(--ink); font-size: 15px; font-weight: 650; }
+.flujo-liga > p { margin: 0 0 10px; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+.flujo-tabla-marco { overflow-x: auto; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); }
+.flujo-tabla { width: 100%; border-collapse: collapse; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.flujo-tabla :is(th, td) { padding: 7px 8px; border-bottom: 1px solid var(--line); color: var(--ink); background: none; font-size: 11.5px; letter-spacing: 0; text-align: right; text-transform: none; white-space: nowrap; }
+.flujo-tabla :is(thead th, tbody th, tfoot th) { text-align: left; }
+.flujo-tabla thead th { color: var(--muted); font-size: 10.5px; font-weight: 600; text-align: right; }
+.flujo-tabla thead th:first-child { text-align: left; }
+.flujo-tabla thead button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.flujo-tabla thead button.activo { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.flujo-tabla thead button.activo::after { content: " ↓"; }
+.flujo-tabla tbody tr { cursor: pointer; }
+.flujo-tabla tbody tr:hover, .flujo-tabla tbody tr:focus-visible { background: color-mix(in srgb, var(--acento-claro, #12c48b) 8%, transparent); outline: none; }
+.flujo-tabla tbody tr.activa { background: color-mix(in srgb, var(--acento-claro, #12c48b) 14%, transparent); }
+.flujo-tabla tbody th { font-weight: 600; }
+.flujo-tabla .con-escudo { display: inline-flex; align-items: center; gap: 7px; }
+.flujo-tabla tfoot :is(th, td) { border-bottom: 0; color: var(--muted); font-weight: 600; }
+.flujo-nota { display: block; margin-top: 8px; color: var(--muted); font-size: 10.5px; line-height: 1.45; }
+.flujo-page .flujo-firma { margin-top: 18px; }
+
+@media screen and (max-width: 780px) {
+  body:not(.print-layout-check) .flujo-canchas { grid-template-columns: 1fr; }
+  body:not(.print-layout-check) .flujo-ajustes { grid-template-columns: 1fr; }
+  .flujo-page { padding: 18px 16px; }
+}
+@media print {
+  .flujo-ajustes, .flujo-lectura { display: none !important; }
+  .flujo-tabla-marco { overflow: visible; }
+}
+
+/* Temporada anterior, en el panel de la ficha: qué temporada entra en el
+   radar, o qué cargar si no hay ninguna. */
+.temporada-previa { display: flex; flex-direction: column; gap: 6px; }
+.temporada-previa .select-wrap select { text-overflow: ellipsis; }
+.temporada-previa-nota { color: var(--muted); font-size: 11px; line-height: 1.45; }
+.temporada-previa .button.compact { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; }
+
+
+/* =====================================================================
+   Football Blueprints
+   =====================================================================
+   La liga como mapa conceptual —raíz, conferencias, equipos— con una
+   cancha animada por equipo, el equipo destacado en grande y el reel. */
+.blueprints-page { width: 100%; max-width: 990px; margin: 18px auto 24px; padding: 24px 28px; box-sizing: border-box; color: var(--ink); font-family: var(--font-barlow), Arial, sans-serif; }
+.blueprint-ficha { display: grid; grid-template-columns: minmax(180px, .8fr) 2fr; gap: 10px 22px; margin: 0 0 14px; padding: 14px 16px; border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
+.blueprint-ficha > div { display: flex; flex-direction: column; gap: 2px; }
+.blueprint-ficha b { color: var(--ink); font-size: 16px; font-weight: 650; }
+.blueprint-ficha small { color: var(--muted); font-size: 11px; }
+.blueprint-ficha ul { margin: 0; padding-left: 16px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.app-shell[data-tema] .blueprint-controles { margin: 0 0 12px; }
+.blueprint-destacado { margin: 0 0 18px; scroll-margin-top: 72px; }
+.blueprint-destacado > h3 { margin: 0 0 8px; color: var(--ink); font-size: 14px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+
+.blueprint-mapa { position: relative; margin: 0 0 18px; padding-left: 26px; }
+/* La espina del mapa: de la raíz baja una línea que se abre hacia cada rama. */
+.blueprint-mapa::before { content: ""; position: absolute; top: 34px; bottom: 40px; left: 10px; width: 2px; border-radius: 2px; background: color-mix(in srgb, var(--acento-claro, #12c48b) 60%, transparent); }
+.blueprint-raiz { position: relative; display: inline-flex; align-items: baseline; gap: 10px; margin: 0 0 14px -26px; padding: 8px 16px; border-radius: 999px; background: var(--acento-claro, #12c48b); color: #06110d; }
+.blueprint-raiz span { font-family: var(--font-space-grotesk), sans-serif; font-size: 18px; font-weight: 800; }
+.blueprint-raiz small { font-size: 11px; font-weight: 600; opacity: .75; }
+.blueprint-rama { position: relative; margin: 0 0 16px; }
+.blueprint-rama > h3 { position: relative; display: flex; align-items: baseline; gap: 8px; margin: 0 0 10px; color: var(--ink); font-size: 14px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.blueprint-rama > h3::before { content: ""; position: absolute; top: 50%; left: -16px; width: 12px; height: 2px; background: color-mix(in srgb, var(--acento-claro, #12c48b) 60%, transparent); }
+.blueprint-rama > h3 small { color: var(--muted); font-size: 11px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.blueprint-cuadricula { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.blueprint-cuadricula > li > button { width: 100%; display: flex; flex-direction: column; gap: 6px; padding: 6px; border: 0; border-radius: 12px; background: var(--paper); box-shadow: 0 0 0 1px var(--line); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.blueprint-cuadricula > li > button:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--acento-claro, #12c48b) 55%, transparent); }
+.blueprint-cuadricula > li.activo > button { box-shadow: 0 0 0 2px var(--acento-claro, #12c48b); }
+.blueprint-cuadricula .flujo-cancha canvas { border-radius: 7px; cursor: pointer; }
+.blueprint-cuadricula .con-escudo { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; font-size: 11.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+
+.blueprint-reel { margin: 0 0 8px; padding: 14px 16px; border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
+.blueprint-reel > h3 { margin: 0 0 4px; color: var(--ink); font-size: 15px; font-weight: 650; }
+.blueprint-reel > p { margin: 0 0 12px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.blueprint-reel-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin: 0 0 12px; }
+.blueprint-reel-campos label { display: flex; flex-direction: column; gap: 4px; }
+.blueprint-reel-campos span { color: var(--muted); font-size: 11px; font-weight: 600; }
+.blueprint-reel-campos input { padding: 7px 10px; border: 1px solid var(--line); border-radius: 9px; background: transparent; color: var(--ink); font: inherit; font-size: 12.5px; }
+.blueprint-reel-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.blueprint-reel-salidas { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 14px; }
+.blueprint-reel-lienzo, .blueprint-reel-video video { width: 270px; height: 480px; border-radius: 12px; background: #0b1519; box-shadow: 0 0 0 1px var(--line); }
+.blueprint-reel-video { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+
+@media screen and (max-width: 780px) {
+  .blueprint-cuadricula { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .blueprint-ficha, .blueprint-reel-campos { grid-template-columns: 1fr; }
+  .blueprints-page { padding: 18px 16px; }
+}
+@media print {
+  .blueprint-reel, .blueprint-controles { display: none !important; }
+}
+.temporada-previa-nota.aviso { color: var(--accent, #cd2b2b); }
+.previa-manual { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border: 1px dashed var(--line, rgba(255,255,255,.14)); border-radius: 10px; }
+.previa-manual .anadir-wyscout { margin-top: 0; }
+
+/* Nombre de una base de archivo (Wyscout), editable en su sitio. Cerrado se
+   lee como el título que es —también en el PDF—; el lápiz solo asoma al
+   pasar por encima, y al tocar se abren liga y temporada. */
+.nombre-base {
+  max-width: 100%; margin: 0; padding: 0;
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 0; background: none; color: inherit;
+  font: inherit; letter-spacing: inherit; text-align: left; text-transform: inherit;
+  cursor: pointer;
+}
+.nombre-base > :not(.nombre-base-lapiz) { min-width: 0; }
+.nombre-base-lapiz { flex: none; opacity: 0; color: var(--acento-claro, currentColor); transition: opacity .12s ease; }
+.nombre-base:hover .nombre-base-lapiz, .nombre-base:focus-visible .nombre-base-lapiz { opacity: 1; }
+.nombre-base:focus-visible { outline: 2px solid var(--acento-borde, currentColor); outline-offset: 2px; border-radius: 4px; }
+@media (hover: none) { .nombre-base-lapiz { opacity: .55; } }
+.season-source b:has(> .nombre-base) { overflow: visible; }
+
+.nombre-base-form { margin: 2px 0 0; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 8px; font: 12px/1.3 var(--font-barlow), sans-serif; white-space: normal; }
+.nombre-base-form label { display: flex; flex-direction: column; gap: 2px; }
+.nombre-base-form label > span { color: var(--muted, #7b8794); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.nombre-base-form input {
+  width: 15ch; height: 28px; padding: 0 8px;
+  border: 1px solid var(--linea, rgba(0,0,0,.16)); border-radius: 7px;
+  color: var(--ink, inherit); background: var(--material-alto, #fff);
+  font: inherit; font-size: 12.5px;
+}
+.nombre-base-form label:first-child input { width: 22ch; }
+.nombre-base-form label.con-error input { border-color: #d64545; }
+.nombre-base-acciones { display: inline-flex; gap: 6px; }
+.nombre-base-acciones button {
+  height: 28px; padding: 0 10px; border: 0; border-radius: 7px;
+  font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+  color: var(--ink, inherit); background: color-mix(in srgb, var(--ink, #000) 8%, transparent);
+}
+.nombre-base-acciones button[type="submit"] { color: #fff; background: var(--acento, #c0392b); }
+.nombre-base-acciones button:disabled { opacity: .5; cursor: not-allowed; }
+.nombre-base-form > small { flex-basis: 100%; color: #d64545; font-size: 11px; }
+@media print { .nombre-base-lapiz, .nombre-base-form { display: none !important; } }
+
+/* Hojas vacías (Entre ligas sin referencia, Carreras sin cargar…): no salen en
+   el PDF ni cuentan en la medida previa. El diálogo ya no las manda; esto es
+   la red por si llegan igual. */
+@media print { .legal-page-shell:has([data-hoja-vacia]) { display: none !important; } }
+body.print-layout-check .legal-page-shell:has([data-hoja-vacia]) { display: none !important; }
+.impresion-fila.vacia { opacity: .55; cursor: not-allowed; }
+
+/* De qué datos sale cada hoja y cuándo se generó, bajo la firma. */
+.pie-datos { margin: 4px 0 0; color: var(--report-muted, #8493ab); font-size: 7.5px; letter-spacing: .02em; text-align: center; }
+
+/* Añadir a mano la temporada anterior de una base de Wyscout. */
+.anadir-wyscout { margin-top: 6px; }
+.anadir-wyscout-form { display: grid; gap: 8px; margin-top: 4px; }
+.anadir-wyscout-form fieldset { margin: 0; padding: 8px 10px; display: grid; grid-template-columns: 1fr 110px; gap: 6px 8px; border: 1px solid var(--line, rgba(255,255,255,.1)); border-radius: 10px; }
+.anadir-wyscout-form legend { padding: 0 4px; color: var(--muted, #8b95a5); font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.anadir-wyscout-form label { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.anadir-wyscout-form label > span { color: var(--muted, #8b95a5); font-size: 11px; }
+.anadir-wyscout-form input, .anadir-wyscout-form select { min-width: 0; padding: 6px 8px; border: 1px solid var(--line, rgba(255,255,255,.14)); border-radius: 8px; color: inherit; background: rgba(255,255,255,.04); font: inherit; font-size: 12px; }
+.anadir-wyscout-form select { width: 100%; }
+.anadir-wyscout-form label.ancho { grid-column: 1 / -1; }
+/* Las tres vías para añadir la temporada anterior a mano. */
+.previa-via { display: flex; flex-direction: column; gap: 6px; }
+.previa-via + .previa-via { padding-top: 9px; border-top: 1px solid var(--line, rgba(255,255,255,.1)); }
+.previa-via-titulo { color: var(--ink, #f4f7fb); font-size: 11px; font-weight: 700; }
+.previa-via > .button.compact { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; }
+.anadir-wyscout-error { color: #f0a35e; font-size: 11px; }
+.anadir-wyscout-acciones { display: flex; gap: 8px; }
+
+.liga-mismo-anio-boton { margin-top: 6px; padding: 4px 6px; display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--report-muted); border-radius: 5px; color: var(--report-ink); background: transparent; font: 10px var(--font-barlow), sans-serif; cursor: pointer; }
+.liga-mismo-anio-boton:disabled { opacity: .5; cursor: not-allowed; }
+.liga-mismo-anio-dialog { box-sizing: border-box; width: min(540px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); margin: auto; padding: 22px; overflow: auto; border: 1px solid var(--line); border-radius: 16px; color: var(--ink); background: var(--material-alto, #16202d); font: 13px/1.5 var(--font-barlow), sans-serif; }
+.liga-mismo-anio-dialog::backdrop { background: rgba(0, 0, 0, .65); }
+.liga-mismo-anio-dialog > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.liga-mismo-anio-dialog h2 { margin: 0; font-size: 20px; }
+.liga-mismo-anio-dialog h3 { margin: 0; font-size: 13px; }
+.liga-mismo-anio-dialog p { margin: 6px 0 12px; }
+.liga-mismo-anio-dialog .previa-via + .previa-via { margin-top: 16px; }
+.liga-mismo-anio-manual { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+@media print { .liga-mismo-anio-boton, .liga-mismo-anio-dialog { display: none !important; } }
+body.print-layout-check .liga-mismo-anio-boton { display: none !important; }
+
+/* En el PDF las temporadas forman una tabla compacta. Las filas conservan
+   su alto natural para que el autoajuste escale la hoja sin aplastar textos.
+   La medida previa y la impresión usan exactamente la misma distribución. */
+body.print-layout-check .jordhy-report .dossier-season-strip { flex: none; min-height: 90px; padding: 12px 24px; grid-template-columns: minmax(0, 1.65fr) repeat(4, minmax(0, .55fr)) 72px; gap: 5px; align-items: center; break-inside: avoid; }
+body.print-layout-check .jordhy-report .season-source { min-width: 0; grid-column: auto; font-size: 9.5px; line-height: 1.2; }
+body.print-layout-check .jordhy-report .season-source > span { display: block; }
+body.print-layout-check .jordhy-report .dossier-season-strip .season-source > b { max-width: none; margin-top: 2px; overflow: visible; font-size: 15px; line-height: 1.2; white-space: normal; overflow-wrap: anywhere; }
+body.print-layout-check .jordhy-report .season-source > small { margin-top: 1px; font-size: 7.5px; line-height: 1.2; overflow-wrap: anywhere; }
+body.print-layout-check .jordhy-report .dossier-stat { min-width: 0; padding-left: 10px; }
+body.print-layout-check .jordhy-report .dossier-season-previa { min-height: 0; padding-block: 6px; }
+body.print-layout-check .jordhy-report .dossier-season-previa .season-source > b { font-size: 10.5px; }
+body.print-layout-check .jordhy-report .dossier-season-previa .dossier-stat { min-height: 24px; }
+body.print-layout-check .jordhy-report .dossier-season-previa .dossier-stat strong { font-size: 14px; }
+body.print-layout-check .jordhy-report .dossier-season-previa .dossier-stat > span { display: none; }
+body.print-layout-check .jordhy-report :is(.score-ring, .season-radar-note) { display: flex; }
+body.print-layout-check .jordhy-report .season-radar-note { line-height: 1.2; }
+body.print-layout-check :is(.season-provenance, .manual-season-explanation) { display: none !important; }
+@media print {
+  .jordhy-report .dossier-season-strip { flex: none; min-height: 90px; padding: 12px 24px; grid-template-columns: minmax(0, 1.65fr) repeat(4, minmax(0, .55fr)) 72px; gap: 5px; align-items: center; break-inside: avoid; }
+  .jordhy-report .season-source { min-width: 0; grid-column: auto; font-size: 9.5px; line-height: 1.2; }
+  .jordhy-report .season-source > span { display: block; }
+  .jordhy-report .dossier-season-strip .season-source > b { max-width: none; margin-top: 2px; overflow: visible; font-size: 15px; line-height: 1.2; white-space: normal; overflow-wrap: anywhere; }
+  .jordhy-report .season-source > small { margin-top: 1px; font-size: 7.5px; line-height: 1.2; overflow-wrap: anywhere; }
+  .jordhy-report .dossier-stat { min-width: 0; padding-left: 10px; }
+  .jordhy-report .dossier-season-previa { min-height: 0; padding-block: 6px; }
+  .jordhy-report .dossier-season-previa .season-source > b { font-size: 10.5px; }
+  .jordhy-report .dossier-season-previa .dossier-stat { min-height: 24px; }
+  .jordhy-report .dossier-season-previa .dossier-stat strong { font-size: 14px; }
+  .jordhy-report .dossier-season-previa .dossier-stat > span { display: none; }
+  .jordhy-report :is(.score-ring, .season-radar-note) { display: flex; }
+  .jordhy-report .season-radar-note { line-height: 1.2; }
+  .season-provenance, .manual-season-explanation { display: none !important; }
+}
+
+/* Algo no se pudo guardar en el navegador: se dice, en vez de perderse en silencio. */
+.aviso-guardado { margin: 8px 16px 0; padding: 9px 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid rgba(240, 163, 94, .45); border-radius: 10px; color: #f3c79c; background: rgba(240, 163, 94, .1); font-size: 12px; }
+.aviso-guardado button { border: 0; background: none; color: inherit; font-size: 16px; line-height: 1; cursor: pointer; }
+@media print { .aviso-guardado { display: none !important; } }
+
+/* =====================================================================
+   Impresión en el look Night
+   =====================================================================
+   "Nunca fondo blanco" (diseno-reportes-cavalry.json): con el tema oscuro
+   del informe cada hoja sale entera en casi negro, con los brillos de la
+   página, y las hojas de análisis como tarjetas grafito con filete. Sin
+   print-color-adjust el navegador quita los fondos y deja texto claro sobre
+   papel blanco. */
+/* El halo fijo pertenece a la interfaz. Cada hoja ya lleva su propio fondo;
+   imprimir ambos duplica degradados transparentes del tamaño de la página. */
+body.print-layout-check .app-shell::before { display: none !important; }
+body.print-layout-check .app-shell[data-informe="oscuro"] .legal-page-shell {
+  background:
+    radial-gradient(95% 55% at 86% 108%, var(--halo-a, rgba(255,42,31,.34)), transparent 70%),
+    radial-gradient(70% 40% at 6% -10%, var(--halo-b, rgba(61,91,255,.10)), transparent 70%),
+    #08080a;
+}
+body.print-layout-check .app-shell[data-informe="oscuro"] .legal-page-shell > :is(.snap-page, .estilo-page, .rank-page, .pool-page, .runs-page, .flujo-page, .scouting-board, .similarity-report-sheet) {
+  background: linear-gradient(180deg, #1b1b20, #101013) !important;
+}
+@media print {
+  .app-shell::before { display: none !important; }
+  html:has(.app-shell[data-informe="oscuro"]),
+  html:has(.app-shell[data-informe="oscuro"]) body { background: #08080a !important; color-scheme: dark; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .app-shell[data-informe="oscuro"] .legal-page-shell {
+    background:
+      radial-gradient(95% 55% at 86% 108%, var(--halo-a, rgba(255,42,31,.34)), transparent 70%),
+      radial-gradient(70% 40% at 6% -10%, var(--halo-b, rgba(61,91,255,.10)), transparent 70%),
+      #08080a !important;
+  }
+  .app-shell[data-informe="oscuro"] .legal-page-shell,
+  .app-shell[data-informe="oscuro"] .legal-page-shell * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .app-shell[data-informe="oscuro"] :is(.report-preview-wrap) { background: transparent !important; }
+  .app-shell[data-informe="oscuro"] .legal-page-shell:has(> :is(.snap-page, .estilo-page, .rank-page, .pool-page, .runs-page, .flujo-page, .scouting-board, .similarity-report-sheet))::after { border: .9px solid #2a2a32; }
+  .app-shell[data-informe="oscuro"] .legal-page-shell > :is(.snap-page, .estilo-page, .rank-page, .pool-page, .runs-page, .flujo-page, .scouting-board, .similarity-report-sheet) {
+    background: linear-gradient(180deg, #1b1b20, #101013) !important;
+  }
+}
+
+/* =====================================================================
+   Look Night · títulos en minúscula
+   =====================================================================
+   "Títulos en minúscula normal (sentence case), no en mayúsculas", en
+   Geist con el tracking apretado de los tamaños grandes. Los nombres
+   vienen bien escritos y basta con no forzarlos; los rótulos guardados en
+   mayúsculas se pasan a minúscula con la primera letra en mayúscula. Los
+   rótulos pequeños (ELABORADO POR, BASE ANALIZADA) siguen en versalitas,
+   que el diseño reserva para chips y antetítulos. */
+.app-shell[data-informe="oscuro"] :is(.dossier-info > h2, .duel-header-copy > b, .duel-header-player b, .comparison-player-copy h3) {
+  font-family: var(--font-geist), "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 700; letter-spacing: -.02em; text-transform: none;
+}
+.app-shell[data-informe="oscuro"] :is(.dossier-info > h2) { font-size: clamp(30px, 3.4vw, 44px); line-height: 1.02; }
+.app-shell[data-informe="oscuro"] .duel-header-copy > b { font-size: 17px; }
+.app-shell[data-informe="oscuro"] .competition-copy span { font-family: var(--font-geist), "Avenir Next", Arial, sans-serif; font-size: 15px; font-weight: 700; letter-spacing: -.01em; text-transform: none; }
+.app-shell[data-informe="oscuro"] .similarity-metric-head b { text-transform: lowercase; letter-spacing: 0; font-family: var(--font-geist), "Avenir Next", Arial, sans-serif; }
+.app-shell[data-informe="oscuro"] .similarity-metric-head b::first-letter { text-transform: uppercase; }
+
+
+/* =====================================================================
+   Kit Night (app/KitNight.tsx)
+   =====================================================================
+   Las piezas de diseno-reportes-cavalry.json que comparten Carreras, la
+   ficha ampliada y Similitud. Leen los tokens de la plataforma (--ink,
+   --muted, --line, --acento), así que valen en oscuro, en claro y al
+   imprimir; las hojas con tema propio los reasignan desde --report-*. */
+.n-antetitulo {
+  display: inline-block; height: 20px; padding: 0 9px; border-radius: 999px;
+  color: var(--n-acento, var(--acento-claro, #ff3b30));
+  background: color-mix(in srgb, var(--n-acento, var(--acento, #ff3b30)) 20%, transparent);
+  font-size: 10px; font-weight: 600; letter-spacing: .12em; line-height: 20px; text-transform: uppercase; white-space: nowrap;
+}
+.n-franja { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; border-top: .7px solid var(--n-filete, var(--line)); }
+.n-franja > div { min-width: 0; padding: 12px 12px 4px; box-shadow: inset .7px 0 0 var(--n-pista, color-mix(in srgb, var(--ink) 10%, transparent)); }
+.n-franja > div:first-child { padding-left: 0; box-shadow: none; }
+.n-franja span { display: block; overflow: hidden; color: var(--n-muted, var(--muted)); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.n-franja b { display: block; margin-top: 3px; color: var(--n-ink, var(--ink)); font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+.n-franja small { display: block; margin-top: 4px; overflow: hidden; color: var(--n-faint, var(--faint, var(--muted))); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+@media screen and (max-width: 700px) {
+  body:not(.print-layout-check) .n-franja { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 8px; }
+  body:not(.print-layout-check) .n-franja > div:nth-child(3n + 1) { padding-left: 0; box-shadow: none; }
+}
+.n-chip { flex: none; height: 18px; padding: 0 7px; border-radius: 999px; font-size: 11px; font-weight: 600; line-height: 18px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.n-chip.igual { color: var(--n-faint, var(--faint, var(--muted))); background: color-mix(in srgb, var(--n-ink, var(--ink)) 8%, transparent); }
+.n-chip.bueno { color: #32d583; background: color-mix(in srgb, #32d583 16%, transparent); }
+.n-chip.malo { color: #ff6b5e; background: color-mix(in srgb, #ff6b5e 16%, transparent); }
+.app-shell[data-tema="claro"] .n-chip.bueno { color: #1a7f37; }
+.app-shell[data-tema="claro"] .n-chip.malo { color: #c62828; }
+.n-fila { display: block; width: 100%; padding: 7px 0 8px; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+.n-fila + .n-fila { border-top: .7px solid color-mix(in srgb, var(--n-filete, var(--line)) 60%, transparent); }
+.n-fila > div { display: flex; align-items: baseline; gap: 8px; }
+.n-fila-etiqueta { flex: 1; min-width: 0; overflow: hidden; color: var(--n-muted, var(--muted)); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.n-fila-cifra { color: var(--n-ink, var(--ink)); font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.n-fila-cifra small { margin-left: 3px; color: var(--n-faint, var(--faint, var(--muted))); font-size: 11px; font-weight: 500; }
+.n-fila.clicable { cursor: pointer; }
+.n-fila.clicable:hover .n-fila-etiqueta, .n-fila.activa .n-fila-etiqueta { color: var(--n-ink, var(--ink)); }
+.n-barra { position: relative; display: block; height: 6px; margin-top: 5px; border-radius: 6px; background: var(--n-pista, color-mix(in srgb, var(--ink) 10%, transparent)); }
+.n-barra em {
+  display: block; height: 100%; border-radius: 6px;
+  background-color: var(--n-c); background-image: linear-gradient(90deg, var(--n-lo), var(--n-c) 55%, var(--n-hi)); background-repeat: no-repeat;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.n-barra u { position: absolute; top: -3px; width: 4px; height: 12px; margin-left: -2px; border-radius: 1px; background: var(--n-tarjeta, var(--paper)); }
+.n-barra u::after { content: ""; position: absolute; left: 1.25px; top: 0; width: 1.5px; height: 12px; border-radius: 1px; background: var(--n-ink, var(--ink)); }
+
+/* ---- Carreras en el look Night ---- */
+.app-shell .runs-page > header span.n-antetitulo:first-child { display: inline-block; height: 20px; padding: 0 9px; border-radius: 999px; color: var(--acento-claro, #ff3b30); background: color-mix(in srgb, var(--acento, #ff3b30) 20%, transparent); font-size: 10px; font-weight: 600; letter-spacing: .12em; line-height: 20px; text-transform: uppercase; }
+.app-shell[data-tema] .runs-page .runs-franja { margin: 4px 0 14px; padding: 4px 16px 10px; border: 0; border-radius: 16px; background: linear-gradient(180deg, var(--tarjeta-arriba, var(--paper)), var(--tarjeta-abajo, var(--paper))); box-shadow: 0 0 0 .7px var(--line); }
+.app-shell[data-tema] .runs-page .runs-franja > div:first-child { padding-left: 0; }
+/* El campo es césped en los dos temas: es un dibujo, como lo pinta SkillCorner. */
+.app-shell[data-tema] .run-map svg { background: #0e2a1f; }
+.app-shell[data-tema] .run-map-legend i { background: linear-gradient(var(--muestra), var(--muestra)) center / 12px 3px no-repeat, #0e2a1f; }
+.app-shell[data-tema] .run-map-legend i.run-map-recibida { background: radial-gradient(circle, transparent 2.4px, #f5f5f7 2.6px, #f5f5f7 3.4px, transparent 3.6px), #0e2a1f; }
+.app-shell[data-tema] .runs-side .run-mix .n-fila:first-child { padding-top: 2px; }
+.runs-lista .pool-cuerpo .n-barra { height: 4px; margin: 5px 0 4px; max-width: 320px; }
+
+/* ---- Ficha ampliada en el look Night ---- */
+.app-shell[data-tema] .snap-page > header span.n-antetitulo { color: var(--acento-claro, #ff3b30); font-size: 10px; letter-spacing: .12em; }
+/* Las canchas sobre césped (también impreso: es un dibujo) con líneas de cal. */
+.app-shell[data-tema] .snap-cancha { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.app-shell[data-tema] .snap-lineas { stroke: rgba(230, 240, 234, .4); stroke-width: .4; }
+/* Tiros: rojo sin gol, estrella verde con borde blanco el gol (mapa de remates del diseño). */
+.app-shell[data-tema] .snap-tiro { fill: #ff4d43; fill-opacity: .9; stroke: #0a2018; stroke-width: .35; }
+.app-shell[data-tema] .snap-tiro.gol { fill: #2fb65a; fill-opacity: 1; stroke: #fff; stroke-width: .45; }
+.app-shell[data-tema] .snap-ocasion circle { fill: #f5f5f7; stroke: #0a2018; stroke-width: .3; }
+.app-shell[data-tema] .snap-l.gol { background: #2fb65a; } .app-shell[data-tema] .snap-l.tiro { background: #ff4d43; box-shadow: none; }
+.app-shell[data-tema] .snap-l.juego { background: #2f96e0; } .app-shell[data-tema] .snap-l.centro { background: #f2b01e; }
+.app-shell[data-tema] .snap-l.parado { background: #e08cbb; } .app-shell[data-tema] .snap-l.asistencia { background: #2fb65a; } .app-shell[data-tema] .snap-l.fallo { background: #ff6b5e; }
+/* Puestos: la rampa de la red de pases con halo del césped. */
+.app-shell[data-tema] .snap-puesto { fill-opacity: 1; stroke: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.snap-puesto-halo { fill: #0a2018; opacity: .85; }
+.app-shell[data-tema] .snap-puesto-pct { fill: #0b0b0f; }
+.app-shell[data-tema] .snap-puesto-codigo { fill: #f5f5f7; font-weight: 700; }
+/* Dónde recibe: densidad por zonas debajo de los puntos. */
+.snap-zona { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.snap-zona-pct { fill: #f5f5f7; font-size: 11px; font-weight: 800; text-anchor: middle; paint-order: stroke; stroke: #0a2018; stroke-width: .9px; stroke-linejoin: round; }
+.app-shell[data-tema] .snap-recepcion { fill-opacity: .72; stroke: #0a2018; stroke-width: .12; }
+/* Familias: filas de métrica agrupadas por conjunto. */
+.app-shell[data-tema] .snap-tabla.n-familias { padding: 10px 14px 12px; }
+.n-familias > p.snap-tabla-titulo { margin: 0; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.n-grupo-titulo { margin: 10px 0 0; color: color-mix(in srgb, var(--n-grupo) 82%, #fff); font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.app-shell[data-tema="claro"] .n-grupo-titulo { color: color-mix(in srgb, var(--n-grupo) 70%, #000); }
+.n-familias .n-fila { padding: 5px 0 6px; }
+.n-familias .n-fila-etiqueta { font-size: 11.5px; }
+.n-familias .snap-fuente-sc { margin-left: 5px; font-size: 11px; font-style: normal; font-weight: 700; color: #12c48b; }
+/* Roles. */
+.n-roles { display: block; margin: 4px 0 0; padding: 0; }
+.n-roles > div + div > .n-fila { border-top: .7px solid color-mix(in srgb, var(--line) 60%, transparent); }
+/* Listas con su barra. */
+.app-shell[data-tema] .snap-parecidos li > .n-barra { grid-column: 2 / -1; height: 3px; margin: 1px 0 2px; }
+.app-shell[data-tema] .snap-top li > b > .n-barra { height: 3px; margin-top: 4px; }
+
+/* =====================================================================
+   Retrato del jugador en el look Night (Ficha, Similitud y Ficha ampliada)
+   =====================================================================
+   El mismo lenguaje en los tres: tarjeta grafito con el brillo del club
+   arriba a la derecha, el dorsal grande solo en contorno, la foto recortada
+   con contorno blanco tipo sticker (como el informe de presiones del
+   diseño) y un velo oscuro abajo; sin foto, las iniciales grandes y casi
+   transparentes en lugar de un arco gris vacío. */
+.retrato-sticker, .jordhy-report[data-oscuro] .dossier-player-image,
+.similarity-report-theme[data-oscuro] .duel-header-photo .comparison-player-image {
+  filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 10px 16px rgba(0, 0, 0, .55));
+}
+
+/* Ficha */
+.jordhy-report[data-oscuro] .dossier-portrait { background: linear-gradient(180deg, #1e1e24, #0d0d10); }
+.jordhy-report[data-oscuro] .dossier-portrait::after { content: ""; position: absolute; inset: auto 0 0; z-index: 2; height: 32%; background: linear-gradient(180deg, transparent, rgba(8, 8, 10, .92)); pointer-events: none; }
+.jordhy-report[data-oscuro] .portrait-glow { top: -90px; right: -80px; width: 320px; height: 320px; background: radial-gradient(circle, color-mix(in srgb, var(--report-accent) 46%, transparent), transparent 62%); }
+.jordhy-report[data-oscuro] .shirt-number { top: 6px; right: 16px; color: transparent; -webkit-text-stroke: 1.2px rgba(245, 245, 247, .22); font-family: var(--font-geist), sans-serif; font-size: 78px; font-weight: 900; letter-spacing: -.05em; line-height: 1; }
+.jordhy-report[data-oscuro] .dossier-player-image { z-index: 1; }
+.jordhy-report[data-oscuro] .dossier-player-fallback {
+  z-index: 1; width: 100%; height: 100%; position: absolute; inset: 0; padding-bottom: 14%;
+  border: 0; border-radius: 0; background: none;
+  color: rgba(245, 245, 247, .09); font-family: var(--font-geist), sans-serif; font-size: 120px; font-weight: 900; letter-spacing: -.06em;
+}
+.jordhy-report[data-oscuro] .dossier-club-logo { z-index: 3; }
+
+/* Ficha ampliada */
+
+/* Similitud */

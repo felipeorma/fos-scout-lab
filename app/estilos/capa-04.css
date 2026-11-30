@@ -1,0 +1,710 @@
+.rank-flags em { padding: 2px 6px; border-radius: 999px; background: rgba(18,196,139,.1); color: #7fd9bd; font-size: 11px; font-style: normal; }
+.rank-flags em > u { color: var(--rk-green); text-decoration: none; }
+.rank-sin { color: var(--rk-dim); font-size: 11px; }
+.rank-empty { margin: 18px 0; color: var(--rk-dim); font-size: 11px; }
+.rank-arq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+.rank-arq-card { padding: 12px 13px; border: 1px solid rgba(255,255,255,.08); border-radius: 9px; background: rgba(255,255,255,.025); }
+.rank-arq-card > h3 { margin: 0 0 3px; color: var(--rk-green); font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.rank-arq-card > p { margin: 0 0 9px; color: var(--rk-dim); font-size: 11px; line-height: 1.45; }
+.rank-arq-card ol { margin: 0; padding: 0; list-style: none; }
+.rank-arq-card li { display: grid; grid-template-columns: 16px minmax(0, 1fr) 48px 24px; align-items: center; gap: 6px; padding: 3px 3px; border-radius: 5px; cursor: pointer; }
+.rank-arq-card li:hover { background: rgba(255,255,255,.045); }
+.rank-arq-metricas { display: block; margin-top: 8px; color: var(--rk-dim); font-size: 7.5px; line-height: 1.45; }
+@media print { .rank-filters { display: none !important; } }
+
+/* ==========================================================================
+   Paletas por encargo.
+   Cavalry y Maldonado son clientes distintos y el informe no debería salir
+   con el mismo color para los dos. La tercera es neutra, para el trabajo
+   suelto que no va a ninguno de ellos.
+
+   Estos acentos son una propuesta, no los colores oficiales de ningún club:
+   se cambian aquí, en una línea por paleta.
+   ========================================================================== */
+.app-shell[data-paleta="cavalry"] {
+  /* Rojo, blanco y negro. El acento tiene que ser el mismo que el del tema
+     del informe (app/reportTheme.ts): si se cambia uno, cambiar el otro. */
+  /* El rojo del look Night (#FF3B30) y su versión clara (accent_hi). */
+  --acento: #ff3b30;
+  --acento-claro: #ff8d6b;
+  --acento-suave: rgba(255,59,48,.14);
+  --acento-borde: rgba(255,59,48,.34);
+  --acento-degradado: linear-gradient(145deg,#ff3b30,#c4241b);
+  /* Los brillos de la página: rojo abajo a la derecha, azul tenue arriba a la izquierda. */
+  --halo-a: rgba(255,42,31,.34);
+  --halo-b: rgba(61,91,255,.10);
+}
+.app-shell[data-paleta="maldonado"] {
+  /* Verdirrojo: se toma el verde, que es el que nombra al club y el que lo
+     separa de Cavalry, que comparte los dos colores. */
+  --acento: #17804a;
+  --acento-claro: #46b67c;
+  --acento-suave: rgba(23,128,74,.15);
+  --acento-borde: rgba(23,128,74,.36);
+  --acento-degradado: linear-gradient(145deg,#17804a,#0f5c34);
+  --halo-a: rgba(23,128,74,.30);
+  --halo-b: rgba(196,42,42,.08);  /* el rojo de las franjas, de apoyo */
+}
+.app-shell[data-paleta="otros"] {
+  /* Sin club detrás: gris neutro, sin identidad prestada. */
+  --acento: #6f747c;
+  --acento-claro: #a3a9b2;
+  --acento-suave: rgba(111,116,124,.15);
+  --acento-borde: rgba(111,116,124,.32);
+  --acento-degradado: linear-gradient(145deg,#6f747c,#53575e);
+  --halo-a: rgba(111,116,124,.22);
+  --halo-b: rgba(163,169,178,.06);
+}
+
+/* El acento manda sobre los tokens que antes eran azul/violeta fijos. */
+.app-shell[data-paleta] { --green: var(--acento); --green-2: var(--acento-claro); --green-soft: var(--acento-suave); --blue: var(--acento); }
+
+/* Fondo: el halo de la cabecera toma el color del encargo en vez del
+   degradado azul-violeta que traía por defecto. */
+.app-shell[data-paleta]::before {
+  position: fixed; inset: 0; z-index: -2; pointer-events: none; content: "";
+  /* Look Night: el brillo del acento sube desde abajo a la derecha y uno
+     frío, muy tenue, baja desde arriba a la izquierda. */
+  background:
+    radial-gradient(75vmax 75vmax at 86% 108%, var(--halo-a), transparent 60%),
+    radial-gradient(60vmax 60vmax at 6% -10%, var(--halo-b), transparent 60%);
+}
+
+/* Piezas que llevaban el degradado azul/violeta escrito a mano. */
+.app-shell[data-paleta] .espacio-switch button.active,
+.app-shell[data-paleta] .studio-brand-mark { background: var(--acento-degradado); }
+.app-shell[data-paleta] .report-page-tabs button.active {
+  border-color: var(--acento-borde);
+  background: var(--acento-suave);
+  color: var(--acento-claro);
+}
+.app-shell[data-paleta] .report-page-tabs button.active .tab-api { color: var(--acento-claro); background: var(--acento-suave); }
+.app-shell[data-paleta] .studio-flow li.current > span,
+.app-shell[data-paleta] .studio-flow li.done > span { background: var(--acento-degradado); }
+.app-shell[data-paleta] .kicker,
+.app-shell[data-paleta] .datos-conectar:hover { color: var(--acento-claro); }
+.app-shell[data-paleta] .datos-conectar:hover { border-color: var(--acento-borde); }
+.app-shell[data-paleta] .button.primary { background: var(--acento-degradado); border-color: var(--acento-borde); }
+.app-shell[data-paleta] .privacy-pill { border-color: var(--acento-borde); color: var(--acento-claro); background: var(--acento-suave); }
+
+/* La firma vive en el pie del informe: se edita como el resto de textos. */
+.firma-nota { margin: 0 0 9px; color: var(--muted); font-size: 8.5px; line-height: 1.45; }
+.firma-temporal { flex-direction: row !important; align-items: flex-start; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); cursor: pointer; }
+.firma-temporal input { width: 14px; height: 14px; margin-top: 1px; flex: none; }
+.firma-temporal b { display: block; font-size: 10px; }
+.firma-temporal small { display: block; margin-top: 2px; color: var(--muted); font-size: 8.5px; line-height: 1.4; }
+
+/* ==========================================================================
+   Superficies del navegador.
+   Selección, cursor, barras y foco vienen sin diseñar de fábrica y no
+   pertenecen a ninguna paleta. Se tiñen del acento del encargo.
+   ========================================================================== */
+::selection { background: var(--acento-suave, rgba(79,124,255,.25)); color: #fff; }
+:root { caret-color: var(--acento, #4f7cff); accent-color: var(--acento, #4f7cff); }
+* { scrollbar-color: rgba(255,255,255,.16) transparent; scrollbar-width: thin; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 999px; background: rgba(255,255,255,.16); background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: var(--acento-borde, rgba(255,255,255,.3)); background-clip: content-box; }
+:focus-visible { outline: 2px solid var(--acento, #4f7cff); outline-offset: 2px; border-radius: 4px; }
+
+/* Los números de una tabla tienen que caer en columna: sin cifras tabulares
+   un 1 ocupa menos que un 8 y los índices bailan de fila en fila. */
+table,
+.rank-list,
+.rank-arq-card ol,
+.board-variacion-cols,
+.dossier-stat strong,
+.score-ring b,
+.average-percentile strong {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Barra superior y pestañas en pantalla estrecha ----
+   El móvil mostraba una versión encogida del escritorio: la barra superior se
+   salía por la derecha y las pestañas quedaban cortadas sin indicio de que
+   hubiera más. Aquí la cabecera se apila y las dos tiras se desplazan a lo
+   ancho con su propio scroll. */
+@media (max-width: 900px) {
+  .studio-topbar { height: auto; flex-wrap: wrap; gap: 10px; padding: 10px 14px; }
+  .studio-brand { flex: 1 1 100%; }
+  .espacio-switch, .studio-flow { flex: 1 1 auto; }
+  .top-actions { flex: 1 1 100%; justify-content: flex-start; flex-wrap: wrap; gap: 6px; }
+  .studio-flow { overflow-x: auto; scrollbar-width: none; }
+  .studio-flow::-webkit-scrollbar { display: none; }
+  .report-page-tabs { overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
+  .report-page-tabs::-webkit-scrollbar { display: none; }
+  .report-page-tabs button { scroll-snap-align: start; }
+  .report-workspace { grid-template-columns: 1fr; }
+  .control-panel { position: static; }
+  .page-content { padding: 20px 14px 40px; }
+  .datos-barra { flex-wrap: wrap; gap: 8px; }
+}
+
+@media (max-width: 900px) {
+  .report-page-tabs:not(.abierto) .tab-grupo-nombre { display: none; }
+  .report-page-tabs > em { display: none; }
+}
+
+/* Las páginas de análisis también salen en el PDF: sin esto el navegador les
+   quita los fondos al imprimir y el color del club desaparece justo en el
+   documento que ve el club. */
+@media print {
+  .scouting-board, .runs-page, .flujo-page, .rank-page {
+    print-color-adjust: exact; -webkit-print-color-adjust: exact;
+  }
+}
+
+
+/* ---- Buscador entre ligas ---- */
+.pool-page { --pl-ink: #eaf2f0; --pl-dim: #8fa3a0; width: 100%; max-width: 990px; margin: 18px auto 24px; padding: 24px 28px; box-sizing: border-box; color: var(--pl-ink); background: linear-gradient(168deg, #0d1a1f 0%, #10242a 62%, #0b1519 100%); font-family: var(--font-barlow), Arial, sans-serif; }
+.pool-page > header { padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,.09); }
+.pool-page > header h2 { margin: 0 0 5px; font-family: var(--font-space-grotesk), sans-serif; font-size: 24px; }
+.pool-page > header p { margin: 0; max-width: 74ch; color: var(--pl-dim); font-size: 10px; line-height: 1.55; }
+.pool-setup, .pool-buscar { margin-top: 14px; padding: 12px 13px; border: 1px solid rgba(255,255,255,.07); border-radius: 9px; background: rgba(255,255,255,.028); }
+.pool-row, .pool-filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; }
+.pool-page label { display: flex; flex-direction: column; gap: 3px; }
+.pool-page label > span { color: var(--pl-dim); font-size: 7.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.pool-page select, .pool-page input[type="number"], .pool-page input[type="text"], .pool-buscar input { width: 190px; padding: 4px 7px; border: 1px solid rgba(255,255,255,.16); border-radius: 6px; background: rgba(255,255,255,.05); color: var(--pl-ink); font-family: inherit; font-size: 10px; }
+.pool-load { padding: 6px 14px; border: 1px solid var(--acento-borde, rgba(255,255,255,.2)); border-radius: 999px; background: var(--acento-suave, rgba(255,255,255,.06)); color: var(--acento-claro, var(--pl-ink)); font-family: inherit; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+.pool-load:disabled { opacity: .45; cursor: default; }
+.pool-ligas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
+.pool-ligas button { display: flex; align-items: baseline; gap: 5px; padding: 4px 10px; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; background: none; color: var(--pl-dim); font-family: inherit; font-size: 11px; cursor: pointer; }
+.pool-ligas button.on { border-color: var(--acento-borde, rgba(255,255,255,.35)); background: var(--acento-suave, rgba(255,255,255,.08)); color: var(--acento-claro, var(--pl-ink)); }
+.pool-ligas button > small { opacity: .6; font-size: 11px; }
+.pool-incluir { flex-direction: row !important; align-items: flex-start; gap: 8px; margin-top: 11px; cursor: pointer; }
+.pool-incluir input { width: 14px; height: 14px; margin-top: 1px; flex: none; }
+.pool-incluir > span { color: var(--pl-dim); font-size: 11px; line-height: 1.45; }
+.pool-estado { margin: 10px 0 0; color: var(--pl-dim); font-size: 11px; }
+.pool-fallos { margin: 8px 0 0; padding-left: 16px; color: #d79280; font-size: 11px; line-height: 1.5; }
+.pool-sugerencias { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.pool-sugerencias button { display: flex; align-items: baseline; gap: 6px; padding: 4px 10px; border: 1px solid rgba(255,255,255,.14); border-radius: 7px; background: none; color: var(--pl-ink); font-family: inherit; font-size: 11px; cursor: pointer; }
+.pool-sugerencias button.on { border-color: var(--acento-borde, rgba(255,255,255,.4)); background: var(--acento-suave, rgba(255,255,255,.08)); }
+.pool-sugerencias button > small { color: var(--pl-dim); font-size: 11px; }
+.pool-filtros { margin-top: 11px; }
+.pool-resultado { margin-top: 18px; }
+.pool-resultado h3 { display: flex; align-items: center; gap: 7px; margin: 0 0 5px; color: var(--acento-claro, var(--pl-ink)); font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.pool-resultado h3 > i { padding: 1px 7px; border-radius: 999px; background: rgba(255,255,255,.08); color: var(--pl-dim); font-size: 11px; font-style: normal; }
+.pool-resultado > p { margin: 0 0 10px; max-width: 78ch; color: var(--pl-dim); font-size: 11px; line-height: 1.55; }
+.pool-resultado table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.pool-resultado th { padding: 4px 6px; border-bottom: 1px solid rgba(255,255,255,.12); color: var(--pl-dim); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-align: left; text-transform: uppercase; }
+.pool-resultado td { padding: 5px 6px; border-bottom: 1px solid rgba(255,255,255,.05); font-size: 11px; }
+.pool-resultado tr.clicable { cursor: pointer; }
+.pool-resultado tr.clicable:hover td { background: rgba(255,255,255,.04); }
+.pool-name { font-weight: 600; }
+.pool-resultado td b { color: var(--acento-claro, var(--pl-ink)); }
+.pool-crudo { color: var(--pl-dim); }
+.pool-cobertura.baja { color: #d79280; }
+.pool-aviso { margin: 12px 0 0; padding: 9px 11px; border: 1px solid rgba(215,146,128,.28); border-radius: 7px; background: rgba(215,146,128,.07); color: #e0b3a5; font-size: 9px; line-height: 1.5; }
+@media print { .pool-setup, .pool-buscar { display: none !important; } .pool-page { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+
+/* Aviso de muestra pequeña: el número sigue ahí, pero dice lo que vale. */
+.rank-muestra { margin: 0 0 12px; padding: 9px 11px; border: 1px solid rgba(231,180,90,.28); border-radius: 7px; background: rgba(231,180,90,.07); color: #e0c48a; font-size: 11px; line-height: 1.55; }
+.rank-muestra.grave { border-color: rgba(215,146,128,.34); background: rgba(215,146,128,.08); color: #e0b3a5; }
+.rank-filters select:disabled { opacity: .55; cursor: not-allowed; }
+.pool-ligas button > i { font-style: normal; opacity: .7; }
+.pool-aviso-anios { margin: 11px 0 0; padding: 9px 11px; border: 1px solid rgba(231,180,90,.3); border-radius: 7px; background: rgba(231,180,90,.07); color: #e0c48a; font-size: 9px; line-height: 1.55; }
+.pool-descartados { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 11px; }
+.pool-descartados > span { color: var(--pl-dim); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.pool-descartados > button { display: flex; align-items: center; gap: 5px; padding: 3px 9px; border: 1px solid rgba(228,112,94,.4); border-radius: 999px; background: rgba(228,112,94,.08); color: #e4a99e; font-family: inherit; font-size: 11px; cursor: pointer; }
+.pool-descartados > button:hover { background: rgba(228,112,94,.16); }
+.pool-descartados > button > i { font-style: normal; opacity: .8; }
+.carga-total { margin-top: 14px; padding: 9px 12px; border: 1px solid var(--acento-borde, rgba(255,255,255,.16)); border-radius: 7px; background: var(--acento-suave, rgba(255,255,255,.05)); color: var(--acento-claro, inherit); font-size: 11px; }
+.legal-page-shell.is-hidden { display: none !important; }
+
+/* Buscador entre ligas: atajos del menú, marca de solape y columna de liga. */
+.pool-atajos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.pool-atajos > button { padding: 4px 10px; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; background: none; color: var(--pl-dim); font-family: inherit; font-size: 11px; cursor: pointer; }
+.pool-atajos > button:hover:not(:disabled) { border-color: var(--acento-borde, rgba(255,255,255,.3)); color: var(--acento-claro, var(--pl-ink)); }
+.pool-atajos > button:disabled { opacity: .4; cursor: not-allowed; }
+.pool-atajos > span { color: var(--pl-dim); font-size: 11px; }
+.pool-ligas button > em { padding: 1px 5px; border-radius: 999px; background: var(--acento-suave, rgba(255,255,255,.12)); color: var(--acento-claro, var(--pl-ink)); font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .06em; }
+.pool-liga { color: var(--pl-dim); font-size: 11px; }
+.pool-incluir.apagada > span { opacity: .5; }
+.pool-incluir.apagada { cursor: default; }
+
+/* Marcas de plataforma: saber qué trae cada liga antes de cargarla. */
+.logo-plataforma { display: block; flex: none; object-fit: contain; }
+/* Apagadas mientras la plataforma no esté en la base, para que el chip
+   encendido se distinga a un metro de la pantalla. */
+.datos-chip { display: inline-flex; align-items: center; gap: 5px; }
+.datos-chip .logo-plataforma { filter: grayscale(1); opacity: .5; }
+.datos-chip.on .logo-plataforma { filter: none; opacity: 1; }
+.api-platform-head .logo-plataforma { border-radius: 4px; }
+.pool-marcas { display: inline-flex; align-items: center; gap: 3px; margin-left: 1px; }
+.pool-marcas .logo-plataforma { border-radius: 3px; }
+
+/* Índice corregido por cobertura, con el crudo al lado en pequeño. */
+.rank-list > li > b { display: flex; align-items: baseline; justify-content: flex-end; gap: 3px; }
+.rank-list > li > b > u { color: var(--pl-dim); font-size: 11px; font-weight: 600; text-decoration: none; cursor: help; }
+.rank-cobertura { margin: 0 0 12px; padding: 9px 11px; border: 1px solid rgba(255,255,255,.1); border-radius: 7px; background: rgba(255,255,255,.03); color: var(--pl-dim); font-size: 11px; line-height: 1.55; }
+@media print { .rank-cobertura { display: none !important; } }
+
+/* Acotar por liga y año antes de elegir club, en la ficha. */
+.player-scope { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 11px; }
+.player-scope:has(> label:only-of-type) { grid-template-columns: 1fr; }
+.player-scope > small { grid-column: 1 / -1; color: var(--pl-dim); font-size: 11px; }
+.player-scope-vacio { color: #e0c48a !important; line-height: 1.5; }
+
+/* Similitud: contra qué se miden los percentiles. */
+.similarity-base-modo { display: flex; flex-direction: column; gap: 4px; min-width: 168px; }
+.similarity-base-modo > span { color: var(--pl-dim); font-size: 8px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+.similarity-aviso-rol { margin: 0 0 14px; padding: 10px 12px; border: 1px solid rgba(231,180,90,.3); border-radius: 8px; background: rgba(231,180,90,.07); color: #e0c48a; font-size: 9.5px; line-height: 1.6; }
+@media print { .similarity-base-modo { display: none !important; } }
+
+/* La red de filtros, una sola para toda la plataforma. */
+.filtros-barra { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin: 0 0 16px; padding: 12px 14px; border: 1px solid rgba(255,255,255,.08); border-radius: 12px; background: rgba(255,255,255,.025); }
+.filtros-barra > label { display: flex; flex-direction: column; gap: 5px; min-width: 118px; flex: 1 1 118px; }
+.filtros-barra > label > span { color: var(--pl-dim); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.filtros-barra select, .filtros-barra input { width: 100%; min-height: 30px; padding: 0 8px; border: 1px solid rgba(255,255,255,.12); border-radius: 7px; outline: 0; color: inherit; background: rgba(0,0,0,.25); font-family: inherit; font-size: 11px; }
+.filtros-barra select:focus, .filtros-barra input:focus { border-color: var(--acento-borde, rgba(255,255,255,.35)); }
+.filtros-barra select:disabled { opacity: .5; cursor: not-allowed; }
+.filtros-barra-cola { display: flex; align-items: center; gap: 10px; margin-left: auto; padding-bottom: 4px; }
+.filtros-barra-cola > b { color: var(--acento-claro, var(--pl-ink)); font-size: 11px; font-variant-numeric: tabular-nums; }
+.filtros-barra-cola > button { padding: 5px 10px; border: 1px solid var(--acento-borde, rgba(255,255,255,.2)); border-radius: 999px; background: var(--acento-suave, rgba(255,255,255,.06)); color: var(--acento-claro, inherit); font-family: inherit; font-size: 11px; cursor: pointer; }
+@media print { .filtros-barra { display: none !important; } }
+
+/* Exportar a CSV: va pegado a la barra de filtros, porque lo que baja es
+   exactamente lo que la barra ha dejado pasar. En la misma fila y no dentro
+   de la barra para que no se lea como un filtro más. */
+.rank-barra, .pool-barra { display: flex; align-items: flex-start; gap: 10px; }
+.rank-barra > .filtros-barra, .pool-barra > .filtros-barra { flex: 1 1 auto; min-width: 0; }
+.boton-exportar { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; margin-bottom: 16px; padding: 0 12px; min-height: 42px; border: 1px solid var(--acento-borde, rgba(255,255,255,.18)); border-radius: 12px; background: var(--acento-suave, rgba(255,255,255,.045)); color: var(--acento-claro, inherit); font-family: inherit; font-size: 11px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: border-color .15s, background .15s, transform .12s; }
+.boton-exportar:hover:not(:disabled) { border-color: var(--acento-borde, rgba(255,255,255,.34)); transform: translateY(-1px); }
+.boton-exportar:active:not(:disabled) { transform: none; }
+.boton-exportar:disabled { opacity: .4; cursor: not-allowed; }
+.boton-exportar > span { font-size: 12px; line-height: 1; }
+@media screen and (max-width: 760px) { body:not(.print-layout-check) .rank-barra, body:not(.print-layout-check) .pool-barra { flex-direction: column; } body:not(.print-layout-check) .boton-exportar { margin: -6px 0 16px; } }
+@media print { .boton-exportar { display: none !important; } }
+
+/* Carreras: los del plantel que se caen por no tener ficha en la base. No es
+   un error, es una ausencia que hay que poder ver. */
+.runs-sin-ficha { margin: -6px 0 16px; padding: 9px 12px; border: 1px solid rgba(255,255,255,.1); border-left: 2px solid var(--acento-borde, rgba(255,255,255,.3)); border-radius: 0 10px 10px 0; color: var(--pl-dim); font-size: 9.5px; line-height: 1.6; }
+
+/* Etapa 1 · Datos: el inventario de lo cargado y las tres formas de cambiarlo. */
+.datos-page { max-width: 940px; }
+.datos-page > header > h2 { margin: 0 0 6px; font-size: 20px; }
+.datos-page > header > p { margin: 0 0 20px; max-width: 62ch; color: var(--pl-dim); font-size: 10px; line-height: 1.6; }
+.datos-resumen { display: flex; flex-wrap: wrap; align-items: center; gap: 26px; margin-bottom: 18px; padding: 16px 18px; border: 1px solid rgba(255,255,255,.08); border-radius: 12px; background: rgba(255,255,255,.025); }
+.datos-cifra { display: flex; flex-direction: column; gap: 2px; }
+.datos-cifra > b { color: var(--acento-claro, var(--pl-ink)); font-size: 22px; font-variant-numeric: tabular-nums; line-height: 1; }
+.datos-cifra > span { color: var(--pl-dim); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.datos-plataformas { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.datos-lista { margin-bottom: 22px; }
+.datos-lista-titulo { display: block; margin-bottom: 8px; color: var(--pl-dim); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.datos-lista table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.datos-lista th { padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,.1); color: var(--pl-dim); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-align: left; text-transform: uppercase; }
+.datos-lista td { padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,.045); }
+.datos-origen { display: flex; gap: 4px; }
+.datos-origen .logo-plataforma { border-radius: 3px; }
+.datos-vacio { margin: 0 0 22px; padding: 14px 16px; border: 1px dashed rgba(255,255,255,.16); border-radius: 10px; color: var(--pl-dim); font-size: 11px; }
+.datos-acciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.datos-accion { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; padding: 18px; border: 1px solid rgba(255,255,255,.1); border-radius: 12px; background: rgba(255,255,255,.02); color: inherit; font-family: inherit; text-align: left; cursor: pointer; transition: border-color .15s, background .15s; }
+.datos-accion:hover:not(:disabled) { border-color: var(--acento-borde, rgba(255,255,255,.3)); background: var(--acento-suave, rgba(255,255,255,.05)); }
+.datos-accion:disabled { opacity: .5; cursor: wait; }
+.datos-accion.destacada { border-color: var(--acento-borde, rgba(255,255,255,.28)); background: var(--acento-suave, rgba(255,255,255,.05)); }
+.datos-accion-icono { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--acento-suave, rgba(255,255,255,.08)); color: var(--acento-claro, inherit); }
+.datos-accion > b { font-size: 12px; }
+.datos-accion > small { color: var(--pl-dim); font-size: 11px; line-height: 1.5; }
+.datos-cargando { display: flex; align-items: center; gap: 7px; margin-top: 14px; color: var(--acento-claro, inherit); font-size: 11px; }
+@media print { .datos-page { display: none !important; } }
+
+/* =====================================================================
+   Sistema de diseño de la interfaz
+   =====================================================================
+
+   Se aplica al chrome —navegación, paneles, filtros, tablas, botones— y
+   deliberadamente NO al informe impreso. Ahí los tamaños diminutos no son
+   un descuido: la hoja se compone a escala de PDF y subirlos rompería la
+   maquetación de la página. Por eso todo lo de abajo cuelga de .app-shell
+   y el informe queda fuera.
+
+   El problema que arregla: la interfaz tenía 43 reglas a 7px y 18 a 6,5px,
+   texto que hay que acercarse a leer, y los espaciados iban en 9, 11, 13 y
+   22 px sin ritmo. Aquí hay una escala y se usa esa.
+
+   Tres principios, en el orden en que mandan: el contenido primero, la
+   interfaz no compite con él, y la profundidad se hace con capas y no con
+   bordes duros. */
+.app-shell {
+  /* Tipografía: la base sube a 12px y las etiquetas a 9,5. Sigue siendo
+     una interfaz densa —es una herramienta de datos, no una portada— pero
+     por encima del umbral de tener que forzar la vista. */
+  --ui-micro: 9.5px;
+  --ui-label: 10.5px;
+  --ui-body: 12px;
+  --ui-lead: 14px;
+  --ui-title: 19px;
+  --ui-hero: 26px;
+
+  /* Ritmo de 4: todo espaciado sale de aquí. */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+
+  --radio-sm: 8px;
+  --radio-md: 12px;
+  --radio-lg: 16px;
+  --radio-pill: 980px;
+
+  /* Altura mínima de lo que se pincha. 30px era demasiado poco incluso
+     con ratón. */
+  --toque: 34px;
+
+  --curva: cubic-bezier(.25,.1,.25,1);
+  --transicion: .18s var(--curva);
+}
+
+/* ---- Tipografía del chrome ---- */
+.app-shell .filtros-barra > label > span,
+.app-shell .datos-cifra > span,
+.app-shell .datos-lista-titulo,
+.app-shell .datos-lista th,
+.app-shell .tab-grupo-nombre { font-size: var(--ui-micro); letter-spacing: .08em; }
+
+.app-shell .filtros-barra select,
+.app-shell .filtros-barra input,
+.app-shell .datos-lista td,
+.app-shell .datos-accion > small,
+.app-shell .datos-page > header > p { font-size: var(--ui-body); }
+
+.app-shell .datos-accion > b { font-size: var(--ui-lead); }
+.app-shell .datos-page > header > h2 { font-size: var(--ui-title); letter-spacing: -.01em; }
+.app-shell .datos-cifra > b { font-size: var(--ui-hero); letter-spacing: -.02em; }
+
+/* ---- Altura de lo que se pincha ---- */
+.app-shell .filtros-barra select,
+.app-shell .filtros-barra input { min-height: var(--toque); border-radius: var(--radio-sm); }
+.app-shell .filtros-barra-cola > button,
+.app-shell .datos-conectar,
+.app-shell .api-connect-button { min-height: var(--toque); border-radius: var(--radio-pill); padding: 0 var(--sp-4); }
+
+/* ---- Ritmo y profundidad ---- */
+.app-shell .filtros-barra { gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-5); border-radius: var(--radio-md); }
+.app-shell .datos-resumen { gap: var(--sp-6); padding: var(--sp-4) var(--sp-5); margin-bottom: var(--sp-5); border-radius: var(--radio-md); }
+.app-shell .datos-acciones { gap: var(--sp-3); }
+.app-shell .datos-accion { padding: var(--sp-5); border-radius: var(--radio-lg); gap: var(--sp-2); }
+.app-shell .datos-lista td,
+.app-shell .datos-lista th { padding: var(--sp-2) var(--sp-3); }
+
+/* ---- Micro-interacción: sutil, nunca brusca ---- */
+.app-shell .filtros-barra select,
+.app-shell .filtros-barra input,
+.app-shell .datos-accion,
+.app-shell .filtros-barra-cola > button { transition: border-color var(--transicion), background var(--transicion), transform var(--transicion); }
+.app-shell .datos-accion:hover:not(:disabled) { transform: translateY(-1px); }
+.app-shell .filtros-barra-cola > button:hover { transform: translateY(-1px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell * { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
+/* ---- El resto del chrome, a la misma escala ----------------------------
+   Estas eran las que quedaban por debajo del umbral: etiquetas de sección,
+   pestañas, portada y paneles laterales. Se suben por selector y no con una
+   regla general, para no arrastrar al informe impreso, que comparte algunos
+   nombres de clase. */
+.app-shell .tab-api,
+.app-shell .database-choice-tag,
+.app-shell .landing-stats,
+.app-shell .asset-source-heading,
+.app-shell .asset-source-name,
+.app-shell .season-source,
+.app-shell .theme-swatches,
+.app-shell .add-block-buttons,
+.app-shell .recipient-editor-head,
+.app-shell .recipient-link-status,
+.app-shell .profile-field-grid > label > span,
+.app-shell .studio-flow li small,
+.app-shell .panel-title p { font-size: var(--ui-micro); }
+
+.app-shell .report-page-tabs button > small,
+.app-shell .datos-chip,
+.app-shell .upload-box small,
+.app-shell .studio-flow li b { font-size: var(--ui-label); }
+
+.app-shell .report-page-tabs button > b,
+.app-shell .panel-title h2,
+.app-shell .database-choice > small { font-size: var(--ui-body); }
+
+.app-shell .database-choice > b { font-size: var(--ui-lead); }
+
+/* Las pestañas son lo más pinchado de la interfaz: merecen sitio. */
+.app-shell .report-page-tabs button { min-height: var(--toque); padding: var(--sp-2) var(--sp-3); border-radius: var(--radio-sm); transition: background var(--transicion), color var(--transicion); }
+.app-shell .tab-grupo { gap: var(--sp-1); }
+
+/* Portada: una sola acción primaria y aire alrededor, que es lo que pedía
+   el sistema. Las tres tarjetas ya no compiten en peso. */
+.app-shell .database-choice { padding: var(--sp-5); border-radius: var(--radio-lg); gap: var(--sp-2); transition: border-color var(--transicion), background var(--transicion), transform var(--transicion); }
+.app-shell .database-choice:hover:not(:disabled) { transform: translateY(-2px); }
+.app-shell .database-choice.featured { border-color: var(--acento-borde, rgba(255,255,255,.3)); }
+
+/* Panel lateral: mismo ritmo que el resto. */
+.app-shell .control-panel { padding: var(--sp-4); border-radius: var(--radio-md); }
+.app-shell .upload-box { min-height: var(--toque); border-radius: var(--radio-sm); }
+.app-shell .field-group > .select-wrap > select,
+.app-shell .field-group > .select-wrap > input,
+.app-shell .field-group input[type="number"],
+.app-shell .field-group input[type="text"] { min-height: var(--toque); font-size: var(--ui-body); border-radius: var(--radio-sm); }
+
+/* Portada: una acción primaria, dos alternativas.
+   La rejilla de dos columnas dejaba las tres tarjetas en 2+1, con un hueco
+   suelto abajo, y las tres pesaban igual. Ahora la recomendada ocupa el
+   ancho y va delante; las otras dos van debajo, a la mitad, como lo que
+   son: los casos particulares. */
+.app-shell .database-choice-grid { max-width: 760px; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+.app-shell .database-choice.featured { grid-column: 1 / -1; min-height: 0; }
+.app-shell .database-choice.featured > b { font-size: var(--ui-title); letter-spacing: -.01em; }
+.app-shell .database-choice.featured > small { max-width: 58ch; }
+.app-shell .database-choice:not(.featured) { min-height: 0; }
+.app-shell .database-choice > em { min-height: var(--toque); display: inline-flex; align-items: center; gap: var(--sp-1); font-size: var(--ui-label); font-style: normal; }
+@media (max-width: 760px) {
+  .app-shell .database-choice-grid { grid-template-columns: 1fr; }
+}
+
+/* ---- Similitud, ranking y carreras: los controles ---------------------
+   Solo lo que NO se imprime. La hoja de similitud comparte prefijo con su
+   panel de trabajo —.similarity-comparison-card y .similarity-metric-head
+   van dentro del PDF— así que la subida va selector a selector y no por
+   prefijo, que se habría llevado la maquetación del informe por delante. */
+.app-shell .similarity-filter-panel label > span,
+.app-shell .similarity-panel-title small,
+.app-shell .similarity-target-bar label > span,
+.app-shell .similarity-base-modo > span,
+.app-shell .rank-filters label > span,
+.app-shell .runs-controls label > span { font-size: var(--ui-micro); }
+
+.app-shell .similarity-filter-panel input,
+.app-shell .similarity-filter-panel select,
+.app-shell .similarity-target-bar select,
+.app-shell .rank-filters select,
+.app-shell .rank-filters input,
+.app-shell .runs-controls select,
+.app-shell .runs-controls input,
+.app-shell .rank-list > li,
+.app-shell .runs-estado { font-size: var(--ui-body); }
+
+.app-shell .similarity-panel-title b,
+.app-shell .rank-page header h2,
+.app-shell .pool-page header h2 { font-size: var(--ui-title); letter-spacing: -.01em; }
+
+/* Altura de lo que se pincha, también aquí. */
+.app-shell .similarity-filter-panel input,
+.app-shell .similarity-filter-panel select,
+.app-shell .similarity-target-bar select,
+.app-shell .rank-filters select,
+.app-shell .rank-filters input,
+.app-shell .runs-controls select,
+.app-shell .runs-controls input { min-height: var(--toque); border-radius: var(--radio-sm); }
+.app-shell .rank-tabs button { min-height: 30px; border-radius: var(--radio-pill); padding: 0 var(--sp-3); }
+
+/* Las filas del ranking respiran: eran 5px de alto útil por fila. */
+.app-shell .rank-list > li { padding: var(--sp-2) var(--sp-2); gap: var(--sp-3); }
+.app-shell .pool-resultado td,
+.app-shell .pool-resultado th { padding: var(--sp-2) var(--sp-3); font-size: var(--ui-body); }
+
+/* ---- Barra superior y panel lateral: cierre del chrome ----------------
+   Lo último que quedaba con la escala vieja. Con esto la interfaz entera
+   —portada, navegación, filtros, las siete pantallas y estos dos— usa los
+   mismos tamaños, el mismo ritmo y la misma altura de control. */
+.app-shell .studio-brand small,
+.app-shell .studio-flow li small,
+.app-shell .privacy-pill,
+.app-shell .datos-barra-titulo,
+.app-shell .datos-enlace,
+.app-shell .datos-barra small { font-size: var(--ui-micro); }
+.app-shell .studio-brand b,
+.app-shell .studio-flow li b { font-size: var(--ui-label); }
+
+.app-shell .topbar { gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); }
+.app-shell .topbar button,
+.app-shell .espacio-switch button,
+.app-shell .privacy-pill { min-height: var(--toque); border-radius: var(--radio-pill); padding: 0 var(--sp-3); }
+.app-shell .datos-barra { gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); border-radius: var(--radio-md); }
+.app-shell .datos-chip { min-height: 26px; padding: 0 var(--sp-2); border-radius: var(--radio-pill); }
+
+/* Los pasos de arriba son navegación, no decoración: se pinchan. */
+.app-shell .studio-flow li { min-height: var(--toque); border-radius: var(--radio-sm); }
+
+/* Foco visible en todo lo interactivo. Faltaba, y sin él la interfaz no se
+   puede recorrer con teclado. */
+.app-shell button:focus-visible,
+.app-shell select:focus-visible,
+.app-shell input:focus-visible,
+.app-shell a:focus-visible {
+  outline: 2px solid var(--acento-claro, #7aa7ff);
+  outline-offset: 2px;
+  border-radius: var(--radio-sm);
+}
+
+/* =====================================================================
+   Interruptor de dos posiciones
+   ===================================================================== */
+.app-shell .interruptor { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--toque); padding: 0 var(--sp-2); border: 0; background: none; color: var(--muted); font-family: inherit; font-size: var(--ui-micro); font-weight: 700; letter-spacing: .06em; cursor: pointer; }
+.app-shell .interruptor-lado { transition: color var(--transicion); }
+.app-shell .interruptor .interruptor-lado:first-of-type { color: var(--ink); }
+.app-shell .interruptor.on .interruptor-lado:first-of-type { color: var(--muted); }
+.app-shell .interruptor.on .interruptor-lado:last-of-type { color: var(--ink); }
+.app-shell .interruptor-pista { position: relative; width: 40px; height: 24px; flex: none; border-radius: var(--radio-pill); background: rgba(120,130,150,.34); transition: background var(--transicion); }
+.app-shell .interruptor.on .interruptor-pista { background: var(--acento, #34c759); }
+.app-shell .interruptor-pista > i { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform var(--transicion); }
+.app-shell .interruptor.on .interruptor-pista > i { transform: translateX(16px); }
+.app-shell .interruptor:focus-visible { outline: 2px solid var(--acento-claro, #7aa7ff); outline-offset: 3px; border-radius: var(--radio-pill); }
+
+/* =====================================================================
+   Tema claro
+   =====================================================================
+   La paleta clara ya existía al principio del archivo pero estaba muerta:
+   un segundo :root la pisaba entera. Aquí revive colgada de data-tema, con
+   los valores ajustados para que el contraste aguante sobre papel. */
+.app-shell[data-tema="claro"] {
+  --navy: #ffffff;
+  --navy-2: #f4f6f9;
+  --ink: #0b0f14;
+  --muted: #5b6470;   /* 4,63:1 sobre el chip del acento; el anterior, #6b6f76, se quedaba en 4,05 */
+  --line: rgba(0,0,0,.10);
+  --paper: #ffffff;
+  --canvas: #f4f6f9;
+  --shadow: var(--elev-2);
+  --pl-ink: #1d1d1f;
+  --pl-dim: #6b6f76;
+  color: var(--ink);
+  background: var(--canvas);
+}
+.app-shell[data-tema="claro"] .interruptor-pista { background: rgba(0,0,0,.18); }
+
+/* Los diálogos y los desplegables, que nacieron oscuros.
+   El diálogo lleva fondo en degradado oscuro y texto casi blanco (#e7ecf5). En
+   tema claro el fondo pasa a papel pero el texto se quedó donde estaba: el
+   aviso de SkillCorner y el de impresión salían BLANCO SOBRE BLANCO, 1,19:1
+   medido. Lo mismo con las <option> de los selects, que heredaban la tinta
+   oscura del tema sobre el fondo oscuro del desplegable: 1,16:1.
+   Se les da el color del tema en vez de inventar un gris nuevo. */
+.app-shell[data-tema="claro"] :is(.print-dialog, .api-dialog, .board-preview-dialog) { color: var(--ink); }
+.app-shell[data-tema="claro"] :is(.print-dialog, .api-dialog) :is(h3, b, strong) { color: var(--ink); }
+.app-shell[data-tema="claro"] .print-dialog > p,
+.app-shell[data-tema="claro"] .print-dialog small,
+.app-shell[data-tema="claro"] .print-dialog label small,
+.app-shell[data-tema="claro"] .print-dialog-file-name span { color: var(--muted); }
+.app-shell[data-tema="claro"] select option { color: var(--ink); background: var(--paper); }
+/* La nota de aviso era un rosa claro pensado para fondo oscuro. */
+.app-shell[data-tema="claro"] .print-dialog-note { color: #a83226; }   /* 6,67:1 sobre papel; el rosa anterior daba 1,71 */
+
+/* El acento, oscurecido para papel.
+   --acento-claro es el acento ACLARADO: nace para leerse sobre fondo oscuro y
+   lo ponen los bloques de paleta, que no saben nada del tema. En claro ese rojo
+   se quedaba en 2,43:1 sobre el chip teñido —"API", "Exportar", el año activo,
+   "Cargar carreras"— y prácticamente desaparecía. En tema claro el papel es el
+   fondo, así que el acento tiene que ir al otro lado: más oscuro, no más claro.
+   Los valores están elegidos midiendo contra los dos fondos que existen de
+   verdad, el papel blanco y el chip del propio acento al 14-15%; el acento base
+   no bastaba porque sobre su propio chip se queda en 3,9-4,3:1.
+   Llevan las dos marcas para ganar por especificidad al bloque de paleta. */
+.app-shell[data-tema="claro"][data-paleta="cavalry"]   { --acento-claro: #b52424; }  /* papel 6,48:1 · chip 5,21:1 */
+.app-shell[data-tema="claro"][data-paleta="maldonado"] { --acento-claro: #146f41; }  /* papel 6,21:1 · chip 5,08:1 */
+.app-shell[data-tema="claro"][data-paleta="otros"]     { --acento-claro: #565a61; }  /* papel 6,93:1 · chip 5,76:1 */
+
+/* Las superficies del chrome, que iban a base de blancos translúcidos
+   pensados para fondo oscuro y sobre papel desaparecían. */
+.app-shell[data-tema="claro"] .filtros-barra,
+.app-shell[data-tema="claro"] .datos-resumen,
+.app-shell[data-tema="claro"] .control-panel,
+.app-shell[data-tema="claro"] .datos-accion,
+.app-shell[data-tema="claro"] .database-choice,
+.app-shell[data-tema="claro"] .datos-barra {
+  border-color: var(--line);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+.app-shell[data-tema="claro"] .filtros-barra select,
+.app-shell[data-tema="claro"] .filtros-barra input,
+.app-shell[data-tema="claro"] .field-group select,
+.app-shell[data-tema="claro"] .field-group input {
+  border-color: var(--line);
+  background: var(--canvas);
+  color: var(--ink);
+}
+.app-shell[data-tema="claro"] .datos-lista th,
+.app-shell[data-tema="claro"] .datos-lista td { border-color: var(--line); }
+.app-shell[data-tema="claro"] .rank-list > li { border-color: var(--line); }
+.app-shell[data-tema="claro"] .rank-list > li.clicable:hover { background: rgba(0,0,0,.035); }
+.app-shell[data-tema="claro"] .report-page-tabs button { color: var(--muted); }
+.app-shell[data-tema="claro"] .report-page-tabs button.active { color: var(--ink); background: rgba(0,0,0,.05); }
+.app-shell[data-tema="claro"] .datos-accion:hover:not(:disabled),
+.app-shell[data-tema="claro"] .database-choice:hover:not(:disabled) { background: var(--canvas); }
+
+/* Quitar una competición: discreto hasta que se pasa por la fila. */
+.app-shell .datos-quitar { width: 1%; text-align: right; }
+.app-shell .datos-quitar > button { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 0 var(--sp-3); border: 1px solid var(--line); border-radius: var(--radio-pill); background: none; color: var(--muted); font-family: inherit; font-size: var(--ui-micro); cursor: pointer; transition: border-color var(--transicion), color var(--transicion), background var(--transicion); }
+.app-shell .datos-quitar > button:hover { border-color: rgba(228,112,94,.45); color: #e4a99e; }
+
+/* ---- Tema claro: los textos y superficies que estaban fijados para oscuro
+   Buena parte del chrome llevaba el color escrito a mano —#dce4f2, #a8b4b7,
+   blancos translúcidos— porque solo existía un tema. Sobre papel eso queda
+   ilegible, así que aquí se reconducen a los tokens. */
+.app-shell[data-tema="claro"] .datos-lista td,
+.app-shell[data-tema="claro"] .datos-page,
+.app-shell[data-tema="claro"] .rank-page,
+.app-shell[data-tema="claro"] .pool-page,
+.app-shell[data-tema="claro"] .studio-brand b,
+.app-shell[data-tema="claro"] .panel-title h2,
+.app-shell[data-tema="claro"] .database-choice,
+.app-shell[data-tema="claro"] .rank-list > li { color: var(--ink); }
+
+.app-shell[data-tema="claro"] .datos-lista th,
+.app-shell[data-tema="claro"] .datos-cifra > span,
+.app-shell[data-tema="claro"] .datos-lista-titulo,
+.app-shell[data-tema="claro"] .studio-brand small,
+.app-shell[data-tema="claro"] .panel-title p,
+.app-shell[data-tema="claro"] .tab-grupo-nombre,
+.app-shell[data-tema="claro"] .datos-page > header > p,
+.app-shell[data-tema="claro"] .database-choice > small,
+.app-shell[data-tema="claro"] .filtros-barra > label > span { color: var(--muted); }
+
+/* La barra superior y la de pestañas eran cristal oscuro: sobre papel se
+   convierten en papel con una línea. */
+.app-shell[data-tema="claro"] .topbar,
+.app-shell[data-tema="claro"] .report-page-tabs {
+  border-color: var(--line);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+.app-shell[data-tema="claro"] .app-shell::before,
+.app-shell[data-tema="claro"]::before { opacity: .35; }
+.app-shell[data-tema="claro"] .studio-flow li > span { color: #fff; }
+.app-shell[data-tema="claro"] .studio-flow li:not(.current):not(.done) > span { color: var(--muted); background: rgba(0,0,0,.07); }
+.app-shell[data-tema="claro"] .pool-page { background: var(--paper); }
+.app-shell[data-tema="claro"] .pool-resultado th,
+.app-shell[data-tema="claro"] .pool-resultado td { border-color: var(--line); }
+.app-shell[data-tema="claro"] .datos-vacio { border-color: rgba(0,0,0,.16); }
+.app-shell[data-tema="claro"] .rank-cobertura,
+.app-shell[data-tema="claro"] .pool-aviso-anios { border-color: var(--line); background: rgba(0,0,0,.03); color: var(--muted); }
+
+/* Encender y apagar una competición, sin perderla. */
+.app-shell .datos-encendido { width: 1%; padding-right: var(--sp-3); }
+.app-shell .datos-encendido .interruptor { padding: 0; }
+.app-shell .datos-lista tr.apagada > td:not(.datos-encendido) { opacity: .42; }
+.app-shell .datos-lista-ayuda { margin: 0 0 var(--sp-3); max-width: 74ch; color: var(--muted); font-size: var(--ui-micro); line-height: 1.55; }
+.app-shell .datos-quitar > button:hover { border-color: rgba(228,112,94,.5); color: #e4a99e; background: rgba(228,112,94,.08); }
+
+/* =====================================================================
+   Tema claro: el contraste, resuelto de raíz
+   =====================================================================
+
+   El chrome llevaba el color del texto escrito a mano en 141 reglas —#dce4f2,
+   #eaf2f0, blancos translúcidos— porque durante años solo existió el tema
+   oscuro. Sobre papel eso es texto blanco sobre blanco. Ir regla por regla no
+   acaba nunca y deja huecos: cada pantalla nueva vuelve a traerlos.
+
+   Se resuelve al revés: dentro del tema claro, el texto corriente del chrome
+   HEREDA del contenedor, que sí conoce el tema. Así una regla cubre las 141 y
+   también las que se escriban mañana.
+
+   Quedan fuera, a propósito:
+   - el informe impreso, que se compone sobre papel blanco y ya tiene su tema;
+   - lo que se apoya en fondo de color (botón primario, etapa activa, chips
+     encendidos), donde el blanco es el color correcto. */
