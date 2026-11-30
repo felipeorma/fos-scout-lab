@@ -23,6 +23,8 @@ export type ReportTheme = {
   acento2?: string;
   /** Efecto de color de la hoja: plano (sin nada), brillo (halo del acento) o aurora (manchas de los dos acentos). */
   efecto?: "plano" | "brillo" | "aurora" | "rayado";
+  /** Regla de color en el borde superior de la hoja: dos tramos, cada uno de un color a otro (la de la referencia: azul→cian y ámbar→naranja). */
+  regla?: [[string, string], [string, string]];
 };
 
 /** Manchas de luz de los dos acentos en las esquinas de la hoja; más suaves sobre papel claro. */
@@ -79,9 +81,10 @@ export const NEGRO: ReportTheme = {
  * blanco con tinta azul marino, o toda en marino. El relleno rayado es el
  * efecto "rayado": diagonales finas sobre las barras.
  */
+const REGLA_SCOUTING: ReportTheme["regla"] = [["#0078d8", "#18c8f0"], ["#f9a825", "#e46c24"]];
 const SCOUTING: ReportTheme[] = [
-  { name: "Scouting", canvas: "#eef1f5", paper: "#ffffff", accent: "#e8652e", acento2: "#f5c451", ink: "#0a1b33", muted: "#5b6470", surface: "#f6f8fb", line: "#e2e7ee", dark: "#0a1b33", faint: "#66768c", track: "#e8ecf2", efecto: "rayado" },
-  { name: "Scouting Marino", canvas: "#050e1b", paper: "#0a1b33", accent: "#e8652e", acento2: "#f5c451", ink: "#f4f7fb", muted: "#a7b4c6", surface: "#10264a", line: "#1d3860", dark: "#050e1b", oscuro: true, paperTop: "#0f2444", paperBottom: "#081528", faint: "#66768c", track: "#1a3157", efecto: "rayado" },
+  { name: "Scouting", canvas: "#eef1f5", paper: "#ffffff", accent: "#e8652e", acento2: "#f5c451", ink: "#0a1b33", muted: "#5b6470", surface: "#f6f8fb", line: "#e2e7ee", dark: "#0a1b33", faint: "#66768c", track: "#e8ecf2", efecto: "rayado", regla: REGLA_SCOUTING },
+  { name: "Scouting Marino", canvas: "#050e1b", paper: "#0a1b33", accent: "#e8652e", acento2: "#f5c451", ink: "#f4f7fb", muted: "#a7b4c6", surface: "#10264a", line: "#1d3860", dark: "#050e1b", oscuro: true, paperTop: "#0f2444", paperBottom: "#081528", faint: "#66768c", track: "#1a3157", efecto: "rayado", regla: REGLA_SCOUTING },
 ];
 
 /** Hojas con color y mezcla: cada una lleva dos acentos y un efecto. */
@@ -129,7 +132,12 @@ export function reportThemeStyle(theme: ReportTheme) {
     "--report-accent-2": a2,
     "--report-on-accent": sobreAcento(theme.accent),
     "--report-mix": `linear-gradient(90deg, ${theme.accent}, ${a2})`,
-    "--report-aurora": efecto === "aurora" ? aurora(theme.accent, a2, Boolean(theme.oscuro)) : nada,
+    "--report-aurora": [
+      theme.regla ? `linear-gradient(90deg, ${theme.regla[0][0]}, ${theme.regla[0][1]} 55%, ${theme.regla[1][0]} 55%, ${theme.regla[1][1]}) top / 100% 3px no-repeat` : "",
+      // Lavado de la referencia (#vlbgWash): el acento al 50% arriba y a cero abajo.
+      efecto === "rayado" ? `linear-gradient(180deg, color-mix(in srgb, ${theme.accent} ${theme.oscuro ? 30 : 16}%, transparent), transparent 260px)` : "",
+      efecto === "aurora" ? aurora(theme.accent, a2, Boolean(theme.oscuro)) : "",
+    ].filter(Boolean).join(", ") || nada,
     "--report-hatch": efecto === "rayado" ? "repeating-linear-gradient(135deg, rgba(255,255,255,.38) 0 1.5px, transparent 1.5px 4.5px)" : "none",
     "--report-glow-shadow": efecto === "plano" || efecto === "rayado" ? "none" : `0 0 0 1px color-mix(in srgb, ${theme.accent} 14%, transparent), 0 24px 70px -28px color-mix(in srgb, ${theme.accent} 45%, transparent)`,
     "--report-paper": theme.paper,
