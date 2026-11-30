@@ -60,9 +60,9 @@ COUNTRY = {"en": {"Spain": "Spain", "Portugal": "Portugal"}, "es": {"Spain": "Es
 # wheel geometry per language (label room differs)
 WHEEL_KW = {
     "en": {"big": dict(R=130, label_w=96, label_pt=11.5), "small": dict(R=110, label_w=90, label_pt=11),
-           "card": dict(R=84, label_w=88, label_pt=10.5)},
+           "card": dict(R=76, label_w=88, label_pt=10.2)},
     "es": {"big": dict(R=130, label_w=108, label_pt=11.5), "small": dict(R=110, label_w=100, label_pt=11),
-           "card": dict(R=84, label_w=98, label_pt=10.5)},
+           "card": dict(R=76, label_w=98, label_pt=10.2)},
 }
 # short football phrases used in the "strongest / weakest" line of each wheel card
 PHRASE = {

@@ -64,19 +64,20 @@ n_ok = 0
 strip = lambda s_: re.sub(r"<dc:date>.*?</dc:date>", "", s_, flags=re.S)  # noqa: E731
 for lang in ("es", "en"):
     kw = i18n.WHEEL_KW[lang]["card"]
-    for items in charts.wheel_sets().values():
+    refs = charts.wheel_refs(sc)
+    for set_name, items in charts.wheel_sets().items():
         for comp, role, pid in items:
             row = sc[(comp, role)][sc[(comp, role)]["id"] == pid].iloc[0]
             k = charts.wheel_key(comp, role, pid)
             plt.rcParams["svg.fonttype"] = "none"
-            charts.wheel(row, role, f"live_{k}_{lang}.svg", lang=lang, **kw)
+            charts.wheel(row, role, f"live_{k}_{lang}.svg", lang=lang, ref=refs[set_name], **kw)
             live = open(os.path.join(tmp, f"live_{k}_{lang}.svg"), encoding="utf-8").read()
             drawn = sorted(int(t) for t in re.findall(r">(\d{1,3})</text>", live))
             want = sorted([int(round(float(row[f"p_{m['key']}"]))) for m in METRICS[role]] + [int(round(float(row["composite"])))])
             if drawn != want:
                 flag(f"wheel {k} {lang}: drawn {drawn} != {want}")
             plt.rcParams["svg.fonttype"] = "path"
-            charts.wheel(row, role, f"fresh_{k}_{lang}.svg", lang=lang, **kw)
+            charts.wheel(row, role, f"fresh_{k}_{lang}.svg", lang=lang, ref=refs[set_name], **kw)
             a = strip(open(os.path.join(tmp, f"fresh_{k}_{lang}.svg"), encoding="utf-8").read())
             b = strip(open(os.path.join(ROOT, "charts", f"wheel_{k}_{lang}.svg"), encoding="utf-8").read())
             if a != b:

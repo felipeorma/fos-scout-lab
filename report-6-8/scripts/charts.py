@@ -32,13 +32,13 @@ BG = "#F4F6F9"
 
 F = {w: fm.FontProperties(fname=os.path.join(ROOT, "fonts", f))
      for w, f in dict(reg="DMSans_400Regular.ttf", med="DMSans_500Medium.ttf",
-                      bold="DMSans_700Bold.ttf", anton="Anton_400Regular.ttf").items()}
+                      bold="DMSans_700Bold.ttf", anton="Anton_400Regular.ttf", bc="BarlowCondensed_700Bold.ttf").items()}
 
 plt.rcParams["svg.fonttype"] = "path"
 plt.rcParams["svg.hashsalt"] = "fos"  # deterministic ids
 
 
-def wheel(row, role, out_name, R=130, label_w=96, label_pt=11.5, lang="en"):
+def wheel(row, role, out_name, R=130, label_w=96, label_pt=11.5, lang="en", ref=None):
     """12-wedge percentile wheel. `row` is a scored pool row (p_<metric> columns).
     R = pixel radius of the 100th-percentile ring. Returns (width_px, height_px)."""
     metrics = METRICS[role]
@@ -59,16 +59,24 @@ def wheel(row, role, out_name, R=130, label_w=96, label_pt=11.5, lang="en"):
     colors = [CORNER_COLOR[m["corner"]] for m in metrics]
     pct = np.array([float(row[f"p_{m['key']}"]) for m in metrics])
 
-    # faint full-length wedges (what 100 would look like)
-    ax.bar(thetas, [100] * n, width=width, bottom=hole, color=colors, alpha=0.10, linewidth=0)
-    # actual percentile wedges
-    ax.bar(thetas, pct, width=width, bottom=hole, color=colors, alpha=0.96, linewidth=0)
-    # outer ring (100) faint, dotted ring (50)
+    # faint full-length wedges (what 100 would look like) + radial guide rings (25 / 75 faint, 50 dotted)
+    ax.bar(thetas, [100] * n, width=width, bottom=hole, color=colors, alpha=0.09, linewidth=0)
     full = np.linspace(0, 2 * np.pi, 361)
+    for rr in (25, 75):
+        ax.plot(full, [hole + rr] * len(full), color=INK, alpha=0.10, lw=0.7)
+    # percentile wedges with a radial gradient (light at the centre -> saturated at the tip)
+    seg = 16
+    for j in range(seg):
+        ax.bar(thetas, pct / seg + 0.35, width=width, bottom=hole + pct * j / seg, color=colors,
+               alpha=0.50 + 0.50 * (j + 1) / seg, linewidth=0)
     ax.plot(full, [rmax] * len(full), color=INK, alpha=0.18, lw=0.8)
     ax.plot(full, [hole + 50] * len(full), color=INK, alpha=0.85, lw=1.3, ls=(0, (1.6, 2.6)),
             solid_capstyle="round", dash_capstyle="round")
     ax.plot(full, [hole] * len(full), color=INK, alpha=0.18, lw=0.8)
+    # reference marker per wedge: average percentile of the reference group (diamond)
+    if ref is not None:
+        for t, rv in zip(thetas, ref):
+            ax.scatter([t], [hole + float(rv)], marker="D", s=15, color="white", edgecolor=INK, linewidth=0.9, zorder=6)
 
     # percentile numbers
     for t, p, c in zip(thetas, pct, colors):
@@ -158,16 +166,27 @@ def wheel_sets():
     return sets
 
 
+def wheel_refs(sc):
+    """Reference marker per wedge: mean percentile of the reference group (elite five / CPL's three best)."""
+    out = {}
+    for name, items in wheel_sets().items():
+        grp = items if name.startswith("wc") else items[2:]
+        cols = [f"p_{m['key']}" for m in METRICS[items[0][1]]]
+        out[name] = pd.concat([sc[(c, r)][sc[(c, r)]["id"] == i] for c, r, i in grp])[cols].mean().values
+    return out
+
+
 def build_all(lang=None):
     lang = lang or i18n.LANG
     sc = {(c, r): pd.read_csv(os.path.join(D, f"scored_{c}_pool{r}.csv"))
           for c in ("wc", "cpl") for r in (6, 8)}
     kw = WHEEL_KW[lang]["card"]
     size = None
+    refs = wheel_refs(sc)
     for name, items in wheel_sets().items():
         for comp, role, pid in items:
             row = sc[(comp, role)][sc[(comp, role)]["id"] == pid].iloc[0]
-            size = wheel(row, role, f"wheel_{wheel_key(comp, role, pid)}_{lang}.svg", lang=lang, **kw)
+            size = wheel(row, role, f"wheel_{wheel_key(comp, role, pid)}_{lang}.svg", lang=lang, ref=refs[name], **kw)
     mini_pitch(["6"], f"pitch_6_{lang}.svg", lang=lang)
     mini_pitch(["8L", "8R"], f"pitch_8_{lang}.svg", lang=lang)
     import json
