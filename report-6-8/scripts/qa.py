@@ -101,5 +101,53 @@ found = re.findall(i18n.token_regex(LANG), text)
 unknown = sorted({t for t in found if t not in facts and t not in WL})
 print(f"  {len(found)} numeric tokens, {len(set(found))} distinct; not recorded as facts: {unknown or 'none'}")
 bad += len(unknown)
+print("\n== 4. team-style slide: independent recomputation from the typed raw team data")
+raw = {r["team"]: r for r in rd("raw_team_style.csv")}
+chk = {r["team"]: r for r in rd("raw_team_style_check.csv")}
+pairs = [("ppda_opp_passes", "ppda_opp_passes_pm"), ("ppda_def_actions", "ppda_def_actions_pm"), ("passes", "passes_pm"),
+         ("long_passes", "long_passes_pm"), ("attacks_all", "attacks_all_pm"), ("attacks_positional", "attacks_positional_pm"),
+         ("attacks_quick", "attacks_quick_pm"), ("attacks_counter", "attacks_counter_pm"), ("attacks_long_ball", "attacks_long_ball_pm"),
+         ("ft_recoveries", "ft_recoveries_pm")]
+nb = sum(abs(num(r[t]) / num(r["matches"]) - num(chk[k][pm])) > 0.0051 for k, r in raw.items() for t, pm in pairs)
+print(f"  totals / matches vs separately typed per-match values: {len(raw) * len(pairs)} pairs, {nb} differences")
+bad += nb
+# possession: raw per-match file vs typed season mean (Spain, Portugal, Cavalry)
+pm = {}
+for r in rd("raw_team_possession.csv"):
+    pm.setdefault(r["team"], []).append(num(r["ball_possession_pct"]))
+for t in ("Spain", "Portugal", "Cavalry FC"):
+    mean = sum(pm[t]) / len(pm[t])
+    ok = abs(mean - num(raw[t]["poss_pct_mean"])) < 0.006 and len(pm[t]) == int(raw[t]["matches"])
+    bad += 0 if ok else 1
+    print(f"  possession {t}: per-match file mean {mean:.2f} ({len(pm[t])} matches) vs typed {raw[t]['poss_pct_mean']} ({raw[t]['matches']}) {'OK' if ok else 'MISMATCH'}")
+ts = {r["team"]: r for r in rd("team_style.csv")}
+nbad = 0
+for t, r in raw.items():
+    exp = {"ppda": num(r["ppda_opp_passes"]) / num(r["ppda_def_actions"]),
+           "long_pass_pct": num(r["long_passes"]) / num(r["passes"]) * 100,
+           "positional_attack_pct": num(r["attacks_positional"]) / num(r["attacks_all"]) * 100,
+           "ft_recoveries_pm": num(r["ft_recoveries"]) / num(r["matches"]),
+           "possession_pct": num(r["poss_pct_mean"])}
+    for k, v in exp.items():
+        if abs(v - num(ts[t][k])) > 1e-6:
+            nbad += 1
+            print("  TEAM-STYLE MISMATCH", t, k, v, ts[t][k])
+        shown = i18n.fmt(v, 0 if k in ("possession_pct", "positional_attack_pct") else 1, LANG)
+        if shown not in facts:
+            nbad += 1
+            print("  NOT ON THE SLIDE", t, k, shown)
+print(f"  derived indicators (5 x {len(raw)} teams) recomputed and found on the slide: {nbad} problems")
+bad += nbad
+# players shown under each team must be in the elite / comparator files
+import pandas as pd  # noqa: E402
+from teams import CPL_TEAM_PLAYERS, WC_TEAM_PLAYERS  # noqa: E402
+el = set(pd.read_csv(os.path.join(D, "elite_6.csv"))["name"]) | set(pd.read_csv(os.path.join(D, "elite_8.csv"))["name"])
+cp = {c["name"] for c in CAVALRY.values()} | set(pd.read_csv(os.path.join(D, "cpl_comparators_6.csv"))["name"]) | set(pd.read_csv(os.path.join(D, "cpl_comparators_8.csv"))["name"])
+miss_wc = el - {p for v in WC_TEAM_PLAYERS.values() for p in v}
+miss_cp = cp - {p for v in CPL_TEAM_PLAYERS.values() for p in v}
+extra = ({p for v in WC_TEAM_PLAYERS.values() for p in v} - el) | ({p for v in CPL_TEAM_PLAYERS.values() for p in v} - cp)
+print(f"  players listed under teams vs elite / comparator files: missing {sorted(miss_wc | miss_cp) or 'none'}; not in the files {sorted(extra) or 'none'}")
+bad += len(miss_wc | miss_cp) + len(extra)
+
 print("\n" + (f"PROBLEMS: {bad}" if bad else "ALL CHECKS PASSED"))
 sys.exit(1 if bad else 0)

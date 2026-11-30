@@ -9,6 +9,7 @@ git-ignored on purpose: the repo is public and the data is licensed.
 1. Put the SmrtStats responses as CSV in `data/` (`raw_<wc|cpl>_pool<6|8>_p<N>.csv`, `raw_team_possession.csv`),
    then merge them into `<wc|cpl>_pool<6|8>.csv` (columns as in `scripts/analyze.py`).
 2. `python3 -I scripts/analyze.py`  -> percentiles, composites, elite (Rodri/Vitinha + 4), CPL best 3, gap index
+2b. Team-style slide: pull the TEAM statistics with `get_team_matches` (possession, PPDA, passes, long passes, attack types, final-third recoveries) into `data/raw_team_style.csv` (season totals) and `data/raw_team_style_check.csv` (per-match values, typed separately), then `python3 -I scripts/teams.py` -> `data/team_style.csv` (stops if the two files disagree)
 3. `python3 -I scripts/charts.py`   -> 20 percentile wheels x 2 languages (SVG) + schematic 4-3-3 pitch
 4. `REPORT_LANG=es python3 -I scripts/build.py`  -> `report_es.html` (+ `data/slide_facts_es.csv`)
 5. `REPORT_LANG=es node scripts/render.cjs`       -> PDF + `png_es/slide_N.png`
