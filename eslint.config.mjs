@@ -22,6 +22,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Código de terceros (scripts/instalar-skills.sh) y bajadas locales: no es del proyecto.
+    ".claude/**",
+    ".agents/**",
+    "dist/**",
   ]),
 ]);
 

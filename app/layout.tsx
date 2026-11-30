@@ -76,8 +76,12 @@ const oswald = localFont({
 const inter = localFont({ variable: "--font-inter", src: [{ path: "./fonts/inter-var.woff2", weight: "100 900", style: "normal" }], display: "swap", preload: false });
 const sora = localFont({ variable: "--font-sora", src: [{ path: "./fonts/sora-var.woff2", weight: "100 900", style: "normal" }], display: "swap", preload: false });
 const manrope = localFont({ variable: "--font-manrope", src: [{ path: "./fonts/manrope-var.woff2", weight: "100 900", style: "normal" }], display: "swap", preload: false });
-const jakarta = localFont({ variable: "--font-jakarta", src: [{ path: "./fonts/jakarta-var.woff2", weight: "100 900", style: "normal" }], display: "swap", preload: false });
-const spaceGroteskVar = localFont({ variable: "--font-spacegrotesk", src: [{ path: "./fonts/spacegrotesk-var.woff2", weight: "100 900", style: "normal" }], display: "swap", preload: false });
+const hanken = localFont({ variable: "--font-hanken", src: [{ path: "./fonts/hanken-var.woff2", weight: "100 900", style: "normal" }], display: "swap", preload: false });
+const figtree = localFont({ variable: "--font-figtree", src: [{ path: "./fonts/figtree-var.woff2", weight: "100 900", style: "normal" }], display: "swap", preload: false });
+const onest = localFont({ variable: "--font-onest", src: [{ path: "./fonts/onest-var.woff2", weight: "100 900", style: "normal" }], display: "swap", preload: false });
+const lexend = localFont({ variable: "--font-lexend", src: [{ path: "./fonts/lexend-var.woff2", weight: "100 900", style: "normal" }], display: "swap", preload: false });
+const antonio = localFont({ variable: "--font-antonio", src: [{ path: "./fonts/antonio-var.woff2", weight: "100 900", style: "normal" }], display: "swap", preload: false });
+const gloock = localFont({ variable: "--font-gloock", src: [{ path: "./fonts/gloock-400.woff2", weight: "400", style: "normal" }], display: "swap", preload: false });
 const bricolage = localFont({ variable: "--font-bricolage", src: [{ path: "./fonts/bricolage-var.woff2", weight: "100 900", style: "normal" }], display: "swap", preload: false });
 
 export const metadata: Metadata = {
@@ -92,7 +96,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es">
-      <body className={`${barlow.variable} ${barlowCondensed.variable} ${archivo.variable} ${oswald.variable} ${geist.variable} ${inter.variable} ${sora.variable} ${manrope.variable} ${jakarta.variable} ${spaceGroteskVar.variable} ${bricolage.variable}`}>
+      <body className={`${barlow.variable} ${barlowCondensed.variable} ${archivo.variable} ${oswald.variable} ${geist.variable} ${inter.variable} ${sora.variable} ${manrope.variable} ${bricolage.variable} ${hanken.variable} ${figtree.variable} ${onest.variable} ${lexend.variable} ${antonio.variable} ${gloock.variable}`}>
         {children}
       </body>
     </html>

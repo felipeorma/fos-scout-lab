@@ -131,3 +131,8 @@
 .ap-fuente-muestra { font-size: 26px; line-height: 1.1; font-weight: 600; } .ap-fuente-muestra b { margin-left: var(--space-xs); font-weight: 700; color: var(--acento, #e8652e); }
 .ap-fuente-nombre { font-size: var(--text-s); font-weight: 700; } .ap-fuentes small { color: var(--muted); font-size: var(--text-xs); }
 .ap-fuentes .ui-icon { position: absolute; top: var(--space-m); right: var(--space-m); color: var(--acento, #e8652e); }
+
+/* Tipografía de datos (guía de Huashu): cifras de ancho fijo para que las columnas no tiemblen,
+   y nada de negrita o cursiva falsa: si la familia no trae el peso, no se inventa. */
+body { font-synthesis: none; }
+table, .metric-row b, .vis-cifra, .vis-calor td, .dossier-stat strong, .average-percentile strong, .rank-page td, .similarity-studio td { font-variant-numeric: tabular-nums; }

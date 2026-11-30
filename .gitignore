@@ -56,3 +56,5 @@ __pycache__/
 
 # Salidas del notebook de flujo de posesión (tablas, imágenes y caché local).
 notebooks/flujo_posesion/
+
+# Skills de terceros: se instalan con scripts/instalar-skills.sh

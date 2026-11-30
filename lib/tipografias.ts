@@ -12,14 +12,21 @@ export type Tipografia = { id: string; nombre: string; detalle: string; cuerpo: 
 
 const SISTEMA = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 
+/*
+ * Elegidas con la guía de tipografía de Hallmark: se evitan las letras que todo
+ * modelo y toda plantilla eligen primero (Plus Jakarta Sans, Space Grotesk,
+ * Poppins…). Inter se queda porque es la de la referencia (ScoutingStats).
+ * Antonio, condensada y pesada, da el aire deportivo; Gloock, serif de alto
+ * contraste, el editorial.
+ */
 export const TIPOGRAFIAS: Tipografia[] = [
   { id: "clasico", nombre: "Clásico", detalle: "Barlow y Oswald, como hasta ahora", cuerpo: "", titulo: "" },
-  { id: "moderno", nombre: "Moderno", detalle: "Inter, limpio y neutro", cuerpo: "var(--font-inter)", titulo: "var(--font-inter)" },
-  { id: "contraste", nombre: "Contraste", detalle: "Inter con títulos Bricolage", cuerpo: "var(--font-inter)", titulo: "var(--font-bricolage)" },
-  { id: "geometrico", nombre: "Geométrico", detalle: "Sora, redondeado y actual", cuerpo: "var(--font-sora)", titulo: "var(--font-sora)" },
-  { id: "tecnico", nombre: "Técnico", detalle: "Space Grotesk, de datos", cuerpo: "var(--font-spacegrotesk)", titulo: "var(--font-spacegrotesk)" },
-  { id: "suave", nombre: "Suave", detalle: "Plus Jakarta Sans, amable", cuerpo: "var(--font-jakarta)", titulo: "var(--font-jakarta)" },
-  { id: "editorial", nombre: "Editorial", detalle: "Manrope con títulos Bricolage", cuerpo: "var(--font-manrope)", titulo: "var(--font-bricolage)" },
+  { id: "moderno", nombre: "Referencia", detalle: "Inter, la de ScoutingStats", cuerpo: "var(--font-inter)", titulo: "var(--font-inter)" },
+  { id: "contraste", nombre: "Contraste", detalle: "Hanken Grotesk con títulos Bricolage", cuerpo: "var(--font-hanken)", titulo: "var(--font-bricolage)" },
+  { id: "geometrico", nombre: "Geométrico", detalle: "Lexend, abierta y legible", cuerpo: "var(--font-lexend)", titulo: "var(--font-lexend)" },
+  { id: "deportivo", nombre: "Deportivo", detalle: "Figtree con cifras en Antonio", cuerpo: "var(--font-figtree)", titulo: "var(--font-antonio)" },
+  { id: "editorial", nombre: "Editorial", detalle: "Onest con títulos Gloock", cuerpo: "var(--font-onest)", titulo: "var(--font-gloock)" },
+  { id: "tecnico", nombre: "Técnico", detalle: "Manrope con títulos Sora", cuerpo: "var(--font-manrope)", titulo: "var(--font-sora)" },
 ];
 
 export const TIPOGRAFIA_PREDETERMINADA = "clasico";
