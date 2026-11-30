@@ -259,12 +259,14 @@ def wheel_slide(num, name, title, sub, notes, ftr_extra="", role=6):
 
 
 def read_notes(extra=""):
+    for v in ("90", "9", "10"):
+        rec(v, "explanatory example: a 90 is better than 9 of every 10")
     return ("<ul>" + X(
-        "<li>Each wedge measures one thing in the game: the longer, the better against players of the same position and competition (0 to 100).</li>"
+        "<li>Each wedge measures one thing in the game, against the other players of the same position and competition: a 90 means better than 9 out of every 10.</li>"
         "<li>Dotted ring = mid-table (50). Centre number = overall rating (average of the 12 measures).</li>"
         "<li>Coloured chips: score in each of the 4 corners of development (technical-tactical, physical, mental, connection with the team).</li>"
         "<li>Numbers in brackets = that 0–100 position. ⚠ = under 800 min.</li>",
-        "<li>Cada cuña mide algo del juego: cuanto más larga, mejor frente a los de su posición y competición (0 a 100).</li>"
+        "<li>Cada cuña mide algo del juego frente a los demás de su posición y competición: un 90 es mejor que 9 de cada 10.</li>"
         "<li>Anillo punteado = mitad de la tabla (50). Número central = nota global (promedio de las 12 medidas).</li>"
         "<li>Fichas de color: puntaje en cada una de las 4 esquinas del desarrollo (técnico-táctica, física, mental y conexión con el equipo).</li>"
         "<li>Números entre paréntesis = esa posición de 0 a 100. ⚠ = menos de 800 min.</li>") + extra + "</ul>")
@@ -281,12 +283,12 @@ def slides_2_to_5():
     sel = lambda role, k: X(f"Rodri/Vitinha plus the {k} best by composite (400+ min)", f"Rodri/Vitinha más los {k} mejores por índice compuesto (400+ min)")  # noqa: E731
     out = []
     out.append(wheel_slide(2, "wc6", X("World Cup 2026 · the elite 6", "Mundial 2026 · el 6 de élite"),
-                           X(f"Rodri plus the four best-rated sixes of the tournament (overall rating, 400+ min), against all {f0(n6,'wc pool6')} players used in the role (270+ min)",
-                             f"Rodri y los cuatro 6 mejor puntuados del torneo (nota global, 400+ min), frente a los {f0(n6,'wc pool6')} jugadores usados en el rol (270+ min)"),
+                           X(f"Rodri and the four best sixes of the World Cup. Each wheel compares the player with the {f0(n6,'wc pool6')} who played as a 6 in the tournament (270+ min)",
+                             f"Rodri y los cuatro mejores 6 del Mundial. Cada rueda compara al jugador con los {f0(n6,'wc pool6')} que jugaron de 6 en el torneo (270+ min)"),
                            read_notes(physical), star, 6))
     out.append(wheel_slide(3, "wc8", X("World Cup 2026 · the elite 8", "Mundial 2026 · el 8 de élite"),
-                           X(f"Vitinha plus the four best-rated eights of the tournament (overall rating, 400+ min), against all {f0(n8,'wc pool8')} players used in the role (270+ min)",
-                             f"Vitinha y los cuatro 8 mejor puntuados del torneo (nota global, 400+ min), frente a los {f0(n8,'wc pool8')} jugadores usados en el rol (270+ min)"),
+                           X(f"Vitinha and the four best eights of the World Cup. Each wheel compares the player with the {f0(n8,'wc pool8')} who played as an 8 in the tournament (270+ min)",
+                             f"Vitinha y los cuatro mejores 8 del Mundial. Cada rueda compara al jugador con los {f0(n8,'wc pool8')} que jugaron de 8 en el torneo (270+ min)"),
                            read_notes(), "", 8))
     n100 = rec("100", "web: opta top-100 leagues via wakingthered 2026-11-21")
     n15 = rec("15", "web: opta mls outside top-15 via wakingthered 2026-11-21")
@@ -295,12 +297,12 @@ def slides_2_to_5():
                  f"<li>Borde rojo = Cavalry; los otros tres, los mejores de la liga (900+ min).</li>"
                  f"<li><b>Nivel de la liga:</b> el Mundial reúne a las mejores selecciones; la CPL no figura entre las {n100} mejores ligas del ranking de Opta (la MLS salió del Top {n15}).</li>")
     out.append(wheel_slide(4, "cpl6", X("CPL 2026 · Cavalry's 6s vs the best", "CPL 2026 · los 6 de Cavalry vs los mejores"),
-                           X(f"Cavalry's two sixes and the three best sixes of the CPL, ranked only against the {f0(c6,'cpl pool6')} CPL players of the role (900+ min)",
-                             f"Los dos 6 de Cavalry y los tres mejores 6 de la CPL, comparados solo con los {f0(c6,'cpl pool6')} jugadores de la CPL en el rol (900+ min)"),
+                           X(f"Cavalry's two sixes and the three best sixes of the CPL. Each wheel compares the player only with the {f0(c6,'cpl pool6')} who played as a 6 in the CPL (900+ min)",
+                             f"Los dos 6 de Cavalry y los tres mejores 6 de la CPL. Cada rueda compara al jugador solo con los {f0(c6,'cpl pool6')} que jugaron de 6 en la CPL (900+ min)"),
                            read_notes(note_cpl), "", 6))
     out.append(wheel_slide(5, "cpl8", X("CPL 2026 · Cavalry's 8s vs the best", "CPL 2026 · los 8 de Cavalry vs los mejores"),
-                           X(f"Cavalry's two eights and the three best eights of the CPL, ranked only against the {f0(c8,'cpl pool8')} CPL players of the role (900+ min)",
-                             f"Los dos 8 de Cavalry y los tres mejores 8 de la CPL, comparados solo con los {f0(c8,'cpl pool8')} jugadores de la CPL en el rol (900+ min)"),
+                           X(f"Cavalry's two eights and the three best eights of the CPL. Each wheel compares the player only with the {f0(c8,'cpl pool8')} who played as an 8 in the CPL (900+ min)",
+                             f"Los dos 8 de Cavalry y los tres mejores 8 de la CPL. Cada rueda compara al jugador solo con los {f0(c8,'cpl pool8')} que jugaron de 8 en la CPL (900+ min)"),
                            read_notes(note_cpl), "", 8))
     return out
 
@@ -386,14 +388,20 @@ def profile_slide(num, role, keys):
         okon = float(sc[("wc", 8)][sc[("wc", 8)]["id"] == 366509]["mins"].iloc[0])
         excl = X(f"; Ime Okon left out ({f0(okon, 'okon mins')} min only)", f"; sin Ime Okon (solo {f0(okon, 'okon mins')} min)")
     ftr = X(
-        f"Distance from the centre line = how far the player is from the elite level (player ÷ elite average × 100; ball losses: elite ÷ player), capped at 200. "
-        f"Elite = {elite_desc} with 400+ min{excl}. ◆ = average of the three best CPL players of the role. ⚠ = under 800 min. xG/xA and progressive carries are left out (unreliable in this feed). "
-        f"League level: Opta Power Rankings, via Waking The Red (21 Nov 2026).",
-        f"Distancia a la línea central = cuánto le falta o le sobra al jugador frente al nivel de la élite (jugador ÷ promedio de la élite × 100; pérdidas de balón: élite ÷ jugador), con tope en 200. "
-        f"Élite = {elite_desc} con 400+ min{excl}. ◆ = promedio de los tres mejores de la CPL en el rol. ⚠ = menos de 800 min. xG/xA y conducciones progresivas excluidos (poco fiables en este feed). "
-        f"Nivel de las ligas: Opta Power Rankings, vía Waking The Red (21-nov-2026).")
+        f"How to read it: the black centre line is the elite level (100). A bar to the left means the player falls short of it (50 = half of what the elite does); to the right, the player beats it (200 = double). "
+        f"For ball losses, fewer is better, so the bar is flipped. Elite = {elite_desc}, 400+ min{excl}. ◆ = average of the three best CPL players of the role. ⚠ = under 800 min. "
+        f"xG/xA and progressive carries are left out (unreliable in this feed). League level: Opta Power Rankings, via Waking The Red (21 Nov 2026).",
+        f"Cómo se lee: la línea negra del centro es el nivel de la élite (100). Barra a la izquierda = al jugador le falta (50 = la mitad de lo que hace la élite); a la derecha = la supera (200 = el doble). "
+        f"En pérdidas de balón, menos es mejor, por eso la barra va al revés. Élite = {elite_desc}, 400+ min{excl}. ◆ = promedio de los tres mejores de la CPL en el rol. ⚠ = menos de 800 min. "
+        f"xG/xA y conducciones progresivas excluidos (poco fiables en este feed). Nivel de las ligas: Opta Power Rankings, vía Waking The Red (21-nov-2026).")
+    for v in ("50", "200"):
+        rec(v, "explanatory example for the bars: 50 = half, 200 = double")
     title = X(f"Position profile of the {role}: World Cup elite vs Cavalry", f"Perfil de posición del {role}: élite del Mundial vs Cavalry")
-    sub = ('<div class="sub keyline">' + X("◀ below the elite", "◀ por debajo de la élite") + '<i class="c0">' + X("100 = elite level at the World Cup", "100 = nivel de la élite del Mundial")
+    n_el, n_ex, rl = f0(len(el), "elite n"), f0(len(el) - 1, "elite n extra"), f0(role, "role")
+    vs = ('<div class="sub vsline">' + X(
+        f"Cavalry's {rl}s are measured against the average of {n_el} World Cup references: {anchor} and the tournament's {n_ex} best {rl}s. 100 = matching those {n_el}.",
+        f"Los {rl} de Cavalry se miden contra el promedio de {n_el} referentes del Mundial: {anchor} y los {n_ex} mejores {rl} del torneo. 100 = igualar a esos {n_el}.") + '</div>')
+    sub = vs + ('<div class="sub keyline">' + X("◀ below the elite", "◀ por debajo de la élite") + '<i class="c0">' + X("100 = elite level at the World Cup", "100 = nivel de la élite del Mundial")
            + '</i>' + X("better than the elite ▶", "mejor que la élite ▶") + '<u class="dm"></u>' + X("the CPL's three best players", "los tres mejores de la CPL") + '</div>')
     return frame(num, title, body, "s45", extra=strip, ftr=ftr, sub=sub)
 
