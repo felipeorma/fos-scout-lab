@@ -184,25 +184,37 @@ def slide1():
     r6 = prow(sc[("wc", 6)], WC["rodri"])
     r8 = prow(sc[("wc", 8)], WC["vitinha"])
     corners = "".join(f'<span><i class="dot" style="background:{CORNER_COLOR[c]}"></i>{CL[c]}</span>' for c in CORNERS)
-    rows_def = [("passes", "per90", False), ("pass_pct", "pct", False), ("prog_passes", "per90", False),
-                ("recoveries", "per90", False), ("losses", "per90", True), ("poss_involved_pct", "pct", False)]
+    HL = pd.read_csv(os.path.join(D, "fifa_elite_headline.csv")).set_index("player")
+    PH = pd.read_csv(os.path.join(D, "fifa_elite_physical.csv")).set_index("player")
+
+    def fifa90(nm, col, mins):
+        return float(HL.loc[nm, col]) / float(mins) * 90
+
+    ra, rb = r6["mins"], r8["mins"]
+    rows_def = [  # FIFA figures (post-match reports): the same numbers as in the World Cup material
+        (X("Passing volume", "Cantidad de pases"), fifa90("Rodri", "pass_att", ra), fifa90("Vitinha", "pass_att", rb), ""),
+        (X("Pass accuracy %", "Acierto de pase %"), float(HL.loc["Rodri", "pass_pct"]), float(HL.loc["Vitinha", "pass_pct"]), "%"),
+        (X("Line-breaking passes", "Pases que rompen líneas"), fifa90("Rodri", "line_break_comp", ra), fifa90("Vitinha", "line_break_comp", rb), ""),
+        (X("Tackles won", "Entradas ganadas"), fifa90("Rodri", "tackles_won", ra), fifa90("Vitinha", "tackles_won", rb), ""),
+        (X("Interceptions", "Intercepciones"), fifa90("Rodri", "interceptions", ra), fifa90("Vitinha", "interceptions", rb), ""),
+        (X("Distance covered (km)", "Distancia recorrida (km)"), float(PH.loc["Rodri", "dist_km_per90"]), float(PH.loc["Vitinha", "dist_km_per90"]), ""),
+    ]
     rows = ""
-    for k, kind, lower in rows_def:
-        va, vb = V(r6, k), V(r8, k)
+    for lab, va, vb, suf in rows_def:
         mx = max(va, vb)
         wa, wb = va / mx * 100, vb / mx * 100
-        a_wins = (va < vb) if lower else (va > vb)
-        sa = f1(va, "duel rodri " + k) + ("%" if kind == "pct" else "")
-        sb = f1(vb, "duel vitinha " + k) + ("%" if kind == "pct" else "")
+        a_wins = va > vb
+        sa = f1(va, "duel rodri fifa " + lab) + suf
+        sb = f1(vb, "duel vitinha fifa " + lab) + suf
         rows += (f'<div class="dr"><b class="v a">{sa}</b><span class="bw a"><i class="{"win" if a_wins else "lose"}" style="width:{wa:.1f}%"></i></span>'
-                 f'<span class="dl">{LABEL[LANG][k]}</span><span class="bw b"><i class="{"lose" if a_wins else "win"}" style="width:{wb:.1f}%"></i></span><b class="v b">{sb}</b></div>')
+                 f'<span class="dl">{lab}</span><span class="bw b"><i class="{"lose" if a_wins else "win"}" style="width:{wb:.1f}%"></i></span><b class="v b">{sb}</b></div>')
     def side(cls, num, name, nat, key, row, role):
         warn = " ⚠" if row["mins"] < 800 else ""
         return (f'<div class="pl {cls}"><div class="ghost">{num}</div><div class="ph">{avatar(name, "pic")}</div>'
                 f'<div class="pn">{name}</div><div class="pm">{logo(FLAG[name], "lg")}{X("No.", "N.º")} {role} · {NATION[LANG][name]} · '
                 f'{f0(row["mins"], key + " mins")} min{warn}</div></div>')
-    note = X("Different roles (6 vs 8): World Cup 2026 data per 90 minutes. Longer bar = better; for ball losses, the lower one wins. ⚠ = under 800 min.",
-             "Roles distintos (6 vs 8): datos del Mundial 2026 cada 90 minutos. Barra más larga = mejor; en pérdidas de balón gana el valor más bajo. ⚠ = menos de 800 min.")
+    note = X("Different roles (6 vs 8): FIFA World Cup 2026 match-report data per 90 minutes. Longer bar = more. ⚠ = under 800 min.",
+             "Roles distintos (6 vs 8): datos de los informes de partido de FIFA del Mundial 2026 cada 90 minutos. Barra más larga = más. ⚠ = menos de 800 min.")
     return f"""<section class="slide cover dark">
 <div class="hdr"><span><b>{X("Task 9", "Tarea 9")}</b> · {X("Positional play", "Juego de posición")}</span><span>{HDR_R.format(n=1)}</span></div>
 <div class="kicker">{X("Canada Soccer Pro Diploma · Task 9", "Pro Diploma Canada Soccer · Tarea 9")}</div>
@@ -216,15 +228,14 @@ def slide1():
 {side("a", 6, "Rodri", "Spain", "cover rodri", r6, 6)}<div class="vs">VS</div>{side("b", 8, "Vitinha", "Portugal", "cover vitinha", r8, 8)}
 <div class="dstats">{rows}<div class="dnote">{note}</div></div>
 <div class="cav"><span>Cavalry FC<br>CPL 2026</span></div>
-<div class="ftr"><span>{X("Data: SmrtStats / StatsConnect — FIFA World Cup 2026 and Canadian Premier League 2026 (incl. playoffs).", "Datos: SmrtStats / StatsConnect — Copa del Mundo FIFA 2026 y Canadian Premier League 2026 (con playoffs).")}</span><span></span></div>
+<div class="ftr"><span>{X("Data: FIFA Training Centre match reports (World Cup 2026); SmrtStats / StatsConnect for the comparison with Canadian Premier League 2026 (incl. playoffs).", "Datos: informes de partido del Centro de Entrenamiento de FIFA (Mundial 2026); SmrtStats / StatsConnect para la comparación con la Canadian Premier League 2026 (con playoffs).")}</span><span></span></div>
 </section>"""
 
 
 # ======================================================================================
 # Slides 2-5 — wheel comparisons (World Cup elite / CPL best)
 # ======================================================================================
-_fk = pd.read_csv(os.path.join(D, "fifa_checks.csv"))
-RODRI_KM_VAL = float(_fk[_fk["check"].str.startswith("Rodri total distance")]["fifa"].iloc[0])  # FIFA post-match reports, 6 matches to the quarter-finals
+_hl = pd.read_csv(os.path.join(D, "fifa_elite_headline.csv")).set_index("player")  # FIFA post-match reports, all of each player's matches
 SETS = charts.wheel_sets()
 CLUB_LOGO = {"Cavalry FC": "cavalry", "HFX Wanderers FC": "hfx_wanderers", "Pacific FC": "pacific"}
 CAB = X({"technical": "Tec", "physical": "Phy", "mental": "Men", "social": "Con"},
@@ -281,11 +292,15 @@ def read_notes(extra=""):
 def slides_2_to_5():
     n6, n8 = len(sc[("wc", 6)]), len(sc[("wc", 8)])
     c6, c8 = len(sc[("cpl", 6)]), len(sc[("cpl", 8)])
-    km = f1(RODRI_KM_VAL, "fifa rodri km to the quarter-finals")
-    physical = X(f"<li><b>Physical, from tracking data:</b> Rodri covered {km} km in the six matches up to the quarter-finals*.</li>",
-                 f"<li><b>Físico, con datos de seguimiento:</b> Rodri recorrió {km} km en los seis partidos hasta cuartos de final*.</li>")
-    star = X(" *Distance: FIFA tracking data (post-match summary reports of the six matches to the quarter-finals); it equals the 71.17 km published by Marathon Handbook.",
-             " *Distancia: datos de tracking de FIFA (informes de resumen de los seis partidos hasta cuartos); coincide con los 71,17 km publicados por Marathon Handbook.")
+    hr = _hl.loc["Rodri"]
+    fa, fc, fp, ft_, fk_ = (f0(hr["pass_att"], "fifa rodri pass att"), f0(hr["pass_comp"], "fifa rodri pass comp"), f1(hr["pass_pct"], "fifa rodri pass pct"),
+                            f0(hr["tackles_won"], "fifa rodri tackles won"), f1(hr["total_km"], "fifa rodri km"))
+    physical = X(f"<li><b>Rodri in FIFA's match reports (8 matches):</b> {fa} passes attempted, {fc} completed ({fp}%), {ft_} tackles won and {fk_} km covered*.</li>",
+                 f"<li><b>Rodri en los informes de FIFA (8 partidos):</b> {fa} pases intentados, {fc} completados ({fp}%), {ft_} entradas ganadas y {fk_} km recorridos*.</li>")
+    gaps_ = (_hl["pass_pct"] - _hl["smrt_pass_pct"])
+    assert gaps_.min() > 2 and gaps_.max() < 8
+    star = X(f" *FIFA post-match summary reports. FIFA counts completed passes more generously than SmrtStats (Rodri {fp}% against {f1(float(hr['smrt_pass_pct']), 'smrtstats rodri pass pct')}%; across the nine elite players the difference is {f1(gaps_.min(), 'fifa-smrt gap min')}–{f1(gaps_.max(), 'fifa-smrt gap max')} points), so every comparison with Cavalry uses SmrtStats on both sides.",
+             f" *Informes de resumen de partido de FIFA. FIFA cuenta los pases completados de forma más generosa que SmrtStats (Rodri {fp}% frente a {f1(float(hr['smrt_pass_pct']), 'smrtstats rodri pass pct')}%; en los nueve jugadores de élite la diferencia es de {f1(gaps_.min(), 'fifa-smrt gap min')}–{f1(gaps_.max(), 'fifa-smrt gap max')} puntos), por eso toda comparación con Cavalry usa SmrtStats en los dos lados.")
     sel = lambda role, k: X(f"Rodri/Vitinha plus the {k} best by composite (400+ min)", f"Rodri/Vitinha más los {k} mejores por índice compuesto (400+ min)")  # noqa: E731
     out = []
     out.append(wheel_slide(2, "wc6", X("World Cup 2026 · the elite 6", "Mundial 2026 · el 6 de élite"),
@@ -548,8 +563,7 @@ def slide_physical(num):
     S = "fifa physical"
     ph = pd.read_csv(os.path.join(D, "fifa_elite_physical.csv")).set_index("player")
     scp = pd.read_csv(os.path.join(D, "sc_cavalry_physical.csv")).set_index("key")
-    ck = pd.read_csv(os.path.join(D, "fifa_checks.csv"))
-    rodri_km = float(ck[ck["check"].str.startswith("Rodri total distance")]["fifa"].iloc[0])
+    rodri_km = float(pd.read_csv(os.path.join(D, "fifa_elite_headline.csv")).set_index("player").loc["Rodri", "total_km"])
     head = "".join(f'<div class="tc"><b>{X(c[5], c[6])}</b><i>{X(c[7], c[8])}</i></div>' for c in PCOLS)
 
     def cells(vals_, tag):
@@ -579,19 +593,19 @@ def slide_physical(num):
 
     d, f = ph["dist_km_per90"], ph["fast_m_per90"]
     cd, cf = scp["dist_km_per90"], scp["fast_m_per90"]
-    assert d.idxmin() == "Leandro Paredes" and d.idxmax() == "Pedri" and abs(rodri_km - 71.17) < 0.01
+    assert d.idxmin() == "Leandro Paredes" and d.idxmax() == "Pedri" and abs(rodri_km - 96.2) < 0.05
     assert cd.idxmax() == "camargo" and cd["camargo"] > d.max() and cf["camargo"] > f.max()
     assert all(cd[k] <= d.max() for k in ("kobza", "baldisimo", "paton")) and all(cf[k] <= f.max() for k in ("kobza", "baldisimo", "paton"))
     assert cf[["kobza", "baldisimo"]].max() < ph.loc[["Rodri", "Leandro Paredes", "Joshua Kimmich", "Sander Berge", "Granit Xhaka"], "fast_m_per90"].max() + 1
     notes = X(
         f'<div class="tn"><h4>What the World Cup asks for</h4><p>The elite 6s and 8s cover between {f1(d.min(), S)} km (Paredes) and {f1(d.max(), S)} km (Pedri) per 90 minutes, '
-        f'{f0(f.min(), S)}–{f0(f.max(), S)} m of it above 20 km/h. Rodri covered {f1(rodri_km, S)} km in the six matches up to the quarter-finals, about {f1(rodri_km / 6, S)} km per match.</p></div>'
+        f'{f0(f.min(), S)}–{f0(f.max(), S)} m of it above 20 km/h. Rodri covered {f1(rodri_km, S)} km in his eight matches, about {f1(rodri_km / 8, S)} km per match.</p></div>'
         f'<div class="tn"><h4>Physically, Cavalry is at the same level</h4><p>Its four players cover {f1(cd.min(), S)}–{f1(cd.max(), S)} km per 90 and {f0(cf.min(), S)}–{f0(cf.max(), S)} m above 20 km/h. '
         f'Kobza, Baldisimo and Paton are inside the elite range; Camargo ({f1(cd["camargo"], S)} km, {f0(cf["camargo"], S)} m) is above it. The physical side does not look like the gap.</p></div>'
         f'<div class="tn limit"><h4>Two providers: read it as an order of magnitude</h4><p>The elite is measured by FIFA, Cavalry by SkillCorner. The speed thresholds are the same, but no player is measured by both, so they cannot be calibrated against each other. '
         f'Sprint counts and top speed are not compared (each provider defines them differently), and Cavalry\'s figures cover only the matches SkillCorner measured.</p></div>',
         f'<div class="tn"><h4>Qué exige el Mundial</h4><p>Los 6 y 8 de élite recorren entre {f1(d.min(), S)} km (Paredes) y {f1(d.max(), S)} km (Pedri) por 90 minutos, '
-        f'{f0(f.min(), S)}–{f0(f.max(), S)} m de ellos a más de 20 km/h. Rodri recorrió {f1(rodri_km, S)} km en los seis partidos hasta cuartos de final, unos {f1(rodri_km / 6, S)} km por partido.</p></div>'
+        f'{f0(f.min(), S)}–{f0(f.max(), S)} m de ellos a más de 20 km/h. Rodri recorrió {f1(rodri_km, S)} km en sus ocho partidos, unos {f1(rodri_km / 8, S)} km por partido.</p></div>'
         f'<div class="tn"><h4>Físicamente, Cavalry está al mismo nivel</h4><p>Sus cuatro jugadores recorren {f1(cd.min(), S)}–{f1(cd.max(), S)} km por 90 y {f0(cf.min(), S)}–{f0(cf.max(), S)} m a más de 20 km/h. '
         f'Kobza, Baldisimo y Paton están dentro del rango de la élite; Camargo ({f1(cd["camargo"], S)} km, {f0(cf["camargo"], S)} m) por encima. El físico no parece ser la brecha.</p></div>'
         f'<div class="tn limit"><h4>Dos proveedores: leerlo como orden de magnitud</h4><p>La élite la mide FIFA y Cavalry, SkillCorner. Los umbrales de velocidad son los mismos, pero ningún jugador está medido por ambos y no se pueden calibrar entre sí. '
@@ -599,10 +613,10 @@ def slide_physical(num):
     body = ('<div class="content tbody sbbody sb2 ph2">' + panel(6, X("The 6s", "Los 6")) + panel(8, X("The 8s", "Los 8")) + f'</div><div class="tnotes sbnotes">{notes}</div>')
     ftr = X("Source: elite = FIFA Training Centre post-match summary reports (player tracking), all the matches of each player's team at the 2026 World Cup; per 90 = tracked total ÷ minutes played (SmrtStats) × 90. "
             "Cavalry = SkillCorner physical data, CPL 2026, per 90 minutes over the matches SkillCorner tracked (players identified by name, club and age). High-speed distance = distance above 20 km/h (FIFA zones 4 and 5; SkillCorner high-speed running plus sprinting). "
-            "Berge appears in both groups. Rodri's distance to the quarter-finals equals the 71.17 km published by Marathon Handbook.",
+            "Berge appears in both groups.",
             "Fuente: élite = informes de resumen de partido del Centro de Entrenamiento de FIFA (tracking de jugadores), todos los partidos de la selección de cada jugador en el Mundial 2026; por 90 = total medido ÷ minutos jugados (SmrtStats) × 90. "
             "Cavalry = datos físicos de SkillCorner, CPL 2026, por 90 minutos en los partidos que SkillCorner midió (jugadores identificados por nombre, club y edad). Distancia a alta velocidad = distancia a más de 20 km/h (zonas 4 y 5 de FIFA; carrera de alta velocidad más sprint en SkillCorner). "
-            "Berge aparece en los dos grupos. La distancia de Rodri hasta cuartos coincide con los 71,17 km publicados por Marathon Handbook.")
+            "Berge aparece en los dos grupos.")
     return frame(num, X("The physical side: the elite and Cavalry", "El físico: la élite y Cavalry"), body, "s7team", ftr=ftr,
                  sub='<div class="sub">' + X("Same speed thresholds, two tracking providers: FIFA for the elite, SkillCorner for Cavalry", "Mismos umbrales de velocidad, dos proveedores de tracking: FIFA para la élite, SkillCorner para Cavalry") + "</div>")
 
@@ -924,7 +938,6 @@ def slide8(num):
 
 def main():
     rec("22", "players on the pitch (FIFA tracks all of them)")
-    rec(fmt(71.17, 2), "web: marathonhandbook 71.17 km (equals the FIFA sum, see fifa_checks.csv)")
     n = [5]
 
     def nxt():

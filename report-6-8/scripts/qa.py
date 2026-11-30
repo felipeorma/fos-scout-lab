@@ -418,5 +418,65 @@ for key, p in CAVALRY.items():
 print(f"  4 Cavalry players: club, age (SmrtStats vs birth date), distance and high-speed distance recomputed from the raw response and found on the slide: {nbad} problems")
 bad += nbad
 
+print("\n== 9. FIFA headline figures (cover, slide 2, slide 7): integrity and match with the World Cup material")
+acts9 = rd("fifa_player_actions.csv")
+phys9 = rd("fifa_player_physical.csv")
+nbad = 0
+# the passes printed in each report ('Total Passes (Complete)') vs the sum of the players' rows
+pdfs9 = sorted(glob.glob(os.path.join(D, "fifa", "PMSR-*.pdf")))
+tp_bad = 0
+for pdf in pdfs9:
+    m = re.search(r"PMSR-(M\d+)", pdf).group(1)
+    t = subprocess.run(["pdftotext", "-f", "3", "-l", "3", "-layout", pdf, "-"], capture_output=True, text=True).stdout
+    mm = re.search(r"(\d+)\s*\((\d+)\)\s+Total Passes \(Complete\)\s+(\d+)\s*\((\d+)\)", t)
+    order = []
+    for r in phys9:
+        if r["match"] == m and r["team"] not in order:
+            order.append(r["team"])
+    if not mm or len(order) != 2:
+        tp_bad += 1
+        continue
+    for tm, (pa, pc) in zip(order, ((int(mm.group(1)), int(mm.group(2))), (int(mm.group(3)), int(mm.group(4))))):
+        rows_ = [r for r in acts9 if r["match"] == m and r["team"] == tm]
+        if sum(int(r["pass_att"]) for r in rows_) != pa or sum(int(r["pass_comp"]) for r in rows_) != pc:
+            tp_bad += 1
+            print("  TEAM PASSES", m, tm, sum(int(r["pass_att"]) for r in rows_), pa, sum(int(r["pass_comp"]) for r in rows_), pc)
+print(f"  passes printed per team in each report vs the sum of the parsed players ({len(pdfs9) * 2} team-matches): {tp_bad} differences")
+nbad += tp_bad
+hl = {r["player"]: r for r in rd("fifa_elite_headline.csv")}
+# Rodri: the figures quoted in the World Cup material (passes attempted / completed / %, tackles won, km covered over his eight matches)
+ro = [r for r in acts9 if r["team"] == "Spain" and r["player"] == "RODRI"]
+rk_ = sum(num(r["total_m"]) for r in phys9 if r["team"] == "Spain" and r["player"] == "RODRI") / 1000
+anchor = (sum(int(r["pass_att"]) for r in ro), sum(int(r["pass_comp"]) for r in ro), round(sum(int(r["pass_comp"]) for r in ro) / sum(int(r["pass_att"]) for r in ro) * 100, 1),
+          sum(int(r["tackles_won"]) for r in ro), round(rk_, 1))
+print(f"  Rodri over {len(ro)} matches: {anchor} (material: 799 attempted, 747 completed, 93.5 %, 18 tackles won, 96.2 km)")
+nbad += int(anchor != (799, 747, 93.5, 18, 96.2) or len(ro) != 8)
+for name, (sur, team) in who.items():
+    rr = [r for r in acts9 if r["team"] == team and unicodedata.normalize("NFKD", r["player"]).encode("ascii", "ignore").decode().lower().split()[-1] == sur]
+    pp_ = [r for r in phys9 if r["team"] == team and unicodedata.normalize("NFKD", r["player"]).encode("ascii", "ignore").decode().lower().split()[-1] == sur]
+    exp = {"pass_att": sum(int(r["pass_att"]) for r in rr), "pass_comp": sum(int(r["pass_comp"]) for r in rr), "tackles_won": sum(int(r["tackles_won"]) for r in rr),
+           "interceptions": sum(int(r["interceptions"]) for r in rr), "line_break_comp": sum(int(r["line_break_comp"]) for r in rr), "total_km": sum(num(r["total_m"]) for r in pp_) / 1000}
+    for k, v in exp.items():
+        if abs(v - num(hl[name][k])) > 1e-6:
+            nbad += 1
+            print("  HEADLINE MISMATCH", name, k, v, hl[name][k])
+# the figures shown on the cover and on slide 2
+cover = []
+for nm, mins_ in (("Rodri", mins["Rodri"]), ("Vitinha", mins["Vitinha"])):
+    h = hl[nm]
+    cover += [num(h["pass_att"]) / mins_ * 90, num(h["pass_pct"]), num(h["line_break_comp"]) / mins_ * 90, num(h["tackles_won"]) / mins_ * 90, num(h["interceptions"]) / mins_ * 90]
+    cover.append(num(fe[nm]["dist_km_per90"]))
+for v in cover:
+    if i18n.fmt(v, 1, LANG) not in facts:
+        nbad += 1
+        print("  COVER VALUE NOT RECORDED", v)
+for shown in (i18n.fmt(799, 0, LANG), i18n.fmt(747, 0, LANG), i18n.fmt(93.5, 1, LANG), i18n.fmt(18, 0, LANG), i18n.fmt(96.2, 1, LANG)):
+    if shown not in facts:
+        nbad += 1
+        print("  RODRI FIGURE NOT RECORDED", shown)
+gaps_ = [num(hl[n]["pass_pct"]) - num(hl[n]["smrt_pass_pct"]) for n in hl]
+print(f"  FIFA minus SmrtStats pass completion, nine elite players: {min(gaps_):.1f} to {max(gaps_):.1f} points; problems in this section: {nbad}")
+bad += nbad
+
 print("\n" + (f"PROBLEMS: {bad}" if bad else "ALL CHECKS PASSED"))
 sys.exit(1 if bad else 0)

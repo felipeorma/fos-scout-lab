@@ -4,6 +4,7 @@ Input : data/fifa/PMSR-*.pdf  (downloaded from https://www.fifatrainingcentre.co
 Output: data/fifa_team_shape.csv     match, team, kind (in|def), phase, width_m, length_m, line_height_m
         data/fifa_phases.csv         match, team, phase, pct   (share of the match in each phase of play)
         data/fifa_player_physical.csv match, team, shirt, player, total_m, z1_m..z5_m, hsr, sprints, top_kmh
+        data/fifa_player_actions.csv  match, team, shirt, player, pass_att, pass_comp, line_break_att, line_break_comp, tackles_made, tackles_won, blocks, interceptions
 Line height = distance from the own goal line to the rearmost line of the team; length = rearmost to front line; width = widest point.
 (Read from the diagrams: the three labels of each panel, left to right, are length, width, line height; every row is checked below.)
 Run: python3 -I scripts/fifa_parse.py
@@ -62,7 +63,7 @@ def shape_page(pdf, p, kind, match, rows, problems):
 
 
 def main():
-    shape, phases, phys, problems = [], [], [], []
+    shape, phases, phys, acts, problems = [], [], [], {}, []
     for pdf in sorted(glob.glob(os.path.join(D, "fifa", "PMSR-*.pdf"))):
         match = re.search(r"PMSR-(M\d+)", os.path.basename(pdf)).group(1)
         n = pages(pdf)
@@ -72,6 +73,20 @@ def main():
                 shape_page(pdf, p, "in", match, shape, problems)
             elif "Defensive Line Height" in t:
                 shape_page(pdf, p, "def", match, shape, problems)
+            elif "In Possession - Distributions" in t:
+                team = team_of_page(words(pdf, p))
+                for line in t.split("\n"):
+                    w = line.split()
+                    if len(w) >= 16 and w[0].isdigit() and all(re.fullmatch(r"\d+%?", x) for x in w[-14:]):
+                        a = acts.setdefault((match, team, w[0], " ".join(w[1:-14])), {})
+                        a.update(pass_att=int(w[-14]), pass_comp=int(w[-13]), line_break_att=int(w[-8]), line_break_comp=int(w[-7]))
+            elif re.search(r"^\s*Out of Possession\s{2,}", t, flags=re.M):
+                team = team_of_page(words(pdf, p))
+                for line in t.split("\n"):
+                    w = line.split()
+                    if len(w) >= 16 and w[0].isdigit() and re.fullmatch(r"\d+/\d+", w[-14]) and all(re.fullmatch(r"\d+", x) for x in w[-13:]):
+                        a = acts.setdefault((match, team, w[0], " ".join(w[1:-14])), {})
+                        a.update(tackles_made=int(w[-14].split("/")[0]), tackles_won=int(w[-14].split("/")[1]), blocks=int(w[-13]), interceptions=int(w[-12]))
             elif re.search(r"Phases of Play", t):
                 head = [l for l in t.split("\n") if "Phases of Play" in l][0]
                 a, b = [s.strip() for s in head.split("Phases of Play")]
@@ -98,7 +113,13 @@ def main():
         w = csv.writer(fh)
         w.writerow(["match", "team", "shirt", "player", "total_m", "z1_m", "z2_m", "z3_m", "z4_m", "z5_m", "hsr", "sprints", "top_kmh"])
         w.writerows(phys)
-    print(f"shape rows {len(shape)}, phase rows {len(phases)}, player rows {len(phys)}, problems {len(problems)}")
+    cols = ["pass_att", "pass_comp", "line_break_att", "line_break_comp", "tackles_made", "tackles_won", "blocks", "interceptions"]
+    with open(os.path.join(D, "fifa_player_actions.csv"), "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["match", "team", "shirt", "player"] + cols)
+        for (m, t, sh, nm), v in sorted(acts.items()):
+            w.writerow([m, t, sh, nm] + [v.get(c, "") for c in cols])
+    print(f"shape rows {len(shape)}, phase rows {len(phases)}, player rows {len(phys)}, player-action rows {len(acts)}, problems {len(problems)}")
     for x in problems[:40]:
         print("  ", x)
     return 1 if problems else 0

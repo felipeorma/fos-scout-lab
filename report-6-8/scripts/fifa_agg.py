@@ -3,6 +3,8 @@
 Output: data/fifa_team_style.csv      per national team (match-average): share of the match in high / mid / low block, mid-block length / width /
                                        line height, line height of the rearmost line when attacking in the final third
         data/fifa_elite_physical.csv  per elite player: matches, minutes (SmrtStats), distance / high-speed distance / sprints per 90, top speed
+        data/fifa_elite_headline.csv  per elite player over all his matches: passes attempted / completed, line breaks, tackles, blocks, interceptions, distance,
+                                       next to the SmrtStats pass figures (to show where the two providers differ)
         data/fifa_checks.csv          cross-checks (match counts vs SmrtStats, Rodri distance to the quarter-finals vs the 71.17 km published elsewhere)
 Run: python3 -I scripts/fifa_agg.py
 """
@@ -55,6 +57,19 @@ def build():
                      "top_kmh": d["top_kmh"].max()})
         checks.append({"check": f"{name}: matches in FIFA reports vs SmrtStats", "fifa": len(d), "other": int(meta["matches"])})
     pd.DataFrame(rows).to_csv(os.path.join(D, "fifa_elite_physical.csv"), index=False)
+    acts = pd.read_csv(os.path.join(D, "fifa_player_actions.csv"))
+    acts = acts[acts["team"].isin(TEAMS)].assign(n=lambda x: x["player"].map(norm))
+    head = []
+    for name, (sur, team) in ELITE.items():
+        a = acts[(acts["team"] == team) & (acts["n"].str.split().str[-1] == sur)]
+        d = pp[(pp["team"] == team) & (pp["n"].str.split().str[-1] == sur)]
+        meta = pool[pool["name"] == name].iloc[0]
+        assert not a[["pass_att", "pass_comp", "tackles_made", "tackles_won", "blocks", "interceptions"]].isna().any().any(), name
+        head.append({"player": name, "team": team, "matches": len(a), "pass_att": a["pass_att"].sum(), "pass_comp": a["pass_comp"].sum(),
+                     "pass_pct": a["pass_comp"].sum() / a["pass_att"].sum() * 100, "line_break_att": a["line_break_att"].sum(), "line_break_comp": a["line_break_comp"].sum(),
+                     "tackles_made": a["tackles_made"].sum(), "tackles_won": a["tackles_won"].sum(), "blocks": a["blocks"].sum(), "interceptions": a["interceptions"].sum(),
+                     "total_km": d["total_m"].sum() / 1000, "smrt_passes": float(meta["passes"]), "smrt_pass_pct": float(meta["pass_pct"])})
+    pd.DataFrame(head).to_csv(os.path.join(D, "fifa_elite_headline.csv"), index=False)
     raw = pd.read_csv(os.path.join(D, "raw_team_style.csv")).set_index("team")["matches"]
     for t in TEAMS:
         checks.append({"check": f"{t}: matches in FIFA reports vs SmrtStats team matches", "fifa": int(out.loc[t, "matches"]), "other": int(raw[t])})
