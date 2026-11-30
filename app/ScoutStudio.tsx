@@ -8,6 +8,7 @@ import { RunsPage } from "./RunsPage";
 import { RankingPage } from "./RankingPage";
 import { VisualesPage } from "./VisualesPage";
 import { AparienciaPanel } from "./AparienciaPanel";
+import { TIPOGRAFIA_PREDETERMINADA, TIPOGRAFIAS, variablesDeTipografia } from "@/lib/tipografias";
 import { EstiloPage } from "./EstiloPage";
 import { BlueprintsPage } from "./BlueprintsPage";
 import { SnapshotPage } from "./SnapshotPage";
@@ -333,6 +334,18 @@ export default function ScoutStudio() {
   const [reportTheme, setReportTheme] = useState<ReportTheme>(DEFAULT_REPORT_THEME);
   const [reportThemeLoaded, setReportThemeLoaded] = useState(false);
   const [aparienciaAbierta, setAparienciaAbierta] = useState(false);
+  const [tipografia, setTipografia] = useState(TIPOGRAFIA_PREDETERMINADA);
+  // La tipografía vive en <body>: se recuerda entre sesiones y se aplica a interfaz, hoja e impresión.
+  useEffect(() => {
+    try { const guardada = window.localStorage.getItem("fos-scout-tipografia"); if (guardada && TIPOGRAFIAS.some((x) => x.id === guardada)) setTipografia(guardada); } catch { /* opcional */ }
+  }, []);
+  useEffect(() => {
+    const raiz = document.body; // next/font define sus variables en <body>: las de aquí tienen que ir al mismo nivel para ganarles
+    const todas = ["--font-ui", "--font-barlow", "--font-oswald", "--font-barlow-condensed"];
+    todas.forEach((nombre) => raiz.style.removeProperty(nombre));
+    Object.entries(variablesDeTipografia(tipografia)).forEach(([nombre, valor]) => raiz.style.setProperty(nombre, valor));
+    try { window.localStorage.setItem("fos-scout-tipografia", tipografia); } catch { /* opcional */ }
+  }, [tipografia]);
   // Los colores de grupo (radar, barras, leyenda) siguen la gama del tema; se fijan antes de dibujar la hoja.
   aplicarPaletaDeGrupos(gruposDeTema(reportTheme));
   const [, setSelectedTeam] = useState("");
@@ -2396,7 +2409,7 @@ export default function ScoutStudio() {
             <input ref={reportInputRef} type="file" accept=".xlsx,.xls,.csv" multiple hidden onChange={(event) => { if (event.target.files) void onReportFiles(event.target.files); event.target.value = ""; }} />
 
             {aparienciaAbierta && <AparienciaPanel tema={tema} onTema={cambiarTema} reportTheme={reportTheme} onReportTheme={setReportTheme}
-              radarColorMode={radarColorMode} onRadarColorMode={setRadarColorMode} onCerrar={() => setAparienciaAbierta(false)} />}
+              radarColorMode={radarColorMode} onRadarColorMode={setRadarColorMode} tipografia={tipografia} onTipografia={setTipografia} onCerrar={() => setAparienciaAbierta(false)} />}
             {apiDialogOpen && <div className="print-dialog-overlay" role="dialog" aria-modal="true" aria-label={t("Conectar plataformas de datos")} onClick={() => setApiDialogOpen(false)}>
                 <div className="print-dialog api-dialog" onClick={(event) => event.stopPropagation()}>
                   <h3>{t("Conectar plataformas de datos")}</h3>

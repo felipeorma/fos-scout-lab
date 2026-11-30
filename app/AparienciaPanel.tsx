@@ -5,6 +5,7 @@ import { BLANCO, CAVALRY_CLARO, CLIENT_THEMES, NEGRO, REPORT_THEMES, type Report
 import { contraste, temaPersonalizado } from "@/lib/temaPersonalizado";
 import { t } from "@/lib/i18n";
 import { Check, X } from "./Icons";
+import { TIPOGRAFIAS } from "@/lib/tipografias";
 
 /**
  * Apariencia: todo lo que cambia cómo se ve la plataforma y la hoja, en un solo sitio.
@@ -26,7 +27,7 @@ const GRUPOS: Array<{ titulo: string; nombres: string[] }> = [
   { titulo: "Clásicos", nombres: ["Ficha 01", "Noche", "Arena", "Editorial", "Azul"] },
 ];
 const EFECTOS: Array<{ id: NonNullable<ReportTheme["efecto"]>; nombre: string }> = [
-  { id: "plano", nombre: "Plano" }, { id: "brillo", nombre: "Brillo" }, { id: "aurora", nombre: "Aurora" }, { id: "lavado", nombre: "Lavado" },
+  { id: "plano", nombre: "Plano" }, { id: "brillo", nombre: "Brillo" }, { id: "aurora", nombre: "Aurora" }, { id: "lavado", nombre: "Lavado" }, { id: "radar", nombre: "Radar" },
 ];
 
 function Muestra({ tema }: { tema: ReportTheme }) {
@@ -39,13 +40,15 @@ function Muestra({ tema }: { tema: ReportTheme }) {
   );
 }
 
-export function AparienciaPanel({ tema, onTema, reportTheme, onReportTheme, radarColorMode, onRadarColorMode, onCerrar }: {
+export function AparienciaPanel({ tema, onTema, reportTheme, onReportTheme, radarColorMode, onRadarColorMode, tipografia, onTipografia, onCerrar }: {
   tema: "claro" | "oscuro";
   onTema: (claro: boolean) => void;
   reportTheme: ReportTheme;
   onReportTheme: (tema: ReportTheme) => void;
   radarColorMode: "groups" | "platform";
   onRadarColorMode: (modo: "groups" | "platform") => void;
+  tipografia: string;
+  onTipografia: (id: string) => void;
   onCerrar: () => void;
 }) {
   const [accent, setAccent] = useState(reportTheme.accent);
@@ -59,7 +62,7 @@ export function AparienciaPanel({ tema, onTema, reportTheme, onReportTheme, rada
     const a = cambios.accent ?? accent; const b = cambios.acento2 ?? acento2; const m = cambios.conMezcla ?? conMezcla; const p = cambios.paper ?? paper; const e = cambios.efecto ?? efecto;
     if (cambios.accent !== undefined) setAccent(a); if (cambios.acento2 !== undefined) setAcento2(b); if (cambios.conMezcla !== undefined) setConMezcla(m);
     if (cambios.paper !== undefined) setPaper(p); if (cambios.efecto !== undefined) setEfecto(e);
-    onReportTheme(temaPersonalizado({ accent: a, ...(m ? { acento2: b } : {}), paper: p, oscuro: false, efecto: m || e !== "aurora" ? e : "plano" }) as ReportTheme);
+    onReportTheme(temaPersonalizado({ accent: a, ...(m ? { acento2: b } : {}), paper: p, oscuro: false, efecto: m || (e !== "aurora" && e !== "radar") ? e : "plano" }) as ReportTheme);
   };
 
   const personalizado = reportTheme.name === "Personalizado";
@@ -114,6 +117,20 @@ export function AparienciaPanel({ tema, onTema, reportTheme, onReportTheme, rada
           <div className="ap-vista" aria-live="polite">
             <Muestra tema={reportTheme} />
             <span>{personalizado ? t("Tema a medida") : reportTheme.name} · {t("lectura")} {lectura.toFixed(1)}:1</span>
+          </div>
+        </section>
+
+        <section className="ap-seccion">
+          <h4>{t("Tipografía")}</h4>
+          <p className="ap-nota">{t("Cambia la letra de la interfaz y de la hoja. Los títulos y las cifras usan la segunda letra.")}</p>
+          <div className="ap-fuentes" role="radiogroup" aria-label={t("Tipografía")}>
+            {TIPOGRAFIAS.map((f) => (
+              <button key={f.id} type="button" role="radio" aria-checked={tipografia === f.id} className={tipografia === f.id ? "activo" : undefined} onClick={() => onTipografia(f.id)}>
+                <span className="ap-fuente-muestra" style={f.cuerpo ? { fontFamily: f.cuerpo } : undefined}>Aa <b style={{ fontFamily: f.titulo || "var(--font-oswald)" }}>49</b></span>
+                <span className="ap-fuente-nombre">{t(f.nombre)}</span><small>{t(f.detalle)}</small>
+                {tipografia === f.id && <Check size={14} aria-hidden="true" />}
+              </button>
+            ))}
           </div>
         </section>
 

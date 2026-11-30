@@ -23,7 +23,7 @@ export type ReportTheme = {
   /** Segundo color del acento: con él las mezclas (degradados, halo, aurora) pasan de un color a otro. */
   acento2?: string;
   /** Efecto de color de la hoja: plano (sin nada), brillo (halo del acento) o aurora (manchas de los dos acentos). */
-  efecto?: "plano" | "brillo" | "aurora" | "lavado";
+  efecto?: "plano" | "brillo" | "aurora" | "lavado" | "radar";
   /** Regla de color en el borde superior de la hoja: dos tramos, cada uno de un color a otro (la de la referencia: azul→cian y ámbar→naranja). */
   regla?: [[string, string], [string, string]];
   /** Los seis colores de grupo (finalización…físico); sin ellos, los aprobados de siempre. */
@@ -92,10 +92,10 @@ const SCOUTING: ReportTheme[] = [
 
 /** Hojas con color y mezcla: cada una lleva dos acentos y un efecto. */
 const CON_MEZCLA: ReportTheme[] = [
-  { name: "Neón", canvas: "#06090a", paper: "#0d1213", accent: "#c6ff3d", acento2: "#19e3c1", ink: "#f2fff6", muted: "#9bb3ab", surface: "#141c1d", line: "#223033", dark: "#06090a", oscuro: true, paperTop: "#141c1d", paperBottom: "#0a0f10", faint: "#6c8680", track: "#1d2a2c", efecto: "aurora" },
-  { name: "Pulso", canvas: "#0a0712", paper: "#130e1f", accent: "#a78bfa", acento2: "#f472b6", ink: "#f6f1ff", muted: "#b0a4cc", surface: "#1b1430", line: "#2f2450", dark: "#0a0712", oscuro: true, paperTop: "#1b1430", paperBottom: "#0f0a1a", faint: "#7d6fa3", track: "#2a1f47", efecto: "aurora" },
-  { name: "Océano", canvas: "#060b12", paper: "#0c1520", accent: "#22d3ee", acento2: "#3b82f6", ink: "#eaf6ff", muted: "#9ab4c8", surface: "#122032", line: "#1f3550", dark: "#060b12", oscuro: true, paperTop: "#122032", paperBottom: "#09111b", faint: "#678299", track: "#1a2d45", efecto: "aurora" },
-  { name: "Brasa", canvas: "#0d0805", paper: "#18100b", accent: "#fb923c", acento2: "#ef4444", ink: "#fff4ea", muted: "#c4a994", surface: "#241711", line: "#3a2519", dark: "#0d0805", oscuro: true, paperTop: "#241711", paperBottom: "#120b07", faint: "#8d7260", track: "#33211a", efecto: "brillo" },
+  { name: "Neón", canvas: "#06090a", paper: "#0d1213", accent: "#c6ff3d", acento2: "#19e3c1", ink: "#f2fff6", muted: "#9bb3ab", surface: "#141c1d", line: "#223033", dark: "#06090a", oscuro: true, paperTop: "#141c1d", paperBottom: "#0a0f10", faint: "#6c8680", track: "#1d2a2c", efecto: "radar" },
+  { name: "Pulso", canvas: "#0a0712", paper: "#130e1f", accent: "#a78bfa", acento2: "#f472b6", ink: "#f6f1ff", muted: "#b0a4cc", surface: "#1b1430", line: "#2f2450", dark: "#0a0712", oscuro: true, paperTop: "#1b1430", paperBottom: "#0f0a1a", faint: "#7d6fa3", track: "#2a1f47", efecto: "radar" },
+  { name: "Océano", canvas: "#060b12", paper: "#0c1520", accent: "#22d3ee", acento2: "#3b82f6", ink: "#eaf6ff", muted: "#9ab4c8", surface: "#122032", line: "#1f3550", dark: "#060b12", oscuro: true, paperTop: "#122032", paperBottom: "#09111b", faint: "#678299", track: "#1a2d45", efecto: "radar" },
+  { name: "Brasa", canvas: "#0d0805", paper: "#18100b", accent: "#fb923c", acento2: "#ef4444", ink: "#fff4ea", muted: "#c4a994", surface: "#241711", line: "#3a2519", dark: "#0d0805", oscuro: true, paperTop: "#241711", paperBottom: "#120b07", faint: "#8d7260", track: "#33211a", efecto: "radar" },
   { name: "Esmeralda", canvas: "#e4f1ec", paper: "#ffffff", accent: "#0f9d6e", acento2: "#0ea5e9", ink: "#0d2219", muted: "#5b7468", surface: "#f1f9f6", line: "#d6e9e0", dark: "#0b4d36", efecto: "aurora" },
   { name: "Lavanda", canvas: "#ece8f6", paper: "#ffffff", accent: "#7c3aed", acento2: "#db2777", ink: "#1b1230", muted: "#74698f", surface: "#f6f3fc", line: "#e4ddf3", dark: "#2e1a5e", efecto: "aurora" },
   { name: "Coral", canvas: "#f6e9e4", paper: "#fffdfc", accent: "#f0553d", acento2: "#f59e0b", ink: "#2a1612", muted: "#8a6d65", surface: "#fbf1ed", line: "#f0dcd5", dark: "#4d1d12", efecto: "brillo" },
@@ -153,8 +153,12 @@ export function reportThemeStyle(theme: ReportTheme) {
       theme.regla ? `linear-gradient(90deg, ${theme.regla[0][0]}, ${theme.regla[0][1]} 55%, ${theme.regla[1][0]} 55%, ${theme.regla[1][1]}) top / 100% 3px no-repeat` : "",
       // Lavado de la referencia (#vlbgWash): el acento al 50% arriba y a cero abajo.
       efecto === "lavado" ? `linear-gradient(180deg, color-mix(in srgb, ${theme.accent} ${theme.oscuro ? 30 : 16}%, transparent), transparent 260px)` : "",
-      efecto === "aurora" ? aurora(theme.accent, a2, Boolean(theme.oscuro)) : "",
+      efecto === "aurora" || efecto === "radar" ? aurora(theme.accent, a2, Boolean(theme.oscuro)) : "",
     ].filter(Boolean).join(", ") || nada,
+    // El resplandor del radar, llevado al resto de la hoja: barras con el color de su grupo, el anillo y las cifras.
+    "--report-barra-brillo": efecto === "radar" ? "0 0 10px -1px color-mix(in srgb, var(--metric-group-color, var(--report-accent)) 65%, transparent)" : "none",
+    "--report-anillo-brillo": efecto === "radar" ? `drop-shadow(0 0 9px color-mix(in srgb, ${theme.accent} 60%, transparent))` : "none",
+    "--report-texto-brillo": efecto === "radar" ? `0 0 14px color-mix(in srgb, ${theme.accent} 55%, transparent)` : "none",
     "--report-glow-shadow": efecto === "plano" || efecto === "lavado" ? "none" : `0 0 0 1px color-mix(in srgb, ${theme.accent} 14%, transparent), 0 24px 70px -28px color-mix(in srgb, ${theme.accent} 45%, transparent)`,
     "--report-paper": theme.paper,
     "--report-accent": theme.accent,

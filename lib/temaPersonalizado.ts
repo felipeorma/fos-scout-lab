@@ -14,13 +14,13 @@ export type EntradaDeTema = {
   acento2?: string;
   paper: string;
   oscuro: boolean;
-  efecto?: "plano" | "brillo" | "aurora" | "lavado";
+  efecto?: "plano" | "brillo" | "aurora" | "lavado" | "radar";
   name?: string;
 };
 
 export type TemaCalculado = {
   name: string; canvas: string; paper: string; accent: string; acento2?: string; ink: string; muted: string; surface: string; line: string; dark: string;
-  oscuro?: boolean; paperTop?: string; paperBottom?: string; faint: string; track: string; efecto: "plano" | "brillo" | "aurora" | "lavado";
+  oscuro?: boolean; paperTop?: string; paperBottom?: string; faint: string; track: string; efecto: "plano" | "brillo" | "aurora" | "lavado" | "radar";
 };
 
 const canal = (hex: string, i: number) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);

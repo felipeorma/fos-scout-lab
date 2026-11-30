@@ -72,6 +72,14 @@ const oswald = localFont({
   preload: false,
 });
 
+/* Tipografías elegibles en Apariencia (lib/tipografias.ts): una variable por familia, un archivo por familia. */
+const inter = localFont({ variable: "--font-inter", src: [{ path: "./fonts/inter-var.woff2", weight: "100 900", style: "normal" }], display: "swap", preload: false });
+const sora = localFont({ variable: "--font-sora", src: [{ path: "./fonts/sora-var.woff2", weight: "100 900", style: "normal" }], display: "swap", preload: false });
+const manrope = localFont({ variable: "--font-manrope", src: [{ path: "./fonts/manrope-var.woff2", weight: "100 900", style: "normal" }], display: "swap", preload: false });
+const jakarta = localFont({ variable: "--font-jakarta", src: [{ path: "./fonts/jakarta-var.woff2", weight: "100 900", style: "normal" }], display: "swap", preload: false });
+const spaceGroteskVar = localFont({ variable: "--font-spacegrotesk", src: [{ path: "./fonts/spacegrotesk-var.woff2", weight: "100 900", style: "normal" }], display: "swap", preload: false });
+const bricolage = localFont({ variable: "--font-bricolage", src: [{ path: "./fonts/bricolage-var.woff2", weight: "100 900", style: "normal" }], display: "swap", preload: false });
+
 export const metadata: Metadata = {
   title: "Felipe Ormazabal Scouting | Reportes de scouting · Scouting Reports",
   description: "Genera reportes de jugadores y combina múltiples bases de ligas o temporadas. Build player scouting reports and combine multiple league or season databases.",
@@ -84,7 +92,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es">
-      <body className={`${barlow.variable} ${barlowCondensed.variable} ${archivo.variable} ${oswald.variable} ${geist.variable}`}>
+      <body className={`${barlow.variable} ${barlowCondensed.variable} ${archivo.variable} ${oswald.variable} ${geist.variable} ${inter.variable} ${sora.variable} ${manrope.variable} ${jakarta.variable} ${spaceGroteskVar.variable} ${bricolage.variable}`}>
         {children}
       </body>
     </html>
