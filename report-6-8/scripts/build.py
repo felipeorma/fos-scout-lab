@@ -207,7 +207,7 @@ def slide1():
                        "Qué exigió el Mundial 2026 al pivote y al interior —y dónde están los cuatro mediocampistas de Cavalry FC frente a ese estándar.")}</div>
 <div class="corners">{corners}</div>
 <div class="who">{X("Presented by <b>Tommy Wheeldon</b>", "Presenta: <b>Tommy Wheeldon</b>")}</div>
-<div class="duelhead">{X("The duel · World Cup 2026", "El duelo · Mundial 2026")}</div>
+<div class="duelhead">{X("Two player styles (roles) · World Cup 2026", "Dos estilos de jugador (roles) · Mundial 2026")}</div>
 {side("a", 6, "Rodri", "Spain", "cover rodri", r6, 6)}<div class="vs">VS</div>{side("b", 8, "Vitinha", "Portugal", "cover vitinha", r8, 8)}
 <div class="dstats">{rows}<div class="dnote">{note}</div></div>
 <div class="cav">{logo("cavalry")}<span>Cavalry FC<br>CPL 2026</span></div>
