@@ -1,24 +1,69 @@
-/* ---- Overlap: tres pistas de percentil con los mejores de un puesto ---- */
-.overlap { display: grid; gap: var(--space-xl); padding: var(--space-xxl); border: 1px solid var(--line); border-radius: var(--radius-xl); background: var(--paper); box-shadow: var(--elev-1); }
-.overlap-cabecera { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-l); }
-.overlap-cabecera h2 { margin: 0; font-family: var(--font-titulo); font-size: var(--text-xl); letter-spacing: .02em; text-transform: uppercase; }
-.overlap-cabecera p { margin: var(--space-xs) 0 0; color: var(--muted); font-size: var(--text-s); }
-.overlap-controles { display: flex; flex-wrap: wrap; gap: var(--space-m); }
-.overlap-controles label { display: grid; gap: var(--space-xs); color: var(--muted); font-size: var(--text-xs); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
-.overlap select { min-height: 32px; padding: 0 var(--space-s); border: 1px solid var(--line); border-radius: var(--radius-s); color: var(--ink); background: var(--paper); font-size: var(--text-s); }
-.overlap-pistas { display: grid; gap: var(--space-xxl); }
-.overlap-pista { --paso: 30px; display: grid; gap: var(--space-s); }
-.overlap-metrica { display: flex; align-items: center; gap: var(--space-s); }
-.overlap-metrica i { width: 28px; height: 6px; border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--a), var(--b)); }
-.overlap-metrica select { border: 0; padding: 0; font-weight: 700; font-size: var(--text-m); background: transparent; }
-.overlap-carril { position: relative; height: calc(var(--filas) * var(--paso) + 30px); padding-top: 4px; border-radius: var(--radius-m); background: color-mix(in srgb, var(--a) 7%, var(--paper)); }
-.overlap-carril.rayado { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--a) 16%, transparent) 0 2px, transparent 2px 8px), color-mix(in srgb, var(--a) 5%, var(--paper)); }
-.overlap-carril::before { content: ""; position: absolute; inset: auto 0 0; height: 4px; border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--a), var(--b)); }
-.overlap-regla span { position: absolute; bottom: 8px; transform: translateX(-50%); color: var(--muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
-.overlap-regla span:first-child { transform: none; } .overlap-regla span:last-child { transform: translateX(-100%); }
-.overlap-marca { position: absolute; margin: 0; padding: 0; display: grid; place-items: center; transform: translateX(-50%); border: 2px solid var(--a); border-radius: var(--radius-pill); color: var(--ink); background: var(--paper); box-shadow: var(--elev-1); cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
-.overlap-marca:hover, .overlap-marca:focus-visible { z-index: 2; transform: translateX(-50%) scale(1.12); box-shadow: var(--elev-2); }
-.overlap-marca.escudos { width: 30px; height: 30px; } .overlap-marca.escudos .escudo { object-fit: contain; }
-.overlap-marca.puntos { width: 14px; height: 14px; margin-top: 8px; background: linear-gradient(135deg, var(--a), var(--b)); border-color: var(--paper); } .overlap-marca.puntos i { display: none; }
-.overlap-marca.nombres { padding: 3px 10px; border-radius: var(--radius-pill); font-size: var(--text-xs); font-weight: 600; white-space: nowrap; }
-.overlap-vacio { margin: 0; padding: var(--space-xxxl); border: 1px dashed var(--line); border-radius: var(--radius-l); color: var(--muted); text-align: center; font-size: var(--text-m); }
+/* ---- Visuales: Overlap, Barras, Dispersión y Mapa de calor ---- */
+.vis { display: grid; gap: var(--space-xl); padding: var(--space-xxl); border: 1px solid var(--line); border-radius: var(--radius-xl); background: var(--paper); box-shadow: var(--elev-1); }
+.vis-cabecera { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-l); }
+.vis-cabecera h2 { margin: 0; font-family: var(--font-titulo); font-size: var(--text-xl); letter-spacing: .02em; text-transform: uppercase; }
+.vis-cabecera p { margin: var(--space-xs) 0 0; color: var(--muted); font-size: var(--text-s); }
+.vis-controles { display: flex; flex-wrap: wrap; gap: var(--space-m); }
+.vis-controles label, .vis-metrica > span { display: grid; gap: var(--space-xs); color: var(--muted); font-size: var(--text-xs); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.vis select { min-height: 32px; padding: 0 var(--space-s); border: 1px solid var(--line); border-radius: var(--radius-s); color: var(--ink); background: var(--paper); font-size: var(--text-s); }
+
+/* La galería: una card por visual, la activa con el acento. */
+.vis-galeria { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-m); }
+.vis-galeria button { display: grid; gap: var(--space-xs); padding: var(--space-m) var(--space-l); border: 1px solid var(--line); border-radius: var(--radius-l); color: var(--ink); background: var(--paper); text-align: left; cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease, background .15s ease; }
+.vis-galeria button:hover { border-color: color-mix(in srgb, var(--acento, #e8652e) 45%, var(--line)); box-shadow: var(--elev-1); }
+.vis-galeria button.activa { border-color: var(--acento, #e8652e); background: color-mix(in srgb, var(--acento, #e8652e) 7%, var(--paper)); box-shadow: var(--elev-2); }
+.vis-galeria b { font-size: var(--text-m); } .vis-galeria small { color: var(--muted); font-size: var(--text-xs); }
+
+.vis-metrica { display: flex; align-items: center; gap: var(--space-s); }
+.vis-metrica i { width: 28px; height: 6px; border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--a), var(--b)); }
+.vis-metrica select { border: 0; padding: 0; font-weight: 700; font-size: var(--text-m); background: transparent; }
+.vis-vacio { margin: 0; padding: var(--space-xxxl); border: 1px dashed var(--line); border-radius: var(--radius-l); color: var(--muted); text-align: center; font-size: var(--text-m); }
+
+/* Marcador común: escudo, nombre o punto. */
+.vis-marca { position: absolute; margin: 0; padding: 0; display: grid; place-items: center; transform: translateX(-50%); border: 2px solid var(--a); border-radius: var(--radius-pill); color: var(--ink); background: var(--paper); box-shadow: var(--elev-1); cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+.vis-marca:hover, .vis-marca:focus-visible { z-index: 2; transform: translateX(-50%) scale(1.12); box-shadow: var(--elev-2); }
+.vis-marca.escudos { width: 30px; height: 30px; } .vis-marca.escudos .escudo { object-fit: contain; }
+.vis-marca.puntos { width: 14px; height: 14px; background: linear-gradient(135deg, var(--a), var(--b)); border-color: var(--paper); } .vis-marca.puntos i { display: none; }
+.vis-marca.nombres { padding: 3px 10px; font-size: var(--text-xs); font-weight: 600; white-space: nowrap; }
+
+/* Overlap */
+.vis-pistas { display: grid; gap: var(--space-xxl); }
+.vis-pista { --paso: 30px; display: grid; gap: var(--space-s); }
+.vis-carril { position: relative; height: calc(var(--filas) * var(--paso) + 30px); padding-top: 4px; border-radius: var(--radius-m); background: color-mix(in srgb, var(--a) 7%, var(--paper)); }
+.vis-carril::before { content: ""; position: absolute; inset: auto 0 0; height: 4px; border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--a), var(--b)); }
+.vis-regla span { position: absolute; bottom: 8px; transform: translateX(-50%); color: var(--muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.vis-regla span:first-child { transform: none; } .vis-regla span:last-child { transform: translateX(-100%); }
+.vis-carril .vis-marca { margin-top: 0; } .vis-carril .vis-marca.puntos { margin-top: 8px; }
+.rayado { background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--a, #e8652e) 16%, transparent) 0 2px, transparent 2px 8px); }
+
+/* Barras */
+.vis-barras { display: grid; gap: var(--space-l); }
+.vis-barras ol { margin: 0; padding: 0; display: grid; gap: var(--space-s); list-style: none; }
+.vis-barras li { display: grid; grid-template-columns: 24px minmax(160px, 260px) 1fr 96px; align-items: center; gap: var(--space-m); }
+.vis-puesto { color: var(--muted); font-size: var(--text-s); font-variant-numeric: tabular-nums; text-align: right; }
+.vis-jugador { min-width: 0; display: flex; align-items: center; gap: var(--space-s); padding: 0; border: 0; color: var(--ink); background: none; text-align: left; cursor: pointer; }
+.vis-jugador b { overflow: hidden; font-size: var(--text-m); text-overflow: ellipsis; white-space: nowrap; } .vis-jugador small { overflow: hidden; color: var(--muted); font-size: var(--text-xs); text-overflow: ellipsis; white-space: nowrap; }
+.vis-pista-barra { height: 14px; overflow: hidden; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--a) 9%, var(--paper)); }
+.vis-pista-barra em { height: 100%; display: block; border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--a), var(--b)); }
+.vis-pista-barra.rayado em { background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.4) 0 2px, transparent 2px 7px), linear-gradient(90deg, var(--a), var(--b)); }
+.vis-cifra { display: flex; align-items: baseline; justify-content: flex-end; gap: var(--space-xs); font-size: var(--text-m); font-weight: 700; font-variant-numeric: tabular-nums; } .vis-cifra small { color: var(--muted); font-size: var(--text-xs); font-weight: 600; }
+
+/* Dispersión */
+.vis-dispersion { display: grid; gap: var(--space-s); }
+.vis-ejes { display: flex; flex-wrap: wrap; gap: var(--space-xxl); }
+.vis-lienzo { --a: #0078d8; --b: #18c8f0; position: relative; aspect-ratio: 16 / 9; min-height: 320px; margin: var(--space-s) var(--space-l) var(--space-s) var(--space-xs); border: 1px solid var(--line); border-radius: var(--radius-l); background-color: color-mix(in srgb, var(--a) 4%, var(--paper)); }
+.vis-lienzo .vis-marca { transform: translate(-50%, -50%); } .vis-lienzo .vis-marca:hover, .vis-lienzo .vis-marca:focus-visible { transform: translate(-50%, -50%) scale(1.12); }
+.vis-mediana-x, .vis-mediana-y { position: absolute; background: color-mix(in srgb, var(--ink) 16%, transparent); } .vis-mediana-x { inset: 0 auto 0 50%; width: 1px; } .vis-mediana-y { inset: 50% 0 auto 0; height: 1px; }
+.vis-cuadrante { position: absolute; color: color-mix(in srgb, var(--muted) 75%, transparent); font-size: var(--text-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.vis-cuadrante.q1 { top: var(--space-s); right: var(--space-m); } .vis-cuadrante.q2 { top: var(--space-s); left: var(--space-m); } .vis-cuadrante.q3 { bottom: var(--space-s); left: var(--space-m); } .vis-cuadrante.q4 { bottom: var(--space-s); right: var(--space-m); }
+.vis-eje-x { display: flex; justify-content: space-between; margin: 0 var(--space-l) 0 var(--space-xs); color: var(--muted); font-size: var(--text-xs); font-weight: 600; }
+
+/* Mapa de calor */
+.vis-calor-envoltorio { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-l); }
+.vis-calor { width: 100%; border-collapse: separate; border-spacing: 3px; font-size: var(--text-s); }
+.vis-calor th { padding: var(--space-s); color: var(--muted); font-size: var(--text-xs); font-weight: 600; text-align: left; vertical-align: bottom; }
+.vis-calor thead th:not(:first-child) { min-width: 64px; text-align: center; } .vis-calor thead th span { display: block; max-width: 84px; margin: 0 auto; line-height: 1.2; }
+.vis-calor tbody th { white-space: nowrap; }
+.vis-calor td { height: 34px; border-radius: var(--radius-s); color: var(--ink); background: color-mix(in srgb, var(--acento, #e8652e) calc(var(--p) * 0.92%), var(--paper)); font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; }
+.vis-calor td[data-vacio] { color: var(--muted); background: transparent; font-weight: 400; }
+@media (max-width: 720px) { .vis-barras li { grid-template-columns: 20px 1fr 72px; } .vis-barras .vis-pista-barra { grid-column: 2 / -1; } }
