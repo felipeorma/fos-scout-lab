@@ -449,7 +449,6 @@ export default function ScoutStudio() {
   useEffect(() => {
     try {
       const leido: unknown = JSON.parse(window.localStorage.getItem(CLAVE_PERIODOS) ?? "null");
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (leido && typeof leido === "object" && !Array.isArray(leido)) setPeriodos(leido as Record<string, Periodo>);
     } catch { /* sin nada guardado */ }
   }, []);
@@ -487,7 +486,6 @@ export default function ScoutStudio() {
   const [recientes, setRecientes] = useState<string[]>([]);
   useEffect(() => {
     if (!filaElegida?.Player) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setRecientes((antes) => [claveDelJugador, ...antes.filter((clave) => clave !== claveDelJugador)].slice(0, 8));
   }, [claveDelJugador, filaElegida?.Player]);
   // Con datos cargados, salir o recargar avisa antes: se perdería lo cargado.
@@ -785,7 +783,6 @@ export default function ScoutStudio() {
   useEffect(() => {
     try {
       const leido = JSON.parse(window.localStorage.getItem(CLAVE_TEMPORADAS_A_MANO) ?? "null") as Record<string, TemporadaAMano[]> | null;
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (leido && typeof leido === "object") setTemporadasAMano(leido);
     } catch { /* sin nada guardado */ }
   }, []);
@@ -1232,7 +1229,6 @@ export default function ScoutStudio() {
       const legacy = `fos-scout-reading:${report.player.toLocaleLowerCase("es")}`;
       setReadingOverride(window.localStorage.getItem(key) ?? window.localStorage.getItem(legacy) ?? "");
     } catch { setReadingOverride(""); }
-     
   }, [report?.player, report?.team]);
 
   function updateReadingOverride(value: string) {
@@ -1297,7 +1293,6 @@ export default function ScoutStudio() {
     if (!almacenListo) return;
     const leido = leerConImagenes<Partial<Record<ClaveFirma, Firma>>>(CLAVE_FIRMAS);
     if (!leido) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setFirmas((actuales) => ({
       cavalry: { ...actuales.cavalry, ...(leido.cavalry ?? {}) },
       maldonado: { ...actuales.maldonado, ...(leido.maldonado ?? {}) },
@@ -1307,7 +1302,6 @@ export default function ScoutStudio() {
   useEffect(() => {
     if (!almacenListo || !report) return;
     const restored = restoreProfile(report);
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setProfile((actual) => ({ ...restored.profile, ...Object.fromEntries(Object.entries(actual).filter(([, valor]) => Boolean(valor))) }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [almacenListo]);
@@ -1326,7 +1320,6 @@ export default function ScoutStudio() {
     if (!report?.player || !profileReady) return;
     // Las imágenes van a IndexedDB; si algo no cabe, `alFallarElGuardado` lo dice.
     guardarConImagenes(profileStorageKey(report.player, report.team), profile, tf("el perfil de {jugador}", { jugador: report.player }));
-     
   }, [profile, profileReady, report?.player, report?.team]);
 
   /**
