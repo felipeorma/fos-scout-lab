@@ -291,7 +291,7 @@ export default function ScoutStudio() {
    * un segundo :root la pisaba entera, así que nadie la había visto nunca.
    * Ahora cuelga de data-tema y se recuerda entre sesiones.
    */
-  const [tema, setTema] = useState<"oscuro" | "claro">("oscuro");
+  const [tema, setTema] = useState<"oscuro" | "claro">("claro");
   /*
    * El menú, en panel.
    *
