@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BarChart3, Cancha, Check, Pincel, ChevronDown, ChevronRight, Database, FileSpreadsheet, ImageIcon, LockKeyhole, Menu, MoreHorizontal, Plus, Printer, RadarChart, RotateCcw, Route, Search, Sparkles, Trophy, Upload, X, ShieldCheck, LayoutDashboard, Wind, Estrella } from "./Icons";
+import { BarChart3, Cancha, Check, Pincel, ChevronDown, ChevronRight, Database, FileSpreadsheet, ImageIcon, LockKeyhole, Menu, MoreHorizontal, Plus, Printer, RadarChart, RotateCcw, Route, Search, Sparkles, Trophy, Upload, X, ShieldCheck, LayoutDashboard, Wind, Estrella, Palette } from "./Icons";
 import { PizzaRadar } from "./PizzaRadar";
 import { ScoutingBoard } from "./ScoutingBoard";
 import { RunsPage } from "./RunsPage";
 import { RankingPage } from "./RankingPage";
 import { VisualesPage } from "./VisualesPage";
+import { AparienciaPanel } from "./AparienciaPanel";
 import { EstiloPage } from "./EstiloPage";
 import { BlueprintsPage } from "./BlueprintsPage";
 import { SnapshotPage } from "./SnapshotPage";
@@ -331,6 +332,7 @@ export default function ScoutStudio() {
 
   const [reportTheme, setReportTheme] = useState<ReportTheme>(DEFAULT_REPORT_THEME);
   const [reportThemeLoaded, setReportThemeLoaded] = useState(false);
+  const [aparienciaAbierta, setAparienciaAbierta] = useState(false);
   // Los colores de grupo (radar, barras, leyenda) siguen la gama del tema; se fijan antes de dibujar la hoja.
   aplicarPaletaDeGrupos(gruposDeTema(reportTheme));
   const [, setSelectedTeam] = useState("");
@@ -2333,6 +2335,10 @@ export default function ScoutStudio() {
                     titulo={t("Tema claro u oscuro")}
                   />
                 </FilaDeMenu>
+                <FilaDeMenu onClick={() => setAparienciaAbierta(true)}>
+                  <Palette size={14} aria-hidden="true" />
+                  <span>{t("Temas y colores…")}</span>
+                </FilaDeMenu>
               </GrupoDeMenu>
               <GrupoDeMenu>
                 <FilaDeMenu>
@@ -2389,6 +2395,8 @@ export default function ScoutStudio() {
         <div className="page-content reports-page">
             <input ref={reportInputRef} type="file" accept=".xlsx,.xls,.csv" multiple hidden onChange={(event) => { if (event.target.files) void onReportFiles(event.target.files); event.target.value = ""; }} />
 
+            {aparienciaAbierta && <AparienciaPanel tema={tema} onTema={cambiarTema} reportTheme={reportTheme} onReportTheme={setReportTheme}
+              radarColorMode={radarColorMode} onRadarColorMode={setRadarColorMode} onCerrar={() => setAparienciaAbierta(false)} />}
             {apiDialogOpen && <div className="print-dialog-overlay" role="dialog" aria-modal="true" aria-label={t("Conectar plataformas de datos")} onClick={() => setApiDialogOpen(false)}>
                 <div className="print-dialog api-dialog" onClick={(event) => event.stopPropagation()}>
                   <h3>{t("Conectar plataformas de datos")}</h3>
