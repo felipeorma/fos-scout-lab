@@ -143,7 +143,7 @@ SOURCE_SHORT = X(
     "Por 90 = total ÷ minutos × 90; posiciones (0–100) dentro de cada competición y rol; nota global = promedio de las 12 medidas.")
 HDR_L = X("<b>Task 9</b> · Positional play · Position-specific profile",
           "<b>Tarea 9</b> · Juego de posición · Perfil específico por posición")
-HDR_R = X("Canada Soccer Pro Diploma · {n} / 10", "Pro Diploma Canada Soccer · {n} / 10")
+HDR_R = X("Canada Soccer Pro Diploma · {n} / 11", "Pro Diploma Canada Soccer · {n} / 11")
 ANALYSIS = ""
 
 
@@ -218,7 +218,8 @@ def slide1():
 # ======================================================================================
 # Slides 2-5 — wheel comparisons (World Cup elite / CPL best)
 # ======================================================================================
-RODRI_KM = fmt(71.2, 1)  # Marathon Handbook (FIFA tracking data to the quarter-finals); single secondary source
+_fk = pd.read_csv(os.path.join(D, "fifa_checks.csv"))
+RODRI_KM_VAL = float(_fk[_fk["check"].str.startswith("Rodri total distance")]["fifa"].iloc[0])  # FIFA post-match reports, 6 matches to the quarter-finals
 SETS = charts.wheel_sets()
 CLUB_LOGO = {"Cavalry FC": "cavalry", "HFX Wanderers FC": "hfx_wanderers", "Pacific FC": "pacific"}
 CAB = X({"technical": "Tec", "physical": "Phy", "mental": "Men", "social": "Con"},
@@ -275,11 +276,11 @@ def read_notes(extra=""):
 def slides_2_to_5():
     n6, n8 = len(sc[("wc", 6)]), len(sc[("wc", 8)])
     c6, c8 = len(sc[("cpl", 6)]), len(sc[("cpl", 8)])
-    km = rec(RODRI_KM, "web:marathonhandbook 71.17 km")
-    physical = X(f"<li><b>Physical, from tracking data:</b> Rodri covered the most ground of the tournament, {km} km up to the quarter-finals*.</li>",
-                 f"<li><b>Físico, con datos de seguimiento:</b> Rodri fue quien más distancia recorrió en el torneo: {km} km hasta cuartos de final*.</li>")
-    star = X(" *Distance: FIFA tracking to the quarter-finals per Marathon Handbook (single source, not confirmed on FIFA.com).",
-             " *Distancia: seguimiento FIFA hasta cuartos según Marathon Handbook (fuente única, sin confirmar en FIFA.com).")
+    km = f1(RODRI_KM_VAL, "fifa rodri km to the quarter-finals")
+    physical = X(f"<li><b>Physical, from tracking data:</b> Rodri covered {km} km in the six matches up to the quarter-finals*.</li>",
+                 f"<li><b>Físico, con datos de seguimiento:</b> Rodri recorrió {km} km en los seis partidos hasta cuartos de final*.</li>")
+    star = X(" *Distance: FIFA tracking data (post-match summary reports of the six matches to the quarter-finals); it equals the 71.17 km published by Marathon Handbook.",
+             " *Distancia: datos de tracking de FIFA (informes de resumen de los seis partidos hasta cuartos); coincide con los 71,17 km publicados por Marathon Handbook.")
     sel = lambda role, k: X(f"Rodri/Vitinha plus the {k} best by composite (400+ min)", f"Rodri/Vitinha más los {k} mejores por índice compuesto (400+ min)")  # noqa: E731
     out = []
     out.append(wheel_slide(2, "wc6", X("World Cup 2026 · the elite 6", "Mundial 2026 · el 6 de élite"),
@@ -431,18 +432,53 @@ SB2SM = {"Atlético Ottawa": "Atletico Ottawa", "FC Supra": "Supra du Quebec"}
 SBLOGO = {"Cavalry FC": "cavalry", "HFX Wanderers FC": "hfx_wanderers", "Pacific FC": "pacific"}
 # column: (field, decimals, axis lo, axis hi, suffix, EN title, ES title, EN sub, ES sub)
 SBCOLS = [
-    ("defensive_distance_m", 1, 41, 49.5, " m", "Height of the defence", "Altura de la defensa", "average distance from their own goal of their defensive actions", "distancia media a su propio arco de sus acciones defensivas"),
-    ("fhalf_pressures_pct", 0, 40, 54, "%", "Pressing in the rival half", "Presión en campo rival", "% of their pressures made in the opponent's half", "% de sus presiones hechas en la mitad rival"),
+    ("defensive_distance_m", 1, 41, 49.5, " m", "Height of the defence", "Altura de la defensa", "m from own goal of their defensive actions", "m del propio arco de sus acciones defensivas"),
+    ("team_length_m", 1, 24, 32, " m", "Team length (approx.)", "Largo del equipo (aprox.)", "defenders to forwards, when defending", "de defensas a delanteros, al defender"),
+    ("fhalf_pressures_pct", 0, 40, 54, "%", "Pressing in the rival half", "Presión en campo rival", "% of pressures in the opponent's half", "% de sus presiones en la mitad rival"),
     ("pressures_pg", 0, 125, 152, "", "Pressures per match", "Presiones por partido", "how often they press", "cuántas veces presionan"),
 ]
 
 
+def _dot(v, lo, hi_):
+    return max(3, min(97, (v - lo) / (hi_ - lo) * 100))
+
+
 def slide_defence(num):
-    S = "statsbomb cpl"
-    from teams import CPL_TEAM_PLAYERS
-    order = SB.sort_values("defensive_distance_m", ascending=False)
-    rank = {c[0]: SB[c[0]].rank(ascending=False, method="min").astype(int) for c in SBCOLS}
+    """Left: World Cup national teams (FIFA tracking, positions of all 22 players). Right: CPL clubs (StatsBomb events)."""
+    S = "teams shape"
+    from teams import CPL_TEAM_PLAYERS, WC_TEAM_PLAYERS
+    FT = pd.read_csv(os.path.join(D, "fifa_team_style.csv"), index_col=0)
     cav = "Cavalry FC"
+    rank = {c[0]: SB[c[0]].rank(ascending=False, method="min").astype(int) for c in SBCOLS}
+    order = SB.sort_values("defensive_distance_m", ascending=False)
+    ord_ = lambda k: f"{k}.º" if ES else {1: "1st", 2: "2nd", 3: "3rd"}.get(k, f"{k}th")  # noqa: E731
+    # ---- left panel: FIFA
+    fcols = [
+        ("blocks", X("Block: high · mid · low", "Bloque: alto · medio · bajo"), X("% of the match defending in each", "% del partido defendiendo en cada uno"), None),
+        ("mid_block_length_m", X("Length in a mid block", "Largo en bloque medio"), X("m, rearmost to front line", "m, de la última a la primera línea"), (23, 30.5)),
+        ("mid_block_line_m", X("Line height in a mid block", "Altura de línea en bloque medio"), X("m from own goal to rearmost line", "m del propio arco a la última línea"), (36, 41.5)),
+        ("final_third_line_m", X("Rear line when attacking", "Última línea al atacar"), X("m from own goal, attacking in the final third", "m del propio arco, atacando en el último tercio"), (56, 65)),
+    ]
+    head = "".join(f'<div class="tc"><b>{c[1]}</b><i>{c[2]}</i></div>' for c in fcols)
+    rows = ""
+    for team, lg in WC_TEAMS:
+        r = FT.loc[team]
+        cells = ""
+        for fld, _t, _s, ax in fcols:
+            if fld == "blocks":
+                hi_, mi, lo_ = r["high_block_pct"], r["mid_block_pct"], r["low_block_pct"]
+                cells += (f'<div class="tc"><b>{f0(hi_, S + " " + team + " high")} · {f0(mi, S + " " + team + " mid")} · {f0(lo_, S + " " + team + " low")}</b>'
+                          f'<span class="tb stk"><i class="sh" style="width:{hi_ / 35 * 100:.0f}%"></i><i class="sm" style="width:{mi / 35 * 100:.0f}%"></i><i class="sl" style="width:{lo_ / 35 * 100:.0f}%"></i></span></div>')
+            else:
+                v = float(r[fld])
+                cells += f'<div class="tc"><b>{f1(v, S + " " + team + " " + fld)} m</b><span class="tb dp"><i style="left:{_dot(v, *ax):.0f}%"></i></span></div>'
+        pl = ", ".join(SHORTN.get(p, p.split()[-1]) for p in WC_TEAM_PLAYERS[team])
+        rows += (f'<div class="trow"><div class="tt">{_crest(team, lg)}<div><b>{TEAM_NAME[LANG][team]}</b>'
+                 f'<small>{pl} · {f0(r["matches"], S)} {X("matches", "partidos")}</small></div></div>{cells}</div>')
+    pan_wc = ('<div class="tpanel"><div class="th"><h3>' + X("World Cup 2026 · national teams", "Mundial 2026 · selecciones")
+              + f'</h3><span>{X("FIFA tracking: position of all 22 players", "Tracking de FIFA: posición de los 22 jugadores")}</span></div>'
+              f'<div class="trow thead sb"><div class="tt"></div>{head}</div>{rows}</div>')
+    # ---- right panel: StatsBomb
     head = "".join(f'<div class="tc"><b>{X(c[5], c[6])}</b><i>{X(c[7], c[8])}</i></div>' for c in SBCOLS)
     rows = ""
     for team, r in order.iterrows():
@@ -450,47 +486,103 @@ def slide_defence(num):
         cells = ""
         for fld, dec, lo, hi_, suf, *_ in SBCOLS:
             v = float(r[fld])
-            w = max(3, min(97, (v - lo) / (hi_ - lo) * 100))
             txt = (f1(v, S + " " + team + " " + fld) if dec else f0(v, S + " " + team + " " + fld)) + suf
-            cells += f'<div class="tc"><b>{txt}</b><span class="tb dp"><i style="left:{w:.0f}%"></i></span></div>'
+            cells += f'<div class="tc"><b>{txt}</b><span class="tb dp"><i style="left:{_dot(v, lo, hi_):.0f}%"></i></span></div>'
         pl = ", ".join(SHORTN.get(p, p.split()[-1]) for p in CPL_TEAM_PLAYERS[sm])
         rows += (f'<div class="{"trow hi" if team == cav else "trow"}"><div class="tt">{_crest(sm, SBLOGO.get(team))}<div><b>{TEAM_NAME[LANG][sm]}</b>'
                  f'<small>{pl + " · " if pl else ""}{f0(r["matches"], S)} {X("matches", "partidos")}</small></div></div>{cells}</div>')
-    axis = "".join(f'<div class="tc ax"><span>{(f1 if c[1] else f0)(c[2], S)}{c[4]}</span><span>{(f1 if c[1] else f0)(c[3], S)}{c[4]}</span></div>' for c in SBCOLS)
-    # claims, checked in code
+    pan_cpl = ('<div class="tpanel"><div class="th"><h3>' + X("CPL 2026 · clubs", "CPL 2026 · clubes")
+               + f'</h3><span>{X("StatsBomb events: only where the acting player is", "Eventos de StatsBomb: solo dónde está el jugador que actúa")}</span></div>'
+               f'<div class="trow thead sb"><div class="tt"></div>{head}</div>{rows}</div>')
+    # ---- claims, checked in code
     assert SB["defensive_distance_m"].idxmax() == "Forge FC" and SB["defensive_distance_m"].idxmin() == "Atlético Ottawa"
-    assert rank["defensive_distance_m"][cav] == 4 and rank["pressures_pg"][cav] == 7 and rank["fhalf_pressures_pct"][cav] == 4
+    assert rank["defensive_distance_m"][cav] == 4 and rank["pressures_pg"][cav] == 7
     assert SBV["highest_official"] == SBV["highest_events"] and SBV["lowest_official"] == SBV["lowest_events"] and SBV["pearson"] > 0.97
-    dd = SB["defensive_distance_m"]
-    nt = len(SB)
-    ord_ = lambda k: f"{k}.º" if ES else {1: "1st", 2: "2nd", 3: "3rd"}.get(k, f"{k}th")  # noqa: E731
+    assert SBV["length_split_half_r"] > 0.8 and abs(SBV["length_vs_official_height_r"]) < 0.2
+    L = SB["team_length_m"]
+    assert L.idxmax() == "HFX Wanderers FC" and L[cav] <= L.nsmallest(2).max() + 0.01 and L[cav] < 26
+    low = FT["low_block_pct"]
+    assert low[["Argentina", "Norway", "England"]].min() > 24 and low["Spain"] < 13 and low["Canada"] < 5
+    assert FT["final_third_line_m"].nlargest(2).index.tolist() == ["Germany", "Canada"]
+    dd, nt = SB["defensive_distance_m"], len(SB)
     notes = X(
-        f'<div class="tn"><h4>Cavalry defends at a middle height</h4><p>On average its defensive actions happen {f1(dd[cav], S)} m from its own goal, '
-        f'{ord_(rank["defensive_distance_m"][cav])} of {f0(nt, S)} clubs. Forge defends highest ({f1(dd.max(), S)} m), Atlético Ottawa lowest ({f1(dd.min(), S)} m).</p></div>'
-        f'<div class="tn"><h4>Among the clubs that press least</h4><p>{f0(SB.loc[cav, "fhalf_pressures_pct"], S)}% of its pressures come in the opponent\'s half ({ord_(rank["fhalf_pressures_pct"][cav])} of {f0(nt, S)}) '
-        f'and it presses {f0(SB.loc[cav, "pressures_pg"], S)} times per match ({ord_(rank["pressures_pg"][cav])} of {f0(nt, S)}).</p></div>'
-        f'<div class="tn limit"><h4>Compact or stretched?</h4><p>It cannot be measured. It needs the position of all players (StatsBomb 360), and for the CPL 2026 the API returns no 360 data. '
-        f'This measure does not exist either for the World Cup teams in the data we have access to.</p></div>',
-        f'<div class="tn"><h4>Cavalry defiende a media altura</h4><p>En promedio, sus acciones defensivas ocurren a {f1(dd[cav], S)} m de su propio arco: '
-        f'{ord_(rank["defensive_distance_m"][cav])} de {f0(nt, S)} clubes. Forge defiende más arriba ({f1(dd.max(), S)} m) y Atlético Ottawa más abajo ({f1(dd.min(), S)} m).</p></div>'
-        f'<div class="tn"><h4>De los clubes que menos presionan</h4><p>El {f0(SB.loc[cav, "fhalf_pressures_pct"], S)}% de sus presiones ocurre en la mitad rival ({ord_(rank["fhalf_pressures_pct"][cav])} de {f0(nt, S)}) '
-        f'y presiona {f0(SB.loc[cav, "pressures_pg"], S)} veces por partido ({ord_(rank["pressures_pg"][cav])} de {f0(nt, S)}).</p></div>'
-        f'<div class="tn limit"><h4>¿Compacto o estirado?</h4><p>No se puede medir. Haría falta la posición de todos los jugadores (StatsBomb 360) y, para la CPL 2026, la API no devuelve datos 360. '
-        f'Tampoco existe esta medida para las selecciones del Mundial en los datos a los que tenemos acceso.</p></div>')
-    body = ('<div class="content tbody sbbody"><div class="tpanel"><div class="th"><h3>'
-            + X("CPL 2026 · where each club defends and how much it presses", "CPL 2026 · dónde defiende cada club y cuánto presiona")
-            + f'</h3><span>{X("StatsBomb · sorted from the highest to the lowest defence", "StatsBomb · de la defensa más alta a la más baja")}</span></div>'
-            f'<div class="trow thead sb"><div class="tt"></div>{head}</div>{rows}'
-            f'<div class="trow thead sb axis"><div class="tt"></div>{axis}</div></div></div>'
-            f'<div class="tnotes sbnotes">{notes}</div>')
-    ftr = X("Source: StatsBomb API, Canadian Premier League 2026 team season statistics (all matches, playoffs included). Height of the defence = StatsBomb's \"Defensive Distance\": the average distance, in metres, from the team's own goal at which it makes defensive actions; "
-            f"it shows where a team defends, not the exact position of its defensive line. Check: recomputed from the raw events of the {f0(SBV['matches_checked'], S)} matches, it keeps the same highest and lowest clubs and correlates {f2(SBV['pearson'], S)} with StatsBomb's figure (the level differs by about 3 m because the set of actions counted differs).",
-            "Fuente: API de StatsBomb, estadísticas de temporada por equipo de la Canadian Premier League 2026 (todos los partidos, con playoffs). Altura de la defensa = «Defensive Distance» de StatsBomb: la distancia media, en metros, a su propio arco a la que el equipo hace acciones defensivas; "
-            f"muestra dónde defiende un equipo, no la posición exacta de su línea defensiva. Control: recalculada con los eventos de los {f0(SBV['matches_checked'], S)} partidos mantiene el club más alto y el más bajo y correlaciona {f2(SBV['pearson'], S)} con la cifra de StatsBomb (el nivel difiere unos 3 m porque el conjunto de acciones contadas es distinto).")
-    return frame(num, X("Where the CPL clubs defend", "Dónde defienden los clubes de la CPL"), body, "s7team", ftr=ftr,
-                 sub='<div class="sub">' + X("Only the CPL: StatsBomb data for the clubs of the compared players",
-                                             "Solo la CPL: datos de StatsBomb de los clubes de los jugadores comparados") + "</div>")
+        f'<div class="tn"><h4>World Cup: who defends deep</h4><p>Argentina, Norway and England defend in a low block {f0(low[["Argentina", "Norway", "England"]].min(), S)}–{f0(low.max(), S)}% of the match; Spain {f0(low["Spain"], S)}% and Canada only {f0(low["Canada"], S)}%. '
+        f'Germany and Canada push their rearmost line to {f0(FT.loc[["Germany", "Canada"], "final_third_line_m"].min(), S)} m or more from their own goal when attacking.</p></div>'
+        f'<div class="tn"><h4>CPL: Cavalry is compact</h4><p>Its defensive actions happen {f1(dd[cav], S)} m from its own goal ({ord_(rank["defensive_distance_m"][cav])} of {f0(nt, S)} clubs) and only {f1(L[cav], S)} m separate its defenders\' and forwards\' actions, '
+        f'the shortest in the league together with Atlético Ottawa; HFX is the most stretched ({f1(L.max(), S)} m). It presses {f0(SB.loc[cav, "pressures_pg"], S)} times per match ({ord_(rank["pressures_pg"][cav])} of {f0(nt, S)}).</p></div>'
+        f'<div class="tn limit"><h4>Do not subtract one side from the other</h4><p>FIFA measures all 22 players in each phase of play; StatsBomb only knows where the player who acts is, so its length is an approximation. '
+        f'They describe each group\'s style; they are not the same ruler. No StatsBomb 360 data exists for the CPL 2026.</p></div>',
+        f'<div class="tn"><h4>Mundial: quién defiende atrás</h4><p>Argentina, Noruega e Inglaterra defienden en bloque bajo del {f0(low[["Argentina", "Norway", "England"]].min(), S)} al {f0(low.max(), S)}% del partido; España el {f0(low["Spain"], S)}% y Canadá solo el {f0(low["Canada"], S)}%. '
+        f'Alemania y Canadá suben su última línea a {f0(FT.loc[["Germany", "Canada"], "final_third_line_m"].min(), S)} m o más de su arco cuando atacan.</p></div>'
+        f'<div class="tn"><h4>CPL: Cavalry es compacto</h4><p>Sus acciones defensivas ocurren a {f1(dd[cav], S)} m de su arco ({ord_(rank["defensive_distance_m"][cav])} de {f0(nt, S)} clubes) y solo {f1(L[cav], S)} m separan las acciones de sus defensas y sus delanteros, '
+        f'lo más corto de la liga junto con Atlético Ottawa; HFX es el más estirado ({f1(L.max(), S)} m). Presiona {f0(SB.loc[cav, "pressures_pg"], S)} veces por partido ({ord_(rank["pressures_pg"][cav])} de {f0(nt, S)}).</p></div>'
+        f'<div class="tn limit"><h4>No restar un lado del otro</h4><p>FIFA mide a los 22 jugadores en cada fase del juego; StatsBomb solo sabe dónde está el jugador que actúa, así que su largo es una aproximación. '
+        f'Describen el estilo de cada grupo; no son la misma regla. Para la CPL 2026 no existen datos de StatsBomb 360.</p></div>')
+    body = f'<div class="content tbody sbbody sb2">{pan_wc}{pan_cpl}</div><div class="tnotes sbnotes">{notes}</div>'
+    n_fifa = f0(int(FT["matches"].sum()), S)
+    ftr = X(f"Source: FIFA Training Centre post-match summary reports of the 44 matches of these eight teams (line height = distance from the own goal to the rearmost line; length = rearmost to front line; phases of play as defined by FIFA; averages of the match values). "
+            f"StatsBomb API, CPL 2026 (all matches): height of the defence = \"Defensive Distance\" (average distance from the own goal of the defensive actions); team length (approx.) = distance between the average position of the forwards' and the defenders' defensive actions, "
+            f"stable between odd and even matches (correlation {f2(SBV['length_split_half_r'], S)}, 8 clubs) and independent of the height; height recomputed from the raw events of {f0(SBV['matches_checked'], S)} matches: correlation {f2(SBV['pearson'], S)}.",
+            f"Fuente: informes de resumen de partido del Centro de Entrenamiento de FIFA, 44 partidos de estas ocho selecciones (altura de línea = distancia del propio arco a la última línea; largo = de la última a la primera línea; fases de juego según FIFA; promedio de los valores de cada partido). "
+            f"API de StatsBomb, CPL 2026 (todos los partidos): altura de la defensa = «Defensive Distance» (distancia media al propio arco de las acciones defensivas); largo del equipo (aprox.) = distancia entre la posición media de las acciones defensivas de delanteros y defensas, "
+            f"estable entre partidos pares e impares (correlación {f2(SBV['length_split_half_r'], S)}, 8 clubes) e independiente de la altura; altura recalculada con los eventos de {f0(SBV['matches_checked'], S)} partidos: correlación {f2(SBV['pearson'], S)}.")
+    return frame(num, X("How the teams are set up when defending", "Cómo se ordenan los equipos al defender"), body, "s7team", ftr=ftr,
+                 sub='<div class="sub">' + X("World Cup: FIFA tracking data. CPL: StatsBomb event data. Two different instruments", "Mundial: datos de tracking de FIFA. CPL: datos de eventos de StatsBomb. Dos instrumentos distintos") + "</div>")
 
+
+# ======================================================================================
+# Slide 8 — physical profile of the elite players (FIFA tracking)
+# ======================================================================================
+PCOLS = [
+    ("dist_km_per90", 1, 8, 11.5, " km", "Distance per 90", "Distancia por 90", "total km covered", "km recorridos"),
+    ("fast_m_per90", 0, 350, 850, " m", "At speed per 90", "A alta velocidad por 90", "m above 20 km/h", "m a más de 20 km/h"),
+    ("sprints_per90", 0, 20, 50, "", "Sprints per 90", "Sprints por 90", "efforts above 20 km/h", "esfuerzos a más de 20 km/h"),
+    ("top_kmh", 1, 28, 34, " km/h", "Top speed", "Velocidad máxima", "fastest run in the tournament", "la carrera más rápida del torneo"),
+]
+
+
+def slide_physical(num):
+    S = "fifa physical"
+    ph = pd.read_csv(os.path.join(D, "fifa_elite_physical.csv")).set_index("player")
+    ck = pd.read_csv(os.path.join(D, "fifa_checks.csv"))
+    rodri_km = float(ck[ck["check"].str.startswith("Rodri total distance")]["fifa"].iloc[0])
+    head = "".join(f'<div class="tc"><b>{X(c[5], c[6])}</b><i>{X(c[7], c[8])}</i></div>' for c in PCOLS)
+
+    def panel(role, title):
+        rows = ""
+        for _, e in elite[role].iterrows():
+            nm = e["name"]
+            r = ph.loc[nm]
+            cells = ""
+            for fld, dec, lo, hi_, suf, *_ in PCOLS:
+                v = float(r[fld])
+                w = max(4, min(100, (v - lo) / (hi_ - lo) * 100))
+                cells += f'<div class="tc"><b>{(f1 if dec else f0)(v, S + " " + nm + " " + fld)}{suf}</b><span class="tb"><i style="width:{w:.0f}%"></i></span></div>'
+            rows += (f'<div class="trow"><div class="tt">{avatar(nm, "av xs")}<div><b>{SHORTN.get(nm, nm)}</b>'
+                     f'<small>{NATION[LANG][nm]} · {f0(r["matches"], S)} {X("matches", "partidos")} · {f0(r["mins"], S)} min</small></div></div>{cells}</div>')
+        return (f'<div class="tpanel"><div class="th"><h3>{title}</h3><span>{X("per 90 minutes", "por 90 minutos")}</span></div>'
+                f'<div class="trow thead sb"><div class="tt"></div>{head}</div>{rows}</div>')
+
+    d = ph["dist_km_per90"]
+    f = ph["fast_m_per90"]
+    assert d.idxmin() == "Leandro Paredes" and d.idxmax() == "Pedri" and f.nlargest(2).index.tolist() == ["Pedri", "Stephen Eustaquio"]
+    assert ph["top_kmh"].idxmax() == "Sander Berge" and abs(rodri_km - 71.17) < 0.01
+    notes = X(
+        f'<div class="tn"><h4>What the World Cup asks for</h4><p>The elite 6s and 8s cover between {f1(d.min(), S)} km (Paredes) and {f1(d.max(), S)} km (Pedri) per 90 minutes. '
+        f'Rodri covered {f1(rodri_km, S)} km in the six matches up to the quarter-finals, about {f1(rodri_km / 6, S)} km per match.</p></div>'
+        f'<div class="tn"><h4>Who runs most at speed</h4><p>Pedri ({f0(f["Pedri"], S)} m) and Eustaquio ({f0(f["Stephen Eustaquio"], S)} m) cover the most distance above 20 km/h per 90 minutes; the fastest run belongs to Berge ({f1(ph["top_kmh"].max(), S)} km/h).</p></div>'
+        f'<div class="tn limit"><h4>No Cavalry comparison yet</h4><p>These are the reference figures of the elite. We have no tracking data for the Cavalry players, so their physical side is read on the previous slides only through duels, recoveries and aerial play.</p></div>',
+        f'<div class="tn"><h4>Qué exige el Mundial</h4><p>Los 6 y 8 de élite recorren entre {f1(d.min(), S)} km (Paredes) y {f1(d.max(), S)} km (Pedri) por 90 minutos. '
+        f'Rodri recorrió {f1(rodri_km, S)} km en los seis partidos hasta cuartos de final, unos {f1(rodri_km / 6, S)} km por partido.</p></div>'
+        f'<div class="tn"><h4>Quién corre más a alta velocidad</h4><p>Pedri ({f0(f["Pedri"], S)} m) y Eustaquio ({f0(f["Stephen Eustaquio"], S)} m) son quienes más distancia cubren a más de 20 km/h por 90 minutos; la carrera más rápida es de Berge ({f1(ph["top_kmh"].max(), S)} km/h).</p></div>'
+        f'<div class="tn limit"><h4>Aún sin comparación con Cavalry</h4><p>Estas son las cifras de referencia de la élite. No tenemos datos de tracking de los jugadores de Cavalry: su lado físico se lee en las slides anteriores solo a través de duelos, recuperaciones y juego aéreo.</p></div>')
+    body = ('<div class="content tbody sbbody sb2">' + panel(6, X("The elite 6s", "Los 6 de élite")) + panel(8, X("The elite 8s", "Los 8 de élite")) + f'</div><div class="tnotes sbnotes">{notes}</div>')
+    ftr = X("Source: FIFA Training Centre post-match summary reports (player tracking), all matches of each player's team at the 2026 World Cup. Per 90 = total of the tracked values ÷ minutes played (SmrtStats) × 90. "
+            "Sprints = efforts in FIFA zones 4 and 5 (above 20 km/h). Berge appears in both groups. Rodri's distance to the quarter-finals equals the 71.17 km published by Marathon Handbook.",
+            "Fuente: informes de resumen de partido del Centro de Entrenamiento de FIFA (tracking de jugadores), todos los partidos de la selección de cada jugador en el Mundial 2026. Por 90 = total de los valores medidos ÷ minutos jugados (SmrtStats) × 90. "
+            "Sprints = esfuerzos de las zonas 4 y 5 de FIFA (más de 20 km/h). Berge aparece en los dos grupos. La distancia de Rodri hasta cuartos coincide con los 71,17 km publicados por Marathon Handbook.")
+    return frame(num, X("The physical side of the elite", "El físico de la élite"), body, "s7team", ftr=ftr,
+                 sub='<div class="sub">' + X("FIFA tracking data of the nine elite players", "Datos de tracking de FIFA de los nueve jugadores de élite") + "</div>")
 
 
 # ======================================================================================
@@ -715,12 +807,14 @@ def slide8():
         "Elite 8s: Vitinha, Pedri, Eustaquio, Anderson, Berge. CPL best = average of the three best CPL players of the role. xG/xA and progressive carries are excluded (unreliable in this feed). Typical level = the middle value (median) of the 12 measures against the elite: half of them are above it, half below.",
         "Porcentajes = jugador de Cavalry frente al nivel de la élite del Mundial (100 = élite; pérdidas de balón: élite ÷ jugador). Élite de los 6: Rodri, "
         "Paredes, Kimmich, Berge, Xhaka. Élite de los 8: Vitinha, Pedri, Eustaquio, Anderson, Berge. Mejores de la CPL = promedio de los tres mejores de la CPL en el rol. xG/xA y conducciones progresivas excluidos (poco fiables en este feed). Nivel típico = valor central (mediana) de las 12 medidas frente a la élite: la mitad queda por encima y la otra mitad por debajo.")
-    return frame(10, X("Takeaways · the 4 corners", "Conclusiones · las 4 esquinas"), body, "s6", ftr=ftr)
+    return frame(11, X("Takeaways · the 4 corners", "Conclusiones · las 4 esquinas"), body, "s6", ftr=ftr)
 
 
 def main():
-    parts = [slide1(), *slides_2_to_5(), slide_teams(6), slide_defence(7), profile_slide(8, 6, ["kobza", "baldisimo"]),
-             profile_slide(9, 8, ["camargo", "paton"]), slide8()]
+    rec("22", "players on the pitch (FIFA tracks all of them)")
+    rec(fmt(71.17, 2), "web: marathonhandbook 71.17 km (equals the FIFA sum, see fifa_checks.csv)")
+    parts = [slide1(), *slides_2_to_5(), slide_teams(6), slide_defence(7), slide_physical(8), profile_slide(9, 6, ["kobza", "baldisimo"]),
+             profile_slide(10, 8, ["camargo", "paton"]), slide8()]
     doc = (f"<!doctype html><html lang='{LANG}'><head><meta charset='utf-8'>"
            f"<title>{X('The 6 and the 8 — Task 9', 'El 6 y el 8 — Tarea 9')}</title>"
            "<link rel='stylesheet' href='style.css'></head><body>" + "\n".join(parts) + "</body></html>")

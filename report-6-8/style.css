@@ -345,3 +345,12 @@ body{font-family:'DM Sans',sans-serif;color:var(--ink);font-size:15px;line-heigh
 .sbnotes{top:668px;grid-template-columns:repeat(3,1fr)}
 .tn.limit{border-style:dashed}
 .s7team .sbnotes ~ .tlimit{display:none}
+
+/* --- two-panel shape slide, physical slide --- */
+.sbbody.sb2{display:flex;gap:22px}
+.sb2 .trow{grid-template-columns:172px repeat(4,1fr);gap:7px}
+.sb2 .tt small{font-size:10px}
+.tb.stk{display:flex;gap:1px;background:none;overflow:hidden}
+.tb.stk i{height:100%;border-radius:2px}
+.tb.stk i.sh{background:#13213A}.tb.stk i.sm{background:#257de0}.tb.stk i.sl{background:#9ec5f4}
+.sb2 .tt .av{width:30px;height:30px;flex:none}

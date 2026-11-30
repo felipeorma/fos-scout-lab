@@ -180,5 +180,91 @@ if i18n.fmt(rp, 2, LANG) not in facts:
     bad += 1
     print("  CORRELATION NOT ON THE SLIDE")
 
+print("\n== 6. FIFA tracking (World Cup): parser integrity, independent recomputation and values on the slides")
+import glob  # noqa: E402
+import subprocess  # noqa: E402
+shape = rd("fifa_team_shape.csv")
+ph_rows = rd("fifa_phases.csv")
+phys = rd("fifa_player_physical.csv")
+pdfs = sorted(glob.glob(os.path.join(D, "fifa", "PMSR-*.pdf")))
+print(f"  {len(pdfs)} reports; shape rows {len(shape)} (expected {len(pdfs) * 2 * 2 * 3}), phase rows {len(ph_rows)} (expected {len(pdfs) * 2 * 7}), player rows {len(phys)}")
+nbad = int(len(shape) != len(pdfs) * 12) + int(len(ph_rows) != len(pdfs) * 14)
+# anchor read by eye from the page image of the final (Spain, in possession): build-up low 55 / 39 / 22, mid 53 / 31 / 44, final third 45 / 31 / 59
+anchor = {(r["phase"]): (int(r["width_m"]), int(r["length_m"]), int(r["line_height_m"])) for r in shape if r["match"] == "M104" and r["team"] == "Spain" and r["kind"] == "in"}
+exp = {"Build Up Low": (55, 39, 22), "Build Up Mid": (53, 31, 44), "Final Third Phase": (45, 31, 59)}
+nbad += int(anchor != exp)
+print(f"  anchor (final, Spain, in possession, read from the page image) {'OK' if anchor == exp else 'MISMATCH ' + str(anchor)}")
+# every player row captured? sum of the players' distance vs the team total printed on the key-statistics page
+tot_bad = 0
+team_tot = {}
+for pdf in pdfs:
+    m = re.search(r"PMSR-(M\d+)", pdf).group(1)
+    t = subprocess.run(["pdftotext", "-f", "3", "-l", "3", "-layout", pdf, "-"], capture_output=True, text=True).stdout
+    mm = re.search(r"([\d.]+)\s*km\s+Total Distance Covered\s+([\d.]+)\s*km", t)
+    ts_ = sorted({(r["team"]) for r in phys if r["match"] == m})
+    if not mm or len(ts_) != 2:
+        tot_bad += 1
+        continue
+    # home team is the first one named in the phases page header; use the order of first appearance in the physical rows
+    order = []
+    for r in phys:
+        if r["match"] == m and r["team"] not in order:
+            order.append(r["team"])
+    for tm, printed in zip(order, (float(mm.group(1)), float(mm.group(2)))):
+        s_ = sum(num(r["total_m"]) for r in phys if r["match"] == m and r["team"] == tm) / 1000
+        if abs(s_ - printed) > 1.0:
+            tot_bad += 1
+            print("  TEAM DISTANCE", m, tm, round(s_, 1), printed)
+print(f"  team distance printed in each report vs sum of the parsed player rows ({len(pdfs) * 2} team-matches): {tot_bad} differences")
+nbad += tot_bad
+# independent recomputation of the aggregates used on the slides
+ours = ["Spain", "Portugal", "Argentina", "Germany", "Norway", "Switzerland", "Canada", "England"]
+fts = {r["team"]: r for r in rd("fifa_team_style.csv")}
+for t in ours:
+    ms = {r["match"] for r in shape if r["team"] == t}
+    def avg(kind, phase, col):
+        v = [num(r[col]) for r in shape if r["team"] == t and r["kind"] == kind and r["phase"] == phase]
+        return sum(v) / len(v)
+    def share(phase):
+        v = [num(r["pct"]) for r in ph_rows if r["team"] == t and r["phase"] == phase]
+        return sum(v) / len(v)
+    exp = {"matches": len(ms), "low_block_pct": share("Low Block"), "mid_block_pct": share("Mid Block"), "high_block_pct": share("High Block"),
+           "mid_block_length_m": avg("def", "Mid Block", "length_m"), "mid_block_line_m": avg("def", "Mid Block", "line_height_m"),
+           "final_third_line_m": avg("in", "Final Third Phase", "line_height_m")}
+    for k, v in exp.items():
+        if abs(v - num(fts[t][k])) > 1e-6:
+            nbad += 1
+            print("  FIFA TEAM MISMATCH", t, k, v, fts[t][k])
+        shown = i18n.fmt(v, 0 if k in ("matches", "low_block_pct", "mid_block_pct", "high_block_pct") else 1, LANG)
+        if shown not in facts and k != "matches":
+            nbad += 1
+            print("  NOT ON THE SLIDE", t, k, shown)
+mins = {r["name"]: num(r["mins"]) for f_ in ("scored_wc_pool6.csv", "scored_wc_pool8.csv") for r in rd(f_)}
+who = {"Rodri": ("rodri", "Spain"), "Leandro Paredes": ("paredes", "Argentina"), "Joshua Kimmich": ("kimmich", "Germany"), "Sander Berge": ("berge", "Norway"),
+       "Granit Xhaka": ("xhaka", "Switzerland"), "Vitinha": ("vitinha", "Portugal"), "Pedri": ("pedri", "Spain"), "Stephen Eustaquio": ("eustaquio", "Canada"),
+       "Elliot Anderson": ("anderson", "England")}
+import unicodedata  # noqa: E402
+fe = {r["player"]: r for r in rd("fifa_elite_physical.csv")}
+for name, (sur, team) in who.items():
+    rows_ = [r for r in phys if r["team"] == team and unicodedata.normalize("NFKD", r["player"]).encode("ascii", "ignore").decode().lower().split()[-1] == sur]
+    exp = {"dist_km_per90": sum(num(r["total_m"]) for r in rows_) / mins[name] * 90 / 1000,
+           "fast_m_per90": sum(num(r["z4_m"]) + num(r["z5_m"]) for r in rows_) / mins[name] * 90,
+           "sprints_per90": sum(num(r["sprints"]) for r in rows_) / mins[name] * 90, "top_kmh": max(num(r["top_kmh"]) for r in rows_)}
+    for k, v in exp.items():
+        if abs(v - num(fe[name][k])) > 1e-6:
+            nbad += 1
+            print("  FIFA PLAYER MISMATCH", name, k, v, fe[name][k])
+        shown = i18n.fmt(v, 0 if k in ("fast_m_per90", "sprints_per90") else 1, LANG)
+        if shown not in facts:
+            nbad += 1
+            print("  NOT ON THE SLIDE", name, k, shown)
+for r in rd("fifa_checks.csv"):
+    ok = abs(num(r["fifa"]) - num(r["other"])) < (0.01 if "Rodri total" in r["check"] else 1e-9)
+    nbad += 0 if ok else 1
+    if not ok:
+        print("  CHECK FAILED", r["check"], r["fifa"], r["other"])
+print(f"  FIFA aggregates (8 teams x 7 values, 9 players x 4 values) recomputed from the parsed rows, appearances vs SmrtStats, Rodri vs the published 71.17 km: {nbad} problems")
+bad += nbad
+
 print("\n" + (f"PROBLEMS: {bad}" if bad else "ALL CHECKS PASSED"))
 sys.exit(1 if bad else 0)
