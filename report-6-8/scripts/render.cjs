@@ -5,15 +5,16 @@ const path = require('path');
 const fs = require('fs');
 
 const ROOT = path.resolve(__dirname, '..');
-const PDF = path.join(ROOT, 'Task9_The_6_and_the_8_Position_Specific_Profile.pdf');
-const PNG_DIR = path.join(ROOT, 'png');
+const LANG = process.env.REPORT_LANG || 'es';
+const PDF = path.join(ROOT, LANG === 'es' ? 'Tarea9_El_6_y_el_8_Perfil_por_Posicion_ES.pdf' : 'Task9_The_6_and_the_8_Position_Specific_Profile_EN.pdf');
+const PNG_DIR = path.join(ROOT, 'png_' + LANG);
 const scale = Number(process.env.SCALE || 1);
 
 (async () => {
   fs.mkdirSync(PNG_DIR, { recursive: true });
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: scale });
-  await page.goto('file://' + path.join(ROOT, 'report.html'), { waitUntil: 'networkidle' });
+  await page.goto('file://' + path.join(ROOT, 'report_' + LANG + '.html'), { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
   const fonts = await page.evaluate(() => [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family + ' ' + f.weight));
   console.log('fonts loaded:', fonts.join(', '));

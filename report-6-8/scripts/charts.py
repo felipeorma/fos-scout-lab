@@ -17,7 +17,9 @@ from matplotlib import font_manager as fm  # noqa: E402
 from mplsoccer import VerticalPitch  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from spec import CAVALRY, CORNER_COLOR, METRICS, SHORT, WC  # noqa: E402
+from spec import CAVALRY, CORNER_COLOR, METRICS, WC  # noqa: E402
+import i18n  # noqa: E402
+from i18n import COMPOSITE, PITCH, SHORT, WHEEL_KW  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, "data")
@@ -36,7 +38,7 @@ plt.rcParams["svg.fonttype"] = "path"
 plt.rcParams["svg.hashsalt"] = "fos"  # deterministic ids
 
 
-def wheel(row, role, out_name, R=130, label_w=96, label_pt=11.5, composite_label="composite"):
+def wheel(row, role, out_name, R=130, label_w=96, label_pt=11.5, lang="en"):
     """12-wedge percentile wheel. `row` is a scored pool row (p_<metric> columns).
     R = pixel radius of the 100th-percentile ring. Returns (width_px, height_px)."""
     metrics = METRICS[role]
@@ -83,14 +85,14 @@ def wheel(row, role, out_name, R=130, label_w=96, label_pt=11.5, composite_label
         x, y = np.sin(t), np.cos(t)
         ha = "left" if x > 0.12 else ("right" if x < -0.12 else "center")
         va = "bottom" if y > 0.8 else ("top" if y < -0.8 else "center")
-        ax.text(t, rmax + gap, SHORT[m["key"]], ha=ha, va=va, rotation=0, color=INK,
+        ax.text(t, rmax + gap, SHORT[lang][m["key"]], ha=ha, va=va, rotation=0, color=INK,
                 fontproperties=F["med"], fontsize=label_pt, linespacing=1.05, clip_on=False)
 
     # centre: composite
     comp = float(row["composite"])
     fig.text(0.5, 0.5 + 2 / H, f"{comp:.0f}", ha="center", va="center", color=INK,
              fontproperties=F["anton"], fontsize=R * 0.17)
-    fig.text(0.5, 0.5 - R * 0.105 / H, composite_label, ha="center", va="center", color=INK,
+    fig.text(0.5, 0.5 - R * 0.105 / H, COMPOSITE[lang], ha="center", va="center", color=INK,
              alpha=0.65, fontproperties=F["med"], fontsize=R * 0.066)
 
     path = os.path.join(OUT, out_name)
@@ -113,7 +115,7 @@ LABEL = {"GK": "GK", "LB": "LB", "LCB": "CB", "RCB": "CB", "RB": "RB", "6": "6",
          "8L": "8", "8R": "8", "LW": "LW", "ST": "ST", "RW": "RW"}
 
 
-def mini_pitch(highlight, out_name, w=150, h=222):
+def mini_pitch(highlight, out_name, w=150, h=222, lang="en"):
     """highlight: list of P433 keys to emphasise (e.g. ['6'] or ['8L','8R'])."""
     pitch = VerticalPitch(pitch_type="uefa", pitch_color="none", line_color=INK, linewidth=0.9,
                           line_alpha=0.45, pad_top=1, pad_bottom=1, pad_left=1, pad_right=1)
@@ -130,7 +132,7 @@ def mini_pitch(highlight, out_name, w=150, h=222):
         r = 3.9 if on else 3.1
         yy = 68 - y  # uefa pitch type has y running the other way
         ax.add_patch(plt.Circle((yy, x), r, color=RED if on else "#AEB8C9", alpha=1 if on else 0.95, zorder=5))
-        ax.text(yy, x, LABEL[k], ha="center", va="center", zorder=6,
+        ax.text(yy, x, PITCH[lang][k], ha="center", va="center", zorder=6,
                 color="white" if on else INK, fontproperties=F["bold"],
                 fontsize=11 if on else 6.6)
     path = os.path.join(OUT, out_name)
@@ -138,23 +140,42 @@ def mini_pitch(highlight, out_name, w=150, h=222):
     plt.close(fig)
 
 
-def build_all():
+def wheel_key(comp, role, pid):
+    return f"{comp}{role}_{int(pid)}"
+
+
+def wheel_sets():
+    """Players drawn on each wheel slide, in display order (anchor / assigned Cavalry players first)."""
+    rd = lambda n: pd.read_csv(os.path.join(D, n))  # noqa: E731
+    sets = {
+        "wc6": [("wc", 6, int(i)) for i in rd("elite_6.csv")["id"]],
+        "wc8": [("wc", 8, int(i)) for i in rd("elite_8.csv")["id"]],
+        "cpl6": [("cpl", 6, CAVALRY["kobza"]["id"]), ("cpl", 6, CAVALRY["baldisimo"]["id"])]
+                + [("cpl", 6, int(i)) for i in rd("cpl_comparators_6.csv")["id"]],
+        "cpl8": [("cpl", 8, CAVALRY["camargo"]["id"]), ("cpl", 8, CAVALRY["paton"]["id"])]
+                + [("cpl", 8, int(i)) for i in rd("cpl_comparators_8.csv")["id"]],
+    }
+    return sets
+
+
+def build_all(lang=None):
+    lang = lang or i18n.LANG
     sc = {(c, r): pd.read_csv(os.path.join(D, f"scored_{c}_pool{r}.csv"))
           for c in ("wc", "cpl") for r in (6, 8)}
-    sizes = {}
-    pick = lambda df, pid: df[df["id"] == pid].iloc[0]  # noqa: E731
-    sizes["rodri"] = wheel(pick(sc[("wc", 6)], WC["rodri"]), 6, "wheel_rodri.svg", R=130,
-                           composite_label="composite")
-    sizes["vitinha"] = wheel(pick(sc[("wc", 8)], WC["vitinha"]), 8, "wheel_vitinha.svg", R=130,
-                             composite_label="composite")
-    for k, p in CAVALRY.items():
-        df = sc[("cpl", p["role"])]
-        sizes[k] = wheel(pick(df, p["id"]), p["role"], f"wheel_{k}.svg", R=110, label_w=90,
-                         label_pt=11, composite_label="composite")
-    mini_pitch(["6"], "pitch_6.svg")
-    mini_pitch(["8L", "8R"], "pitch_8.svg")
-    return sizes
+    kw = WHEEL_KW[lang]["card"]
+    size = None
+    for name, items in wheel_sets().items():
+        for comp, role, pid in items:
+            row = sc[(comp, role)][sc[(comp, role)]["id"] == pid].iloc[0]
+            size = wheel(row, role, f"wheel_{wheel_key(comp, role, pid)}_{lang}.svg", lang=lang, **kw)
+    mini_pitch(["6"], f"pitch_6_{lang}.svg", lang=lang)
+    mini_pitch(["8L", "8R"], f"pitch_8_{lang}.svg", lang=lang)
+    import json
+    with open(os.path.join(OUT, f"sizes_{lang}.json"), "w") as fh:
+        json.dump({"card": size}, fh)
+    return size
 
 
 if __name__ == "__main__":
-    print(build_all())
+    for lg in ("es", "en"):
+        print(lg, build_all(lg))

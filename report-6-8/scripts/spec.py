@@ -81,5 +81,6 @@ SHORT = {
 }
 
 ELITE_MIN_MINS = 400
-ELITE_N_EXTRA = {6: 3, 8: 4}  # besides Rodri / Vitinha
+ELITE_N_EXTRA = {6: 4, 8: 4}  # besides Rodri / Vitinha ("Rodri + 3-4 others")
+CPL_TOP_N = 3  # best CPL players of the role used as comparators, besides the assigned Cavalry players
 SMALL_SAMPLE_MINS = 800

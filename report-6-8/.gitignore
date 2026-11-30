@@ -2,7 +2,7 @@
 # This repo is PUBLIC (GitHub Pages): never commit these.
 data/
 charts/
-png/
+png*/
 assets/
-report.html
+report*.html
 *.pdf

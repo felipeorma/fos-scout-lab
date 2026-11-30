@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
-from spec import (CAVALRY, CORNERS, ELITE_MIN_MINS, ELITE_N_EXTRA, METRICS,  # noqa: E402
+from spec import (CAVALRY, CORNERS, CPL_TOP_N, ELITE_MIN_MINS, ELITE_N_EXTRA, METRICS,  # noqa: E402
                   SMALL_SAMPLE_MINS, WC)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -81,6 +81,19 @@ for role in (6, 8):
     print(f"--- elite {role}:")
     print(el[["name", "team", "mins", "composite", "elite_role"]].round(1).to_string(index=False))
 
+# ---- CPL comparators: best CPL players of the role (composite), besides the assigned Cavalry players ----
+comps = {}
+for role in (6, 8):
+    cpl = scored[("cpl", role)]
+    assigned = [p["id"] for p in CAVALRY.values() if p["role"] == role]
+    top = cpl[~cpl["id"].isin(assigned)].sort_values("composite", ascending=False).head(CPL_TOP_N)
+    comps[role] = top
+    top.assign(role=role).to_csv(os.path.join(D, f"cpl_comparators_{role}.csv"), index=False)
+    print(f"\n=== CPL pool {role}: best {CPL_TOP_N} besides the assigned Cavalry players ===")
+    print(top[["name", "team", "mins", "composite"]].round(1).to_string(index=False))
+    nxt = cpl[~cpl["id"].isin(assigned)].sort_values("composite", ascending=False).iloc[CPL_TOP_N]
+    print(f"   next in line: {nxt['name']} ({nxt['team']}) {nxt['composite']:.1f}")
+
 # ---- Elite mean values and gap index -------------------------------------------
 rows = []
 for key, p in CAVALRY.items():
@@ -99,10 +112,14 @@ for key, p in CAVALRY.items():
             gap = elite_mean / val * 100 if val > 0 else np.nan
         else:
             gap = val / elite_mean * 100 if elite_mean > 0 else np.nan
+        top_mean = comps[role][f"v_{k}"].mean()
+        top_gap = elite_mean / top_mean * 100 if m["invert"] else top_mean / elite_mean * 100
+        rodri_v = float(el[el["elite_role"] == "anchor"][f"v_{k}"].iloc[0])
         rows.append(dict(player=p["name"], key=key, role=role, mins=me["mins"], metric=k,
                          label=m["label"], corner=m["corner"], invert=m["invert"],
                          cpl_value=val, elite_mean=elite_mean, gap_index=gap,
-                         cpl_percentile=me[f"p_{k}"]))
+                         cpl_percentile=me[f"p_{k}"], anchor_value=rodri_v,
+                         cpl_top_mean=top_mean, cpl_top_gap=top_gap))
 gap = pd.DataFrame(rows)
 gap.to_csv(os.path.join(D, "gap_index.csv"), index=False)
 
