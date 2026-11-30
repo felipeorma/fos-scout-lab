@@ -19,7 +19,17 @@ export type ReportTheme = {
   faint?: string;
   /** Fondo de las barras y pistas. */
   track?: string;
+  /** Segundo color del acento: con él las mezclas (degradados, halo, aurora) pasan de un color a otro. */
+  acento2?: string;
+  /** Efecto de color de la hoja: plano (sin nada), brillo (halo del acento) o aurora (manchas de los dos acentos). */
+  efecto?: "plano" | "brillo" | "aurora";
 };
+
+/** Manchas de luz de los dos acentos en las esquinas de la hoja; más suaves sobre papel claro. */
+function aurora(a: string, b: string, oscuro: boolean) {
+  const f = oscuro ? [26, 20] : [13, 10];
+  return `radial-gradient(900px 420px at 0% 0%, color-mix(in srgb, ${a} ${f[0]}%, transparent), transparent 62%), radial-gradient(800px 460px at 100% 100%, color-mix(in srgb, ${b} ${f[1]}%, transparent), transparent 64%)`;
+}
 
 /**
  * Los tres primeros son los temas de cliente: el informe sale con el color
@@ -51,8 +61,33 @@ export const CLIENT_THEMES: Record<"cavalry" | "maldonado" | "otros", ReportThem
 
 export const CAVALRY_CLARO: ReportTheme = { name: "Cavalry claro", canvas: "#dedede", paper: "#ffffff", accent: "#cd2b2b", ink: "#121212", muted: "#6e6e6e", surface: "#f5f5f5", line: "#e3e3e3", dark: "#101010" };
 
+/**
+ * Las dos hojas sin color: negro sobre blanco y blanco sobre negro. El acento
+ * es la propia tinta, así que barras, cifras y filetes salen monocromos y
+ * funcionan igual en pantalla, en fotocopia y en PDF en escala de grises.
+ */
+export const BLANCO: ReportTheme = { name: "Blanco", canvas: "#f1f1f1", paper: "#ffffff", accent: "#0a0a0a", ink: "#0a0a0a", muted: "#5c5c5c", surface: "#f6f6f6", line: "#e1e1e1", dark: "#0a0a0a", faint: "#8a8a8a", track: "#ececec", efecto: "plano" };
+export const NEGRO: ReportTheme = {
+  name: "Negro", canvas: "#000000", paper: "#0a0a0a", accent: "#ffffff", ink: "#fafafa", muted: "#a3a3a3", surface: "#141414", line: "#262626", dark: "#000000",
+  oscuro: true, paperTop: "#131313", paperBottom: "#060606", faint: "#737373", track: "#262626", efecto: "plano",
+};
+
+/** Hojas con color y mezcla: cada una lleva dos acentos y un efecto. */
+const CON_MEZCLA: ReportTheme[] = [
+  { name: "Neón", canvas: "#06090a", paper: "#0d1213", accent: "#c6ff3d", acento2: "#19e3c1", ink: "#f2fff6", muted: "#9bb3ab", surface: "#141c1d", line: "#223033", dark: "#06090a", oscuro: true, paperTop: "#141c1d", paperBottom: "#0a0f10", faint: "#6c8680", track: "#1d2a2c", efecto: "aurora" },
+  { name: "Pulso", canvas: "#0a0712", paper: "#130e1f", accent: "#a78bfa", acento2: "#f472b6", ink: "#f6f1ff", muted: "#b0a4cc", surface: "#1b1430", line: "#2f2450", dark: "#0a0712", oscuro: true, paperTop: "#1b1430", paperBottom: "#0f0a1a", faint: "#7d6fa3", track: "#2a1f47", efecto: "aurora" },
+  { name: "Océano", canvas: "#060b12", paper: "#0c1520", accent: "#22d3ee", acento2: "#3b82f6", ink: "#eaf6ff", muted: "#9ab4c8", surface: "#122032", line: "#1f3550", dark: "#060b12", oscuro: true, paperTop: "#122032", paperBottom: "#09111b", faint: "#678299", track: "#1a2d45", efecto: "aurora" },
+  { name: "Brasa", canvas: "#0d0805", paper: "#18100b", accent: "#fb923c", acento2: "#ef4444", ink: "#fff4ea", muted: "#c4a994", surface: "#241711", line: "#3a2519", dark: "#0d0805", oscuro: true, paperTop: "#241711", paperBottom: "#120b07", faint: "#8d7260", track: "#33211a", efecto: "brillo" },
+  { name: "Esmeralda", canvas: "#e4f1ec", paper: "#ffffff", accent: "#0f9d6e", acento2: "#0ea5e9", ink: "#0d2219", muted: "#5b7468", surface: "#f1f9f6", line: "#d6e9e0", dark: "#0b4d36", efecto: "aurora" },
+  { name: "Lavanda", canvas: "#ece8f6", paper: "#ffffff", accent: "#7c3aed", acento2: "#db2777", ink: "#1b1230", muted: "#74698f", surface: "#f6f3fc", line: "#e4ddf3", dark: "#2e1a5e", efecto: "aurora" },
+  { name: "Coral", canvas: "#f6e9e4", paper: "#fffdfc", accent: "#f0553d", acento2: "#f59e0b", ink: "#2a1612", muted: "#8a6d65", surface: "#fbf1ed", line: "#f0dcd5", dark: "#4d1d12", efecto: "brillo" },
+];
+
 export const REPORT_THEMES: ReportTheme[] = [
   CLIENT_THEMES.cavalry,
+  BLANCO,
+  NEGRO,
+  ...CON_MEZCLA,
   CAVALRY_CLARO,
   CLIENT_THEMES.maldonado,
   CLIENT_THEMES.otros,
@@ -65,8 +100,24 @@ export const REPORT_THEMES: ReportTheme[] = [
 
 export const DEFAULT_REPORT_THEME = CLIENT_THEMES.cavalry;
 
+/** Tinta legible sobre un color: oscura sobre acentos claros (lima, blanco), blanca sobre el resto. */
+function sobreAcento(hex: string) {
+  const n = parseInt(hex.replace("#", "").padEnd(6, "0").slice(0, 6), 16);
+  const lin = (c: number) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const l = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+  return l > 0.4 ? "#0a0a0a" : "#ffffff";
+}
+
 export function reportThemeStyle(theme: ReportTheme) {
+  const a2 = theme.acento2 ?? theme.accent;
+  const efecto = theme.efecto ?? "plano";
+  const nada = "linear-gradient(transparent, transparent)";
   return {
+    "--report-accent-2": a2,
+    "--report-on-accent": sobreAcento(theme.accent),
+    "--report-mix": `linear-gradient(90deg, ${theme.accent}, ${a2})`,
+    "--report-aurora": efecto === "aurora" ? aurora(theme.accent, a2, Boolean(theme.oscuro)) : nada,
+    "--report-glow-shadow": efecto === "plano" ? "none" : `0 0 0 1px color-mix(in srgb, ${theme.accent} 14%, transparent), 0 24px 70px -28px color-mix(in srgb, ${theme.accent} 45%, transparent)`,
     "--report-paper": theme.paper,
     "--report-accent": theme.accent,
     "--report-ink": theme.ink,

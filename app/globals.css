@@ -8152,3 +8152,16 @@ body.print-layout-check .seguimiento-page { display: none !important; }
   .seguimiento-sincro.sincronizando .seguimiento-sincro-punto { animation: sincro-pulso 1.2s ease-in-out infinite; }
 }
 @keyframes sincro-pulso { 50% { opacity: .35; } }
+
+/* ---- Mezclas de color de la hoja (reportTheme.ts: acento2 + efecto) ----
+   --report-aurora son manchas de luz de los dos acentos; --report-mix, el
+   degradado de uno a otro; --report-glow-shadow, el halo. En "plano" valen
+   transparente / none y la hoja queda como siempre. */
+.jordhy-report { background: var(--report-aurora, linear-gradient(transparent, transparent)), var(--report-paper); }
+.jordhy-report[data-oscuro] { background: var(--report-aurora, linear-gradient(transparent, transparent)), linear-gradient(180deg, var(--report-paper-top), var(--report-paper-bottom)); box-shadow: var(--report-glow-shadow, none); }
+.jordhy-report .identity-line b { color: var(--report-on-accent, #fff); background: var(--report-mix, var(--report-accent)); }
+.jordhy-report .portrait-glow { background: radial-gradient(circle, color-mix(in srgb, var(--report-accent-2, var(--report-accent)) 55%, transparent), transparent 68%); }
+.jordhy-report .score-ring { background: radial-gradient(circle closest-side, var(--report-surface) 77%, transparent 79% 99%), conic-gradient(var(--report-accent), var(--report-accent-2, var(--report-accent)) var(--score), var(--report-line) 0); }
+.jordhy-report .market-lockup strong, .jordhy-report .average-percentile strong { background: var(--report-mix, none); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: var(--report-accent); }
+/* Los degradados de texto no salen en impresión en algunos navegadores: el color liso de respaldo. */
+@media print { .jordhy-report .market-lockup strong, .jordhy-report .average-percentile strong { background: none; -webkit-text-fill-color: currentColor; } }
