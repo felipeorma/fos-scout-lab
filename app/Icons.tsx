@@ -53,7 +53,6 @@ export const MoreHorizontal = icono(<><circle cx="5" cy="12" r="1.5" /><circle c
 // Los del panel de secciones: uno por destino, para que la fila se reconozca
 // por su forma antes de leer el nombre, como en Ajustes.
 export const ChevronRight = icono(<path d="m9.5 6 6 6-6 6" />);
-export const ChevronLeft = icono(<path d="M15 18l-6-6 6-6" />);
 export const Plus = icono(<><path d="M12 5v14" /><path d="M5 12h14" /></>);
 export const Database = icono(<><ellipse cx="12" cy="6" rx="7" ry="3" /><path d="M5 6v6c0 1.66 3.13 3 7 3s7-1.34 7-3V6" /><path d="M5 12v6c0 1.66 3.13 3 7 3s7-1.34 7-3v-6" /></>);
 export const Trophy = icono(<><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z" /><path d="M8 6H5a3 3 0 0 0 3 4" /><path d="M16 6h3a3 3 0 0 1-3 4" /><path d="M12 13v4" /><path d="M8.5 20h7" /></>);
