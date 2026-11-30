@@ -263,12 +263,10 @@ def read_notes(extra=""):
         "<li>Each wedge measures one thing in the game: the longer, the better against players of the same position and competition (0 to 100).</li>"
         "<li>Dotted ring = mid-table (50). Centre number = overall rating (average of the 12 measures).</li>"
         "<li>Coloured chips: score in each corner of development.</li>"
-        "<li>◇ = average of the reference group (the five elite players; in the CPL, its three best).</li>"
         "<li>Numbers in brackets = that 0–100 position. ⚠ = under 800 min.</li>",
         "<li>Cada cuña mide algo del juego: cuanto más larga, mejor frente a los de su posición y competición (0 a 100).</li>"
         "<li>Anillo punteado = mitad de la tabla (50). Número central = nota global (promedio de las 12 medidas).</li>"
         "<li>Fichas de color: puntaje en cada esquina de desarrollo.</li>"
-        "<li>◇ = promedio del grupo de referencia (los cinco de élite; en la CPL, sus tres mejores).</li>"
         "<li>Números entre paréntesis = esa posición de 0 a 100. ⚠ = menos de 800 min.</li>") + extra + "</ul>")
 
 

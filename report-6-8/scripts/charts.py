@@ -186,7 +186,7 @@ def build_all(lang=None):
     for name, items in wheel_sets().items():
         for comp, role, pid in items:
             row = sc[(comp, role)][sc[(comp, role)]["id"] == pid].iloc[0]
-            size = wheel(row, role, f"wheel_{wheel_key(comp, role, pid)}_{lang}.svg", lang=lang, ref=refs[name], **kw)
+            size = wheel(row, role, f"wheel_{wheel_key(comp, role, pid)}_{lang}.svg", lang=lang, ref=None, **kw)
     mini_pitch(["6"], f"pitch_6_{lang}.svg", lang=lang)
     mini_pitch(["8L", "8R"], f"pitch_8_{lang}.svg", lang=lang)
     import json

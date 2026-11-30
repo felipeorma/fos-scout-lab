@@ -70,14 +70,14 @@ for lang in ("es", "en"):
             row = sc[(comp, role)][sc[(comp, role)]["id"] == pid].iloc[0]
             k = charts.wheel_key(comp, role, pid)
             plt.rcParams["svg.fonttype"] = "none"
-            charts.wheel(row, role, f"live_{k}_{lang}.svg", lang=lang, ref=refs[set_name], **kw)
+            charts.wheel(row, role, f"live_{k}_{lang}.svg", lang=lang, ref=None, **kw)
             live = open(os.path.join(tmp, f"live_{k}_{lang}.svg"), encoding="utf-8").read()
             drawn = sorted(int(t) for t in re.findall(r">(\d{1,3})</text>", live))
             want = sorted([int(round(float(row[f"p_{m['key']}"]))) for m in METRICS[role]] + [int(round(float(row["composite"])))])
             if drawn != want:
                 flag(f"wheel {k} {lang}: drawn {drawn} != {want}")
             plt.rcParams["svg.fonttype"] = "path"
-            charts.wheel(row, role, f"fresh_{k}_{lang}.svg", lang=lang, ref=refs[set_name], **kw)
+            charts.wheel(row, role, f"fresh_{k}_{lang}.svg", lang=lang, ref=None, **kw)
             a = strip(open(os.path.join(tmp, f"fresh_{k}_{lang}.svg"), encoding="utf-8").read())
             b = strip(open(os.path.join(ROOT, "charts", f"wheel_{k}_{lang}.svg"), encoding="utf-8").read())
             if a != b:
