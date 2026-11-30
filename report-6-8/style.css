@@ -258,7 +258,7 @@ body{font-family:'DM Sans',sans-serif;color:var(--ink);font-size:15px;line-heigh
 /* slide 8: per-player corner meters */
 .hs{font-size:12.5px;color:var(--muted);margin:-2px 0 4px}
 .m4s{display:flex;flex-direction:column;gap:4px;margin:6px 0 5px}
-.m4{display:grid;grid-template-columns:118px 1fr 48px;align-items:center;gap:8px}
+.m4{display:grid;grid-template-columns:142px 1fr 48px;align-items:center;gap:8px}
 .m4 .mn{font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:10.5px}
 .m4 .tr{position:relative;height:10px;background:rgba(19,33,58,.07);border-radius:5px}
 .m4 .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
