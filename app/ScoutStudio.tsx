@@ -6,6 +6,7 @@ import { PizzaRadar } from "./PizzaRadar";
 import { ScoutingBoard } from "./ScoutingBoard";
 import { RunsPage } from "./RunsPage";
 import { RankingPage } from "./RankingPage";
+import { OverlapPage } from "./OverlapPage";
 import { EstiloPage } from "./EstiloPage";
 import { BlueprintsPage } from "./BlueprintsPage";
 import { SnapshotPage } from "./SnapshotPage";
@@ -98,6 +99,8 @@ const RUNS_PAGE = 92;
 // los mismos dos equipos. El número no se reutiliza.
 // Ranking de la base por posición: quién es el mejor de cada puesto.
 const RANK_PAGE = 94;
+// Overlap: tres métricas, tres pistas, los mejores de un puesto colocados por percentil.
+const OVERLAP_PAGE = 103;
 // 95 era "Entre ligas": su lista vive ahora en Similitud, que usa el mismo
 // motor. El número no se reutiliza.
 // La base activa: qué hay cargado y cómo cambiarlo. Cargar ligas estaba
@@ -133,6 +136,7 @@ const NOMBRE_DE_SECCION: Record<number, string> = {
   [BOARD_PAGE]: "Mesa de detección",
   [RUNS_PAGE]: "Carreras",
   [RANK_PAGE]: "Ranking",
+  [OVERLAP_PAGE]: "Overlap",
   [DATA_PAGE]: "Base activa",
   [STYLE_PAGE]: "Estilo de juego",
   [BLUEPRINTS_PAGE]: "Football Blueprints",
@@ -365,7 +369,7 @@ export default function ScoutStudio() {
     datasets: sourceDatasets,
     activas: basesActivas,
     // Las listas (Ranking, Pizarra) se miden con su período: solo se cruza si están abiertas.
-    conVista: paginaMontada(RANK_PAGE) || paginaMontada(BOARD_PAGE),
+    conVista: paginaMontada(RANK_PAGE) || paginaMontada(OVERLAP_PAGE) || paginaMontada(BOARD_PAGE),
     nombre: reportFileName,
     minutosMin: minimumMinutes,
     onMinutosMin: setMinimumMinutes,
@@ -2570,6 +2574,8 @@ export default function ScoutStudio() {
                   <div className="seccion-lista">
                     <FilaSeccion activa={reportPage === RANK_PAGE} onClick={() => setReportPage(RANK_PAGE)}
                       icono={<Trophy size={16} />} titulo={t("Ranking")} detalle={t("Los mejores por puesto")} />
+                    <FilaSeccion activa={reportPage === OVERLAP_PAGE} onClick={() => setReportPage(OVERLAP_PAGE)}
+                      icono={<BarChart3 size={16} />} titulo={t("Overlap")} detalle={t("Tres métricas, los mejores del puesto")} />
                     <FilaSeccion activa={reportPage === SEGUIMIENTO_PAGE} onClick={() => setReportPage(SEGUIMIENTO_PAGE)}
                       icono={<Estrella size={16} />} titulo={t("Seguimiento")} detalle={(() => {
                         const cuantos = new Set(seguimiento.entradas.map((e) => e.clave)).size;
@@ -2881,6 +2887,9 @@ export default function ScoutStudio() {
                   encaje de equipo— son de Cavalry: en el espacio Maldonado no
                   se montan aunque la página quede recordada o llegue por un
                   enlace. Allí se trabaja con la mesa y nada más. */}
+              {espacio === "cavalry" && report && paginaMontada(OVERLAP_PAGE) && (
+                <div className={claseHoja(OVERLAP_PAGE)}><OverlapPage onSelectPlayer={(indice) => { const enBase = base.vista.alBase(indice); if (enBase >= 0) { selectPlayer(enBase); setReportPage(CARD_PAGE); } }} /></div>
+              )}
               {espacio === "cavalry" && report && paginaMontada(RANK_PAGE) && (
                 <div className={claseHoja(RANK_PAGE)}><RankingPage onSelectPlayer={(indice) => { const enBase = base.vista.alBase(indice); if (enBase >= 0) { selectPlayer(enBase); setReportPage(CARD_PAGE); } }} fuerzaDe={fuerzaDeClubes.fuerzaDe} cargandoFuerza={fuerzaDeClubes.cargando} destinatario={reportRecipientName} logoDestinatario={reportRecipientLogoUrl}
                   medirEnSuLiga={medirContra === "liga"} nivel={nivelDelRanking} /></div>

@@ -1,0 +1,24 @@
+/* ---- Overlap: tres pistas de percentil con los mejores de un puesto ---- */
+.overlap { display: grid; gap: var(--space-xl); padding: var(--space-xxl); border: 1px solid var(--line); border-radius: var(--radius-xl); background: var(--paper); box-shadow: var(--elev-1); }
+.overlap-cabecera { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-l); }
+.overlap-cabecera h2 { margin: 0; font-family: var(--font-titulo); font-size: var(--text-xl); letter-spacing: .02em; text-transform: uppercase; }
+.overlap-cabecera p { margin: var(--space-xs) 0 0; color: var(--muted); font-size: var(--text-s); }
+.overlap-controles { display: flex; flex-wrap: wrap; gap: var(--space-m); }
+.overlap-controles label { display: grid; gap: var(--space-xs); color: var(--muted); font-size: var(--text-xs); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.overlap select { min-height: 32px; padding: 0 var(--space-s); border: 1px solid var(--line); border-radius: var(--radius-s); color: var(--ink); background: var(--paper); font-size: var(--text-s); }
+.overlap-pistas { display: grid; gap: var(--space-xxl); }
+.overlap-pista { --paso: 30px; display: grid; gap: var(--space-s); }
+.overlap-metrica { display: flex; align-items: center; gap: var(--space-s); }
+.overlap-metrica i { width: 28px; height: 6px; border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--a), var(--b)); }
+.overlap-metrica select { border: 0; padding: 0; font-weight: 700; font-size: var(--text-m); background: transparent; }
+.overlap-carril { position: relative; height: calc(var(--filas) * var(--paso) + 30px); padding-top: 4px; border-radius: var(--radius-m); background: color-mix(in srgb, var(--a) 7%, var(--paper)); }
+.overlap-carril.rayado { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--a) 16%, transparent) 0 2px, transparent 2px 8px), color-mix(in srgb, var(--a) 5%, var(--paper)); }
+.overlap-carril::before { content: ""; position: absolute; inset: auto 0 0; height: 4px; border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--a), var(--b)); }
+.overlap-regla span { position: absolute; bottom: 8px; transform: translateX(-50%); color: var(--muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.overlap-regla span:first-child { transform: none; } .overlap-regla span:last-child { transform: translateX(-100%); }
+.overlap-marca { position: absolute; margin: 0; padding: 0; display: grid; place-items: center; transform: translateX(-50%); border: 2px solid var(--a); border-radius: var(--radius-pill); color: var(--ink); background: var(--paper); box-shadow: var(--elev-1); cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+.overlap-marca:hover, .overlap-marca:focus-visible { z-index: 2; transform: translateX(-50%) scale(1.12); box-shadow: var(--elev-2); }
+.overlap-marca.escudos { width: 30px; height: 30px; } .overlap-marca.escudos .escudo { object-fit: contain; }
+.overlap-marca.puntos { width: 14px; height: 14px; margin-top: 8px; background: linear-gradient(135deg, var(--a), var(--b)); border-color: var(--paper); } .overlap-marca.puntos i { display: none; }
+.overlap-marca.nombres { padding: 3px 10px; border-radius: var(--radius-pill); font-size: var(--text-xs); font-weight: 600; white-space: nowrap; }
+.overlap-vacio { margin: 0; padding: var(--space-xxxl); border: 1px dashed var(--line); border-radius: var(--radius-l); color: var(--muted); text-align: center; font-size: var(--text-m); }
