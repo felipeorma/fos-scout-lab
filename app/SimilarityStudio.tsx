@@ -11,7 +11,7 @@ const nombreDeGrupo = (id: string) => PERFILES.find((perfil) => perfil.id === id
 
 import { type CSSProperties, type FormEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDownToLine, ChevronDown, Printer, RotateCcw, Search, Sparkles, Upload, X } from "./Icons";
-import { reportThemeStyle, type ReportTheme } from "./reportTheme";
+import { gruposDeTema, reportThemeStyle, type ReportTheme } from "./reportTheme";
 import { SimilarityReportMain, type SimilarityReportPayload } from "./SimilarityReport";
 import type { EstiloRadarComparativo } from "./ComparisonRadar";
 import { PeriodoDelJugador, type Periodo, type TemporadaDelPeriodo } from "./PeriodoDelJugador";
@@ -37,7 +37,7 @@ import type { BuscadorDeFuerza } from "./useFuerzaDeClubes";
 import { fuenteDeFormaDe, useFormaDelJugador } from "./useFormaDelJugador";
 import type { ContextoDelJugador } from "./SimilarityReport";
 import { formatPlayerPositions, selectedCohortPosition, type PlayerPosition } from "@/lib/positions";
-import { similarityMetricGroup } from "@/lib/similarityMetricGroups";
+import { aplicarPaletaDeGrupos, similarityMetricGroup } from "@/lib/similarityMetricGroups";
 import { createEmptyTransfermarktProfile, profileStorageKey, readStoredJson, type TransfermarktProfile } from "@/lib/transfermarkt";
 import { removePlayerImageBackground } from "@/lib/playerImageBackground";
 import { canvasImageCandidates, fetchAiSummary, fetchTransfermarktProfile, proxiedImageUrl, type AiMetricFact, type AiPlayerFacts } from "@/lib/remoteData";
@@ -1111,6 +1111,7 @@ export function SimilarityStudio({ rows, selectedIndex, sourceName, lang = "es",
   }
 
 
+  aplicarPaletaDeGrupos(gruposDeTema(theme));
   return <div className="page-content similarity-page similarity-report-theme" data-oscuro={theme.oscuro ? "" : undefined} style={reportThemeStyle(theme)}>
     {!rows.length || !objetivo ? <section className="dataset-onboarding similarity-empty"><span className="dataset-step">{t("SECCIÓN DE SIMILITUD")}</span><span className="dataset-icon"><Search size={30} /></span><h2>{t("Primero carga una base de datos")}</h2><p>{t("La comparación usa la base activa, ya sea una liga, temporada o combinación.")}</p><button className="button primary" onClick={onOpenReports}>{t("Ir a cargar datos")}</button></section> : <>
       <Paso numero={1}>Cómo se mide al objetivo</Paso>

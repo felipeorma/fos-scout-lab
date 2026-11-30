@@ -25,7 +25,7 @@ export const SIMILARITY_METRIC_GROUPS: SimilarityMetricGroup[] = [
   { id: "physical", label: "Físico", color: "#12c48b", bajo: "#209472", alto: "#6BE6BC" },
 ];
 
-function mezclar(color: string, otro: string, peso: number) {
+export function mezclar(color: string, otro: string, peso: number) {
   const canal = (hex: string, i: number) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
   return "#" + [0, 1, 2].map((i) => Math.round(canal(color, i) * (1 - peso) + canal(otro, i) * peso).toString(16).padStart(2, "0")).join("").toUpperCase();
 }
@@ -77,3 +77,21 @@ export const METRIC_SOURCE_COLORS: Record<string, { label: string; color: string
   statsbomb: { label: "StatsBomb", color: "#b0243a" },
   skillcorner: { label: "SkillCorner", color: "#12c48b" },
 };
+
+/*
+ * Paleta de grupos por tema. Los seis conjuntos nacen con los colores
+ * aprobados (arriba); una hoja con paleta propia (Blanco, Negro, Scouting…)
+ * los sustituye por los suyos para que radar, barras y leyenda salgan en la
+ * misma gama que el resto de la hoja. Se aplica en un solo sitio, al
+ * dibujar la hoja, y es idempotente: la misma paleta da siempre lo mismo, y
+ * `null` devuelve los aprobados.
+ */
+const ORIGINALES = SIMILARITY_METRIC_GROUPS.map((grupo) => ({ ...grupo }));
+export function aplicarPaletaDeGrupos(colores: readonly string[] | null | undefined) {
+  SIMILARITY_METRIC_GROUPS.forEach((grupo, i) => {
+    const base = ORIGINALES[i];
+    const color = colores?.[i] ?? base.color;
+    const tonos = colores?.[i] ? { bajo: mezclar(color, "#3A3A45", 0.35), alto: mezclar(color, "#FFFFFF", 0.4) } : { bajo: base.bajo, alto: base.alto };
+    grupo.color = color; grupo.bajo = tonos.bajo; grupo.alto = tonos.alto;
+  });
+}

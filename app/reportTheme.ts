@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { mezclar } from "@/lib/similarityMetricGroups";
 
 export type ReportTheme = {
   name: string;
@@ -22,9 +23,11 @@ export type ReportTheme = {
   /** Segundo color del acento: con él las mezclas (degradados, halo, aurora) pasan de un color a otro. */
   acento2?: string;
   /** Efecto de color de la hoja: plano (sin nada), brillo (halo del acento) o aurora (manchas de los dos acentos). */
-  efecto?: "plano" | "brillo" | "aurora" | "rayado";
+  efecto?: "plano" | "brillo" | "aurora" | "lavado";
   /** Regla de color en el borde superior de la hoja: dos tramos, cada uno de un color a otro (la de la referencia: azul→cian y ámbar→naranja). */
   regla?: [[string, string], [string, string]];
+  /** Los seis colores de grupo (finalización…físico); sin ellos, los aprobados de siempre. */
+  grupos?: string[];
 };
 
 /** Manchas de luz de los dos acentos en las esquinas de la hoja; más suaves sobre papel claro. */
@@ -77,14 +80,14 @@ export const NEGRO: ReportTheme = {
 /**
  * Línea "Scouting": medida de la hoja de visuales de referencia (variables
  * --accent #E8652E, --gold #F5C451, tinta #0A1B33 / #0B0F14, gris #5B6470 y
- * #4A5B73, relleno rayado). Naranja con dorado como segundo acento, sobre
- * blanco con tinta azul marino, o toda en marino. El relleno rayado es el
- * efecto "rayado": diagonales finas sobre las barras.
+ * #4A5B73, lavado del acento). Naranja con dorado como segundo acento, sobre
+ * blanco con tinta azul marino, o toda en marino. El efecto "lavado" es el
+ * del acento que baja desde arriba, con la regla de color en el borde.
  */
 const REGLA_SCOUTING: ReportTheme["regla"] = [["#0078d8", "#18c8f0"], ["#f9a825", "#e46c24"]];
 const SCOUTING: ReportTheme[] = [
-  { name: "Scouting", canvas: "#eef1f5", paper: "#ffffff", accent: "#e8652e", acento2: "#f5c451", ink: "#0a1b33", muted: "#5b6470", surface: "#f6f8fb", line: "#e2e7ee", dark: "#0a1b33", faint: "#66768c", track: "#e8ecf2", efecto: "rayado", regla: REGLA_SCOUTING },
-  { name: "Scouting Marino", canvas: "#050e1b", paper: "#0a1b33", accent: "#e8652e", acento2: "#f5c451", ink: "#f4f7fb", muted: "#a7b4c6", surface: "#10264a", line: "#1d3860", dark: "#050e1b", oscuro: true, paperTop: "#0f2444", paperBottom: "#081528", faint: "#66768c", track: "#1a3157", efecto: "rayado", regla: REGLA_SCOUTING },
+  { name: "Scouting", canvas: "#eef1f5", paper: "#ffffff", accent: "#e8652e", acento2: "#f5c451", ink: "#0a1b33", muted: "#5b6470", surface: "#f6f8fb", line: "#e2e7ee", dark: "#0a1b33", faint: "#66768c", track: "#e8ecf2", efecto: "lavado", regla: REGLA_SCOUTING },
+  { name: "Scouting Marino", canvas: "#050e1b", paper: "#0a1b33", accent: "#e8652e", acento2: "#f5c451", ink: "#f4f7fb", muted: "#a7b4c6", surface: "#10264a", line: "#1d3860", dark: "#050e1b", oscuro: true, paperTop: "#0f2444", paperBottom: "#081528", faint: "#66768c", track: "#1a3157", efecto: "lavado", regla: REGLA_SCOUTING },
 ];
 
 /** Hojas con color y mezcla: cada una lleva dos acentos y un efecto. */
@@ -114,6 +117,20 @@ export const REPORT_THEMES: ReportTheme[] = [
   { name: "Azul", canvas: "#e6edf2", paper: "#fdfefe", accent: "#286b92", ink: "#182e3b", muted: "#748a98", surface: "#f1f6f8", line: "#dce7ec", dark: "#12364b" },
 ];
 
+/** Seis tonos de un color a otro, para que los grupos del radar salgan en la gama del tema. */
+const rampa = (a: string, b: string) => Array.from({ length: 6 }, (_, i) => mezclar(a, b, i / 5)).map((c) => c.toLowerCase());
+const GRUPOS_BLANCO = rampa("#111111", "#8a8a8a");
+const GRUPOS_NEGRO = rampa("#ffffff", "#8a8a8a");
+
+/** La paleta de grupos de un tema: la suya, la de su gama de dos acentos, o ninguna (los colores aprobados). */
+export function gruposDeTema(theme: ReportTheme): string[] | null {
+  if (theme.grupos) return theme.grupos;
+  if (theme.name === "Blanco") return GRUPOS_BLANCO;
+  if (theme.name === "Negro") return GRUPOS_NEGRO;
+  if (theme.acento2) return rampa(theme.accent, theme.acento2);
+  return null;
+}
+
 export const DEFAULT_REPORT_THEME = CLIENT_THEMES.cavalry;
 
 /** Tinta legible sobre un color: oscura sobre acentos claros (lima, blanco), blanca sobre el resto. */
@@ -135,11 +152,10 @@ export function reportThemeStyle(theme: ReportTheme) {
     "--report-aurora": [
       theme.regla ? `linear-gradient(90deg, ${theme.regla[0][0]}, ${theme.regla[0][1]} 55%, ${theme.regla[1][0]} 55%, ${theme.regla[1][1]}) top / 100% 3px no-repeat` : "",
       // Lavado de la referencia (#vlbgWash): el acento al 50% arriba y a cero abajo.
-      efecto === "rayado" ? `linear-gradient(180deg, color-mix(in srgb, ${theme.accent} ${theme.oscuro ? 30 : 16}%, transparent), transparent 260px)` : "",
+      efecto === "lavado" ? `linear-gradient(180deg, color-mix(in srgb, ${theme.accent} ${theme.oscuro ? 30 : 16}%, transparent), transparent 260px)` : "",
       efecto === "aurora" ? aurora(theme.accent, a2, Boolean(theme.oscuro)) : "",
     ].filter(Boolean).join(", ") || nada,
-    "--report-hatch": efecto === "rayado" ? "repeating-linear-gradient(135deg, rgba(255,255,255,.38) 0 1.5px, transparent 1.5px 4.5px)" : "none",
-    "--report-glow-shadow": efecto === "plano" || efecto === "rayado" ? "none" : `0 0 0 1px color-mix(in srgb, ${theme.accent} 14%, transparent), 0 24px 70px -28px color-mix(in srgb, ${theme.accent} 45%, transparent)`,
+    "--report-glow-shadow": efecto === "plano" || efecto === "lavado" ? "none" : `0 0 0 1px color-mix(in srgb, ${theme.accent} 14%, transparent), 0 24px 70px -28px color-mix(in srgb, ${theme.accent} 45%, transparent)`,
     "--report-paper": theme.paper,
     "--report-accent": theme.accent,
     "--report-ink": theme.ink,

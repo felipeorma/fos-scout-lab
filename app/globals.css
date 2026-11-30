@@ -8166,9 +8166,4 @@ body.print-layout-check .seguimiento-page { display: none !important; }
 /* Los degradados de texto no salen en impresión en algunos navegadores: el color liso de respaldo. */
 @media print { .jordhy-report .market-lockup strong, .jordhy-report .average-percentile strong { background: none; -webkit-text-fill-color: currentColor; } }
 
-/* Relleno rayado (efecto "rayado"): diagonales finas sobre la barra, como en la hoja de referencia. */
-.metric-row > i em { position: relative; }
-.metric-row > i em::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--report-hatch, none); pointer-events: none; }
-/* Escala de la referencia: Inter con Geist de respaldo (parecidas), radios 6/10/12/16. */
 .jordhy-report { --radius-s: 6px; --radius-m: 10px; --radius-l: 12px; --radius-xl: 16px; }
-.jordhy-report[style*="--report-hatch: repeating"] { font-family: Inter, var(--font-geist), -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
