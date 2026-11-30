@@ -210,7 +210,7 @@ def slide1():
 <div class="duelhead">{X("Two player styles (roles) · World Cup 2026", "Dos estilos de jugador (roles) · Mundial 2026")}</div>
 {side("a", 6, "Rodri", "Spain", "cover rodri", r6, 6)}<div class="vs">VS</div>{side("b", 8, "Vitinha", "Portugal", "cover vitinha", r8, 8)}
 <div class="dstats">{rows}<div class="dnote">{note}</div></div>
-<div class="cav">{logo("cavalry")}<span>Cavalry FC<br>CPL 2026</span></div>
+<div class="cav"><span>Cavalry FC<br>CPL 2026</span></div>
 <div class="ftr"><span>{X("Data: SmrtStats / StatsConnect — FIFA World Cup 2026 and Canadian Premier League 2026 (incl. playoffs).", "Datos: SmrtStats / StatsConnect — Copa del Mundo FIFA 2026 y Canadian Premier League 2026 (con playoffs).")}</span><span></span></div>
 </section>"""
 
