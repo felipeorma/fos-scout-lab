@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 
 /**
@@ -8,7 +8,11 @@ import test from "node:test";
  * Visuales se fueron sus estilos y la pizarra se publicó con los controles sin
  * formato, sin que nada fallara. Cada clase del panel tiene que seguir en la hoja.
  */
-const leer = (ruta) => readFileSync(new URL(`../${ruta}`, import.meta.url), "utf8");
+const leer0 = (ruta) => readFileSync(new URL(`../${ruta}`, import.meta.url), "utf8");
+// globals.css solo importa las capas de app/estilos: el CSS completo es la suma.
+const leer = (ruta) => (ruta === "app/globals.css"
+  ? [leer0(ruta), ...readdirSync(new URL("../app/estilos/", import.meta.url)).sort().map((f) => leer0(`app/estilos/${f}`))].join("\n")
+  : leer0(ruta));
 
 test("cada clase del panel compartido que usa la pizarra tiene estilo en globals.css", () => {
   const hoja = leer("app/globals.css");

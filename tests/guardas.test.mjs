@@ -9,7 +9,8 @@ import { readFileSync, readdirSync } from "node:fs";
  */
 
 const scoutStudio = readFileSync(new URL("../app/ScoutStudio.tsx", import.meta.url), "utf8");
-const globals = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+// globals.css solo importa las capas de app/estilos: el CSS completo es la suma, en orden.
+const globals = [readFileSync(new URL("../app/globals.css", import.meta.url), "utf8"), ...readdirSync(new URL("../app/estilos/", import.meta.url)).sort().map((f) => readFileSync(new URL(`../app/estilos/${f}`, import.meta.url), "utf8"))].join("\n");
 
 test("toda hoja imprimible entra en el ajuste automático de página", () => {
   const selector = scoutStudio.match(/FIT_SELECTOR = "([^"]+)"/)?.[1] ?? "";
