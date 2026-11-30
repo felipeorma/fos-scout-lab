@@ -96,7 +96,7 @@ src = open(os.path.join(ROOT, f"report_{LANG}.html"), encoding="utf-8").read()
 src = re.sub(r"<style.*?</style>|<script.*?</script>|<head>.*?</head>", " ", src, flags=re.S)
 text = html.unescape(re.sub(r"<[^>]+>", " ", src))
 WL = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "12", "29", "30", "50", "100", "200", "270", "400", "800", "900",
-      "2026", "1662", "70", "0", "4-3-3"}
+      "2026", "1662", "70", "0", "4-3-3", "360"}  # 360 = name of the StatsBomb 360 product, not a figure
 found = re.findall(i18n.token_regex(LANG), text)
 unknown = sorted({t for t in found if t not in facts and t not in WL})
 print(f"  {len(found)} numeric tokens, {len(set(found))} distinct; not recorded as facts: {unknown or 'none'}")
@@ -148,6 +148,37 @@ miss_cp = cp - {p for v in CPL_TEAM_PLAYERS.values() for p in v}
 extra = ({p for v in WC_TEAM_PLAYERS.values() for p in v} - el) | ({p for v in CPL_TEAM_PLAYERS.values() for p in v} - cp)
 print(f"  players listed under teams vs elite / comparator files: missing {sorted(miss_wc | miss_cp) or 'none'}; not in the files {sorted(extra) or 'none'}")
 bad += len(miss_wc | miss_cp) + len(extra)
+
+print("\n== 5. StatsBomb CPL slide: independent recomputation from the raw API responses")
+import json  # noqa: E402
+tsb = {r["team_name"]: r for r in json.load(open(os.path.join(D, "sb_cpl_team_stats.json")))}
+mt = json.load(open(os.path.join(D, "sb_cpl_matches.json")))
+nbad = 0
+for t, r in tsb.items():
+    nm = sum(1 for m in mt if m["match_status"] == "available" and t in (m["home_team"]["home_team_name"], m["away_team"]["away_team_name"]))
+    if nm != r["team_season_matches"]:
+        nbad += 1
+        print("  MATCH COUNT", t, nm, r["team_season_matches"])
+    for shown in (i18n.fmt(r["team_season_defensive_distance"], 1, LANG), i18n.fmt(r["team_season_fhalf_pressures_ratio"] * 100, 0, LANG), i18n.fmt(r["team_season_pressures_pg"], 0, LANG)):
+        if shown not in facts:
+            nbad += 1
+            print("  NOT ON THE SLIDE", t, shown)
+print(f"  {len(tsb)} clubs: match counts vs the match list, and the 3 figures per club found on the slide: {nbad} problems")
+bad += nbad
+rows = rd("sb_cpl_def_actions.csv")
+agg = {}
+for r in rows:
+    a_ = agg.setdefault(r["team"], [0, 0.0])
+    a_[0] += int(r["n_def_actions"])
+    a_[1] += num(r["sum_x_m"])
+xs = [agg[t][1] / agg[t][0] for t in tsb]
+ys = [tsb[t]["team_season_defensive_distance"] for t in tsb]
+mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+rp = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / (sum((x - mx) ** 2 for x in xs) * sum((y - my) ** 2 for y in ys)) ** 0.5
+print(f"  Pearson between recomputed (raw events, {len({r['match_id'] for r in rows})} matches) and StatsBomb defensive distance: {rp:.3f}; shown on the slide as {i18n.fmt(rp, 2, LANG)}")
+if i18n.fmt(rp, 2, LANG) not in facts:
+    bad += 1
+    print("  CORRELATION NOT ON THE SLIDE")
 
 print("\n" + (f"PROBLEMS: {bad}" if bad else "ALL CHECKS PASSED"))
 sys.exit(1 if bad else 0)

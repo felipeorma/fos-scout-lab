@@ -330,3 +330,18 @@ body{font-family:'DM Sans',sans-serif;color:var(--ink);font-size:15px;line-heigh
 .tlimit b{color:var(--ink)}
 .step h4 .typ{float:right;border:1px solid var(--line);border-radius:99px;padding:0 10px 1px;background:rgba(255,255,255,.7);font-family:'DM Sans';font-size:12px;font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0;padding-top:6px}
 .step h4 .typ b{font-family:'Barlow Condensed';font-size:20px;color:var(--ink)}
+
+/* --- StatsBomb CPL slide --- */
+.sbbody{display:block;bottom:auto;height:520px}
+.sbbody .tpanel{height:100%}
+.sbbody .trow{grid-template-columns:230px repeat(3,1fr)}
+.trow.thead.sb .tc b{font-size:13px}
+.trow.thead.sb .tc i{font-size:10.5px}
+.tb.dp{height:8px;background:linear-gradient(90deg,rgba(37,125,224,.10),rgba(37,125,224,.22));position:relative;overflow:visible}
+.tb.dp i{position:absolute;top:-3px;width:14px;height:14px;border-radius:50%;margin-left:-7px;background:#257de0;border:2px solid #fff;box-shadow:0 0 0 1px rgba(19,33,58,.25)}
+.trow.hi .tb.dp i{background:var(--red)}
+.trow.axis{flex:none;border-top:0;padding-top:0}
+.tc.ax{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted)}
+.sbnotes{top:668px;grid-template-columns:repeat(3,1fr)}
+.tn.limit{border-style:dashed}
+.s7team .sbnotes ~ .tlimit{display:none}
