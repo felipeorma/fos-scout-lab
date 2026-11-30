@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import { mezclar } from "@/lib/similarityMetricGroups";
 
 export type ReportTheme = {
   name: string;
@@ -26,8 +25,6 @@ export type ReportTheme = {
   efecto?: "plano" | "brillo" | "aurora" | "lavado" | "radar";
   /** Regla de color en el borde superior de la hoja: dos tramos, cada uno de un color a otro (la de la referencia: azul→cian y ámbar→naranja). */
   regla?: [[string, string], [string, string]];
-  /** Los seis colores de grupo (finalización…físico); sin ellos, los aprobados de siempre. */
-  grupos?: string[];
 };
 
 /** Manchas de luz de los dos acentos en las esquinas de la hoja; más suaves sobre papel claro. */
@@ -116,20 +113,6 @@ export const REPORT_THEMES: ReportTheme[] = [
   { name: "Editorial", canvas: "#e9e7e5", paper: "#ffffff", accent: "#a93545", ink: "#20262a", muted: "#6e767a", surface: "#f7f5f4", line: "#e6e0de", dark: "#292d33" },
   { name: "Azul", canvas: "#e6edf2", paper: "#fdfefe", accent: "#286b92", ink: "#182e3b", muted: "#647783", surface: "#f1f6f8", line: "#dce7ec", dark: "#12364b" },
 ];
-
-/** Seis tonos de un color a otro, para que los grupos del radar salgan en la gama del tema. */
-const rampa = (a: string, b: string) => Array.from({ length: 6 }, (_, i) => mezclar(a, b, i / 5)).map((c) => c.toLowerCase());
-const GRUPOS_BLANCO = rampa("#111111", "#8a8a8a");
-const GRUPOS_NEGRO = rampa("#ffffff", "#8a8a8a");
-
-/** La paleta de grupos de un tema: la suya, la de su gama de dos acentos, o ninguna (los colores aprobados). */
-export function gruposDeTema(theme: ReportTheme): string[] | null {
-  if (theme.grupos) return theme.grupos;
-  if (theme.name === "Blanco") return GRUPOS_BLANCO;
-  if (theme.name === "Negro") return GRUPOS_NEGRO;
-  if (theme.acento2) return rampa(theme.accent, theme.acento2);
-  return null;
-}
 
 export const DEFAULT_REPORT_THEME = CLIENT_THEMES.cavalry;
 

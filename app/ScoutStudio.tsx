@@ -15,7 +15,7 @@ import { SnapshotPage } from "./SnapshotPage";
 import { SimilarityStudio } from "./SimilarityStudio";
 import { EstudioTactico } from "./EstudioTactico";
 import { PintadoAcciones } from "./PintadoAcciones";
-import { CLIENT_THEMES, DEFAULT_REPORT_THEME, REPORT_THEMES, gruposDeTema, reportThemeStyle, type ReportTheme } from "./reportTheme";
+import { CLIENT_THEMES, DEFAULT_REPORT_THEME, REPORT_THEMES, reportThemeStyle, type ReportTheme } from "./reportTheme";
 import { LogoPlataforma } from "./LogosPlataforma";
 import { ligasDeBases, origenPorFila, basesDelRadar, ligaYAnioDe } from "@/lib/procedencia";
 import { aplicarNombre, conNombresGuardados, guardarNombre, identidadDeBase, nombreActual, type NombreDeBase, temporadaAnteriorDe } from "@/lib/nombresDeBase";
@@ -73,7 +73,7 @@ import { useCruceDeAnios } from "./estudio/useCruceDeAnios";
 import type { JugadorDelInforme } from "@/lib/carrerasDelInforme";
 import { blobToDataUrl, cohortLabel, firstPlayerSelection, horaActual, inicioDe, numberFormat, playerOptionsFor, profileFromReport, readWorkbook } from "./estudio/datos";
 import { FECHA_NIVEL_RESPALDO, LIGA_DE_REFERENCIA, PUNTOS_POR_RATING, indiceANivel, nivelDeLiga, ratingDeTramos, type EntradaOpta, LIGAS_CON_NIVEL } from "@/lib/nivelDeLiga";
-import { METRIC_SOURCE_COLORS, SIMILARITY_METRIC_GROUPS, aplicarPaletaDeGrupos, similarityMetricGroup } from "@/lib/similarityMetricGroups";
+import { METRIC_SOURCE_COLORS, SIMILARITY_METRIC_GROUPS, similarityMetricGroup } from "@/lib/similarityMetricGroups";
 import { setActiveLang, t, tDefault, tf, type Lang } from "@/lib/i18n";
 import { PREFIJO, jugadaDeHash } from "@/lib/enlace";
 import type { Jugada } from "@/lib/abp";
@@ -346,8 +346,6 @@ export default function ScoutStudio() {
     Object.entries(variablesDeTipografia(tipografia)).forEach(([nombre, valor]) => raiz.style.setProperty(nombre, valor));
     try { window.localStorage.setItem("fos-scout-tipografia", tipografia); } catch { /* opcional */ }
   }, [tipografia]);
-  // Los colores de grupo (radar, barras, leyenda) siguen la gama del tema; se fijan antes de dibujar la hoja.
-  aplicarPaletaDeGrupos(gruposDeTema(reportTheme));
   const [, setSelectedTeam] = useState("");
   const [selectedPlayer, setSelectedPlayer] = useState(0);
   const [minimumMinutes, setMinimumMinutes] = useState(500);
