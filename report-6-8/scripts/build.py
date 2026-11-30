@@ -144,7 +144,7 @@ SOURCE_SHORT = X(
 HDR_L = X("<b>Task 9</b> · Positional play · Position-specific profile",
           "<b>Tarea 9</b> · Juego de posición · Perfil específico por posición")
 HDR_R = X("Canada Soccer Pro Diploma · {n} / 8", "Pro Diploma Canada Soccer · {n} / 8")
-ANALYSIS = X("Analysis: Felipe Ormazabal", "Análisis: Felipe Ormazabal")
+ANALYSIS = ""
 
 
 def frame(n, title, body, cls="", sub="", extra="", ftr=SOURCE):
@@ -206,7 +206,7 @@ def slide1():
 <div class="tdesc">{X("What the 2026 World Cup asked of the pivot and the interior midfielder — and where Cavalry FC's four midfielders stand against that standard.",
                        "Qué exigió el Mundial 2026 al pivote y al interior —y dónde están los cuatro mediocampistas de Cavalry FC frente a ese estándar.")}</div>
 <div class="corners">{corners}</div>
-<div class="who">{X("Presented by <b>Tommy Wheeldon</b>", "Presenta: <b>Tommy Wheeldon</b>")}<br>{X("Analysis: <b>Felipe Ormazabal</b>", "Análisis: <b>Felipe Ormazabal</b>")}</div>
+<div class="who">{X("Presented by <b>Tommy Wheeldon</b>", "Presenta: <b>Tommy Wheeldon</b>")}</div>
 <div class="duelhead">{X("The duel · World Cup 2026", "El duelo · Mundial 2026")}</div>
 {side("a", 6, "Rodri", "Spain", "cover rodri", r6, 6)}<div class="vs">VS</div>{side("b", 8, "Vitinha", "Portugal", "cover vitinha", r8, 8)}
 <div class="dstats">{rows}<div class="dnote">{note}</div></div>

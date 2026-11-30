@@ -1,6 +1,6 @@
 # Task 9 — "The 6 and the 8" (Canada Soccer Pro Diploma)
 
-6-slide PDF, 1600x900 per slide. Analysis: Felipe Ormazabal. Presented by Tommy Wheeldon.
+6-slide PDF, 1600x900 per slide. Presented by Tommy Wheeldon.
 
 Only the reproducible code is versioned. `data/` (SmrtStats responses), `charts/`, `png/`, `assets/` and the PDF are
 git-ignored on purpose: the repo is public and the data is licensed.
