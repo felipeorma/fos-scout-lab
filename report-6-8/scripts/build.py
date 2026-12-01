@@ -143,14 +143,14 @@ def wheel_img(key, cls="wheel"):
 SOURCE = X(
     "Source: SmrtStats / StatsConnect — FIFA World Cup 2026 (competition 1662) and Canadian Premier League 2026 "
     "incl. playoffs (competition 70). Per 90 = season total ÷ minutes × 90. Positions (0–100) are calculated inside each "
-    "competition and role; the overall rating is the average of the 12 measures. Data pulled from the connector on 29 Nov 2026 and re-checked on 30 Nov 2026.",
+    "competition and role; the overall rating is the average of the 12 measures. Data pulled from the connector on 29 Nov–1 Dec 2026 and re-checked on 30 Nov and 1 Dec 2026.",
     "Fuente: SmrtStats / StatsConnect — Copa del Mundo FIFA 2026 (competición 1662) y Canadian Premier League 2026 "
     "con playoffs (competición 70). Por 90 = total de la temporada ÷ minutos × 90. Las posiciones (0–100) se calculan dentro "
-    "de cada competición y rol; la nota global es el promedio de las 12 medidas. Datos extraídos del conector el 29-nov-2026 y re-verificados el 30-nov-2026.")
+    "de cada competición y rol; la nota global es el promedio de las 12 medidas. Datos extraídos del conector entre el 29-nov y el 1-dic-2026 y re-verificados el 30-nov y el 1-dic-2026.")
 SOURCE_SHORT = X(
-    "Source: SmrtStats / StatsConnect — FIFA World Cup 2026 (comp. 1662) and Canadian Premier League 2026 incl. playoffs (comp. 70); pulled on 29 Nov 2026 and re-checked on 30 Nov 2026. "
+    "Source: SmrtStats / StatsConnect — FIFA World Cup 2026 (comp. 1662) and Canadian Premier League 2026 incl. playoffs (comp. 70); pulled on 29 Nov–1 Dec 2026 and re-checked on 30 Nov and 1 Dec 2026. "
     "Per 90 = total ÷ minutes × 90; positions (0–100) inside each competition and role; overall rating = average of the 12 measures.",
-    "Fuente: SmrtStats / StatsConnect — Copa del Mundo FIFA 2026 (comp. 1662) y Canadian Premier League 2026 con playoffs (comp. 70); extraídos el 29-nov-2026 y re-verificados el 30-nov-2026. "
+    "Fuente: SmrtStats / StatsConnect — Copa del Mundo FIFA 2026 (comp. 1662) y Canadian Premier League 2026 con playoffs (comp. 70); extraídos entre el 29-nov y el 1-dic-2026 y re-verificados el 30-nov y el 1-dic-2026. "
     "Por 90 = total ÷ minutos × 90; posiciones (0–100) dentro de cada competición y rol; nota global = promedio de las 12 medidas.")
 HDR_L = X("<b>Task 9</b> · Positional play · Position-specific profile",
           "<b>Tarea 9</b> · Juego de posición · Perfil específico por posición")

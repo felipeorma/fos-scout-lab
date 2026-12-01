@@ -494,5 +494,63 @@ print(f"  distance leaders: {top_km[0][0][0]} {top_km[0][1]:.1f} km, then {top_k
 nbad += int(top_km[0][0][0] != "RODRI" or top_tw[0][0][0] != "RODRI" or worst >= top_tw[0][1] or len({r["match"] for r in acts9}) != 104)
 bad += nbad
 
+print("\n== 11. Independent re-extraction (1-dic-2026) of the players and teams added with the coach's lists, typed apart and compared by machine")
+nbad = 0
+pool_rows = {}
+for comp in ("wc", "cpl"):
+    for role in (6, 8):
+        for r in rd(f"scored_{comp}_pool{role}.csv"):
+            pool_rows.setdefault(int(r["id"]), []).append((comp, role, r))
+vr = rd("verify_repull_20261201.csv")
+ncmp = 0
+for v in vr:
+    rows_ = pool_rows.get(int(v["id"]), [])
+    if not rows_:
+        nbad += 1
+        print("  PLAYER NOT IN THE POOLS", v["name"])
+        continue
+    for comp, role, r in rows_:
+        if r["name"] != v["name"] or int(float(r["age"])) != int(v["age"]) or r["team"] != v["team"]:
+            nbad += 1
+            print("  IDENTITY MISMATCH", v["name"], r["name"], r["age"], r["team"], v["team"])
+        for col, val in v.items():
+            if col in ("id", "name", "age", "team"):
+                continue
+            ncmp += 1
+            if abs(num(val) - num(r[col])) > 0.0051:
+                nbad += 1
+                print("  RE-PULL MISMATCH", v["name"], comp, role, col, val, r[col])
+print(f"  {len(vr)} players (9 World Cup, 3 CPL), {ncmp} values compared with the pools used on the slides: {nbad} differences")
+raw = {r["team"]: r for r in rd("raw_team_style.csv")}
+chk = {r["team"]: r for r in rd("raw_team_style_check.csv")}
+vt = rd("verify_team_20261201.csv")
+tmap = {"passes": "passes", "long_passes": "long_passes", "attacks_all": "attacks_all", "attacks_positional": "attacks_positional", "attacks_quick": "attacks_quick",
+        "attacks_counter": "attacks_counter", "attacks_long_ball": "attacks_long_ball", "ft_recoveries": "ft_recoveries", "ppda_opp_passes": "ppda_opp_passes", "ppda_def_actions": "ppda_def_actions"}
+nt = 0
+for team in ("France", "Brazil"):
+    ms = [r for r in vt if r["team"] == team]
+    if len(ms) != int(raw[team]["matches"]):
+        nbad += 1
+        print("  MATCH COUNT", team, len(ms), raw[team]["matches"])
+    for col, rc in tmap.items():
+        tot = sum(num(r[col]) for r in ms)
+        nt += 1
+        if abs(tot - num(raw[team][rc])) > 1e-9:
+            nbad += 1
+            print("  TEAM TOTAL MISMATCH", team, col, tot, raw[team][rc])
+        pm_ = tot / len(ms)
+        nt += 1
+        if abs(pm_ - num(chk[team][rc + "_pm"])) > 0.0051:
+            nbad += 1
+            print("  TEAM PER-MATCH MISMATCH", team, col, pm_, chk[team][rc + "_pm"])
+    for col, rc in (("possession_pct", "poss_pct_mean"), ("poss_dur_min", "poss_dur_min_mean")):
+        mean = sum(num(r[col]) for r in ms) / len(ms)
+        nt += 1
+        if abs(mean - num(raw[team][rc])) > 0.0051:
+            nbad += 1
+            print("  TEAM MEAN MISMATCH", team, col, mean, raw[team][rc])
+print(f"  France and Brazil: {len(vt)} per-match rows (incl. possession per match) vs the typed season totals, per-match values and possession means: {nt} comparisons, {nbad} differences in total")
+bad += nbad
+
 print("\n" + (f"PROBLEMS: {bad}" if bad else "ALL CHECKS PASSED"))
 sys.exit(1 if bad else 0)
