@@ -10,7 +10,8 @@ from scipy.stats import percentileofscore
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import i18n  # noqa: E402
-from spec import CAVALRY, CPL_TOP_N, ELITE_N_EXTRA, EXCLUDE_ELITE, METRICS, SHOW_HOW_FAR_SLIDE, SHOW_SHAPE_SLIDE, WC  # noqa: E402
+from spec import (ADD_TO_POOL, CAVALRY, COVER, CPL_OTHERS, ELITE_TEAM, METRICS, SHOW_HOW_FAR_SLIDE, SHOW_SHAPE_SLIDE, WC_ELITE)  # noqa: E402
+from teams import CPL_TEAM_PLAYERS, WC_TEAM_PLAYERS  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, "data")
@@ -51,30 +52,34 @@ for comp in ("wc", "cpl"):
 
 print("\n== 2. independent recomputation (plain python + scipy.percentileofscore)")
 gap_rows = rd("gap_index.csv")
-cpl = {6: rd("cpl_pool6.csv"), 8: rd("cpl_pool8.csv")}
-wc = {6: rd("wc_pool6.csv"), 8: rd("wc_pool8.csv")}
+cpl = {6: rd("scored_cpl_pool6.csv"), 8: rd("scored_cpl_pool8.csv")}   # the pools used on the slides: raw pool + the players added to the role (spec.ADD_TO_POOL)
+wc = {6: rd("scored_wc_pool6.csv"), 8: rd("scored_wc_pool8.csv")}
 prof = {r["key"]: r for r in rd("cavalry_profile.csv")}
+for comp, pools in (("wc", wc), ("cpl", cpl)):
+    for role in (6, 8):
+        raw_ids = {int(r["id"]) for r in rd(f"{comp}_pool{role}.csv")}
+        exp_ids = raw_ids | set(ADD_TO_POOL.get((comp, role), []))
+        ok = {int(r["id"]) for r in pools[role]} == exp_ids
+        bad += 0 if ok else 1
+        print(f"  {comp} pool {role}: {len(raw_ids)} players in the raw pool + {len(exp_ids - raw_ids)} added = {len(exp_ids)}; scored pool has {len(pools[role])} {'OK' if ok else 'MISMATCH'}")
 for key, p in CAVALRY.items():
     row = next(r for r in cpl[p["role"]] if r["id"] == str(p["id"]))
     comp = composite(cpl[p["role"]], row, p["role"])
     ok = abs(comp - num(prof[key]["composite"])) < 1e-6
     bad += 0 if ok else 1
     print(f"  {p['name']:<18} composite {comp:6.2f} vs file {num(prof[key]['composite']):6.2f} {'OK' if ok else 'MISMATCH'}")
-for role, anchor in ((6, WC["rodri"]), (8, WC["vitinha"])):
+for role in (6, 8):
     pool = wc[role]
-    cands = [r for r in pool if num(r["mins"]) >= 400 and int(r["id"]) not in (WC["rodri"], WC["vitinha"], WC["lisandro"], *EXCLUDE_ELITE)]
-    cands.sort(key=lambda r: -composite(pool, r, role))
-    el = [next(r for r in pool if int(r["id"]) == anchor)] + cands[: ELITE_N_EXTRA[role]]
-    same = [r["name"] for r in el] == [r["name"] for r in rd(f"elite_{role}.csv")]
+    byid = {int(r["id"]): r for r in pool}
+    el = [byid[i] for i in WC_ELITE[role]]          # the five chosen for the report, in the coach's order (the first is the reference)
+    same = [int(r["id"]) for r in rd(f"elite_{role}.csv")] == WC_ELITE[role]
     bad += 0 if same else 1
     print(f"  elite {role}: {[r['name'] for r in el]} {'matches file' if same else 'MISMATCH'}")
-    assigned = [str(p["id"]) for p in CAVALRY.values() if p["role"] == role]
-    cp = [r for r in cpl[role] if r["id"] not in assigned]
-    cp.sort(key=lambda r: -composite(cpl[role], r, role))
-    top = cp[:CPL_TOP_N]
-    same = [r["name"] for r in top] == [r["name"] for r in rd(f"cpl_comparators_{role}.csv")]
+    cbyid = {int(r["id"]): r for r in cpl[role]}
+    top = [cbyid[i] for i in CPL_OTHERS[role]]
+    same = [int(r["id"]) for r in rd(f"cpl_comparators_{role}.csv")] == CPL_OTHERS[role]
     bad += 0 if same else 1
-    print(f"  CPL best {role}: {[r['name'] for r in top]} {'matches file' if same else 'MISMATCH'}")
+    print(f"  CPL others {role}: {[r['name'] for r in top]} {'matches file' if same else 'MISMATCH'}")
     for key, p in CAVALRY.items():
         if p["role"] != role:
             continue
@@ -88,7 +93,7 @@ for role, anchor in ((6, WC["rodri"]), (8, WC["vitinha"])):
             if abs(g - num(ref["gap_index"])) > 1e-6 or abs(tg - num(ref["cpl_top_gap"])) > 1e-6:
                 bad += 1
                 print("  GAP MISMATCH", key, m["key"], g, ref["gap_index"], tg, ref["cpl_top_gap"])
-print("  gap index and CPL-best gap re-computed for all 48 player-metric pairs")
+print("  gap index and gap of the three other CPL players re-computed for all 48 player-metric pairs")
 
 print(f"\n== 3. numbers in report_{LANG}.html vs slide_facts_{LANG}.csv")
 facts = {r["formatted_number"] for r in rd(f"slide_facts_{LANG}.csv")}
@@ -122,7 +127,10 @@ for t in ("Spain", "Portugal", "Cavalry FC"):
     print(f"  possession {t}: per-match file mean {mean:.2f} ({len(pm[t])} matches) vs typed {raw[t]['poss_pct_mean']} ({raw[t]['matches']}) {'OK' if ok else 'MISMATCH'}")
 ts = {r["team"]: r for r in rd("team_style.csv")}
 nbad = 0
+shown_teams = set(WC_TEAM_PLAYERS) | set(CPL_TEAM_PLAYERS)
 for t, r in raw.items():
+    if t not in shown_teams:
+        continue
     exp = {"ppda": num(r["ppda_opp_passes"]) / num(r["ppda_def_actions"]),
            "long_pass_pct": num(r["long_passes"]) / num(r["passes"]) * 100,
            "positional_attack_pct": num(r["attacks_positional"]) / num(r["attacks_all"]) * 100,
@@ -136,11 +144,10 @@ for t, r in raw.items():
         if shown not in facts:
             nbad += 1
             print("  NOT ON THE SLIDE", t, k, shown)
-print(f"  derived indicators (5 x {len(raw)} teams) recomputed and found on the slide: {nbad} problems")
+print(f"  derived indicators (5 x {len(shown_teams)} teams) recomputed and found on the slide: {nbad} problems")
 bad += nbad
 # players shown under each team must be in the elite / comparator files
 import pandas as pd  # noqa: E402
-from teams import CPL_TEAM_PLAYERS, WC_TEAM_PLAYERS  # noqa: E402
 el = set(pd.read_csv(os.path.join(D, "elite_6.csv"))["name"]) | set(pd.read_csv(os.path.join(D, "elite_8.csv"))["name"])
 cp = {c["name"] for c in CAVALRY.values()} | set(pd.read_csv(os.path.join(D, "cpl_comparators_6.csv"))["name"]) | set(pd.read_csv(os.path.join(D, "cpl_comparators_8.csv"))["name"])
 miss_wc = el - {p for v in WC_TEAM_PLAYERS.values() for p in v}
@@ -218,7 +225,7 @@ for pdf in pdfs:
 print(f"  team distance printed in each report vs sum of the parsed player rows ({len(pdfs) * 2} team-matches): {tot_bad} differences")
 nbad += tot_bad
 # independent recomputation of the aggregates used on the slides
-ours = ["Spain", "Portugal", "Argentina", "Germany", "Norway", "Switzerland", "Canada", "England"]
+ours = list(WC_TEAM_PLAYERS)
 fts = {r["team"]: r for r in rd("fifa_team_style.csv")}
 for t in ours:
     ms = {r["match"] for r in shape if r["team"] == t}
@@ -240,9 +247,9 @@ for t in ours:
             nbad += 1
             print("  NOT ON THE SLIDE", t, k, shown)
 mins = {r["name"]: num(r["mins"]) for f_ in ("scored_wc_pool6.csv", "scored_wc_pool8.csv") for r in rd(f_)}
-who = {"Rodri": ("rodri", "Spain"), "Leandro Paredes": ("paredes", "Argentina"), "Joshua Kimmich": ("kimmich", "Germany"), "Sander Berge": ("berge", "Norway"),
-       "Granit Xhaka": ("xhaka", "Switzerland"), "Vitinha": ("vitinha", "Portugal"), "Pedri": ("pedri", "Spain"), "Stephen Eustaquio": ("eustaquio", "Canada"),
-       "Elliot Anderson": ("anderson", "England")}
+who = {"Rodri": ("rodri", "Spain"), "Vitinha": ("vitinha", "Portugal"), "Granit Xhaka": ("xhaka", "Switzerland"), "Leandro Paredes": ("paredes", "Argentina"),
+       "Elliot Anderson": ("anderson", "England"), "Declan Rice": ("rice", "England"), "Pedri": ("pedri", "Spain"), "Adrien Rabiot": ("rabiot", "France"),
+       "Enzo Fernández": ("fernandez", "Argentina"), "Bruno Guimarães": ("guimaraes", "Brazil")}
 import unicodedata  # noqa: E402
 fe = {r["player"]: r for r in rd("fifa_elite_physical.csv")}
 for name, (sur, team) in who.items():
@@ -263,7 +270,7 @@ for r in rd("fifa_checks.csv"):
     nbad += 0 if ok else 1
     if not ok:
         print("  CHECK FAILED", r["check"], r["fifa"], r["other"])
-print(f"  FIFA aggregates (8 teams x 7 values, 9 players x 4 values) recomputed from the parsed rows, appearances vs SmrtStats, Rodri vs the published 71.17 km: {nbad} problems")
+print(f"  FIFA aggregates (7 teams x 7 values, 10 players x 4 values) recomputed from the parsed rows, appearances vs SmrtStats, Rodri vs the published 71.17 km: {nbad} problems")
 bad += nbad
 
 print("\n== 7. Tidier comparison: World Cup ranking, elite-definition ranges, ball adjustment (independent recomputation)")
@@ -273,12 +280,12 @@ nbad = 0
 rkc = rd("wc_rank.csv")
 pool_v = {}
 for role in (6, 8):
-    pool_v[role] = rd(f"wc_pool{role}.csv")
+    pool_v[role] = rd(f"scored_wc_pool{role}.csv")
 nrk = 0
 for r in rkc:
     role = int(r["role"])
     m = next(x for x in METRICS[role] if x["key"] == r["metric"])
-    cpl_row = next(x for x in rd(f"cpl_pool{role}.csv") if int(x["id"]) == CAVALRY[r["key"]]["id"])
+    cpl_row = next(x for x in rd(f"scored_cpl_pool{role}.csv") if int(x["id"]) == CAVALRY[r["key"]]["id"])
     v = per90(cpl_row, m)
     if abs(v - num(r["cpl_value"])) > 1e-6:
         nbad += 1
@@ -297,39 +304,13 @@ for r in rkc:
 print(f"  World Cup ranking: {nrk} percentiles recomputed with scipy percentileofscore (mean of strict and weak), and the 48 shown on the profile slides: {nbad} problems")
 
 
-def composite_ind(pool, role, drop=()):
-    cols = []
-    for m in METRICS[role]:
-        if m["key"] in drop:
-            continue
-        x = np.array([per90(r, m) for r in pool])
-        x = -x if m["invert"] else x
-        cols.append((rankdata(x) - 0.5) / len(x) * 100)
-    return np.mean(cols, axis=0)
-
-
-def elite_ind(role, thr=400, drop=(), n_extra=None, excl=()):
-    pool = pool_v[role]
-    comp = composite_ind(pool, role, drop)
-    anchor = WC["rodri"] if role == 6 else WC["vitinha"]
-    order = sorted(range(len(pool)), key=lambda i: -comp[i])
-    ids = [anchor]
-    for i in order:
-        pid = int(pool[i]["id"])
-        if num(pool[i]["mins"]) >= thr and pid not in (WC["rodri"], WC["vitinha"], WC["lisandro"], *EXCLUDE_ELITE, *excl):
-            ids.append(pid)
-        if len(ids) == 1 + (n_extra or ELITE_N_EXTRA[role]):
-            break
-    return ids
-
-
 def gap_ind(role, ids, adjust=None):
     by = {int(r["id"]): r for r in pool_v[role]}
     out = {}
     for key, p in CAVALRY.items():
         if p["role"] != role:
             continue
-        cr = next(x for x in rd(f"cpl_pool{role}.csv") if int(x["id"]) == p["id"])
+        cr = next(x for x in rd(f"scored_cpl_pool{role}.csv") if int(x["id"]) == p["id"])
         g = []
         for m in METRICS[role]:
             ev = [per90(by[i], m) for i in ids]
@@ -346,19 +327,11 @@ def gap_ind(role, ids, adjust=None):
     return out
 
 
-V = [{}, dict(n6=3), dict(), dict(drop=("aerial_pct",), only=6), dict(drop=("losses",)), dict(thr=600), dict(thr=270),
-     dict(drop=("pass_pct", "duels_pct", "aerial_pct", "passes_into_duel_pct", "poss_involved_pct"))]
 typ = {k: [] for k in CAVALRY}
-for v in V:
-    for role in (6, 8):
-        kw = {}
-        if "thr" in v:
-            kw["thr"] = v["thr"]
-        if "drop" in v and v.get("only", role) == role:
-            kw["drop"] = v["drop"]
-        if v.get("n6") and role == 6:
-            kw["n_extra"] = v["n6"]
-        for key, g in gap_ind(role, elite_ind(role, **kw)).items():
+for role in (6, 8):
+    base = WC_ELITE[role]
+    for ids in [base] + [[x for x in base if x != i] for i in base]:   # the five, and leaving each one out in turn
+        for key, g in gap_ind(role, ids).items():
             typ[key].append(float(np.median(g)))
 gr = {r["key"]: r for r in rd("gap_ranges.csv")}
 for k in CAVALRY:
@@ -369,17 +342,14 @@ for k in CAVALRY:
     if i18n.fmt(min(typ[k]), 0, LANG) not in facts or i18n.fmt(max(typ[k]), 0, LANG) not in facts:
         nbad += 1
         print("  RANGE NOT ON THE SLIDE", k)
-print("  Typical level and its range under 8 definitions of the elite, recomputed with another implementation: done")
+print("  Typical level and its range (the five, and leaving each of the five out), recomputed with another implementation: done")
 teamposs = {r["team"]: num(r["poss_pct_mean"]) for r in rd("raw_team_style.csv")}
-et = {"Rodri": "Spain", "Leandro Paredes": "Argentina", "Joshua Kimmich": "Germany", "Sander Berge": "Norway", "Granit Xhaka": "Switzerland", "Vitinha": "Portugal",
-      "Pedri": "Spain", "Stephen Eustaquio": "Canada", "Elliot Anderson": "England"}
-nm_ = {int(r["id"]): r["name"] for role in (6, 8) for r in pool_v[role]}
 ga = {(r["key"], r["metric"]): r for r in rd("gap_adjusted.csv")}
 nadj = 0
 adj_seen = {}
 for role in (6, 8):
     ids = [int(r["id"]) for r in rd(f"elite_{role}.csv")]
-    adj = {i: teamposs[et[nm_[i]]] for i in ids}
+    adj = {i: teamposs[ELITE_TEAM[i]] for i in ids}
     adj["cav"] = teamposs["Cavalry FC"]
     g = gap_ind(role, ids, adj)
     for key, vals_ in g.items():
@@ -471,7 +441,8 @@ for name, (sur, team) in who.items():
             print("  HEADLINE MISMATCH", name, k, v, hl[name][k])
 # the figures shown on the cover and on slide 2
 cover = []
-for nm, mins_ in (("Rodri", mins["Rodri"]), ("Vitinha", mins["Vitinha"])):
+for nm, mins_ in ((next(r_["name"] for r_ in rd(f"scored_wc_pool{ro_}.csv") if int(r_["id"]) == COVER[ro_]), None) for ro_ in (6, 8)):
+    mins_ = mins[nm]
     h = hl[nm]
     cover += [num(h["pass_att"]) / mins_ * 90, num(h["pass_pct"]), num(h["line_break_comp"]) / mins_ * 90, num(h["tackles_won"]) / mins_ * 90, num(h["interceptions"]) / mins_ * 90]
     cover.append(num(fe[nm]["dist_km_per90"]))
@@ -484,7 +455,7 @@ for shown in (i18n.fmt(799, 0, LANG), i18n.fmt(747, 0, LANG), i18n.fmt(93.5, 1, 
         nbad += 1
         print("  RODRI FIGURE NOT RECORDED", shown)
 gaps_ = [num(hl[n]["pass_pct"]) - num(hl[n]["smrt_pass_pct"]) for n in hl]
-print(f"  FIFA minus SmrtStats pass completion, nine elite players: {min(gaps_):.1f} to {max(gaps_):.1f} points; problems in this section: {nbad}")
+print(f"  FIFA minus SmrtStats pass completion, ten elite players: {min(gaps_):.1f} to {max(gaps_):.1f} points; problems in this section: {nbad}")
 bad += nbad
 
 print("\n== 10. WC26 Explorer (public compilation of the FIFA reports) vs my own parse, and the 'tournament high' claims over all 104 matches")

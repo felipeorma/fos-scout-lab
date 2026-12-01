@@ -15,15 +15,13 @@ D = os.path.join(ROOT, "data")
 
 # players whose team is shown on the slide (checked against the elite / comparator files in qa.py)
 WC_TEAM_PLAYERS = {
-    "Spain": ["Rodri", "Pedri"], "Argentina": ["Leandro Paredes"], "Germany": ["Joshua Kimmich"],
-    "Norway": ["Sander Berge"], "Switzerland": ["Granit Xhaka"], "Portugal": ["Vitinha"],
-    "Canada": ["Stephen Eustaquio"], "England": ["Elliot Anderson"],
+    "Spain": ["Rodri", "Pedri"], "Portugal": ["Vitinha"], "Switzerland": ["Granit Xhaka"], "Argentina": ["Leandro Paredes", "Enzo Fernández"],
+    "England": ["Elliot Anderson", "Declan Rice"], "France": ["Adrien Rabiot"], "Brazil": ["Bruno Guimarães"],
 }
 CPL_TEAM_PLAYERS = {
     "Cavalry FC": ["Eryk Kobza", "Michael Baldisimo", "Sergio Camargo", "Harry Paton"],
-    "HFX Wanderers FC": ["Lorenzo Callegari"], "Pacific FC": ["Diego Konincks", "Taras Gomulka"],
-    "Atletico Ottawa": ["Daniel Aguilar"], "Inter Toronto FC": ["Ollie Bassett"],
-    "Forge FC": [], "Vancouver FC": [], "Supra du Quebec": [],
+    "HFX Wanderers FC": ["Lorenzo Callegari"], "Pacific FC": [], "Atletico Ottawa": ["Diego Gutiérrez", "Manuel Aparicio"],
+    "Inter Toronto FC": [], "Forge FC": ["Anthony Aromatario"], "Vancouver FC": ["Emrick Fotsing"], "Supra du Quebec": ["Alessandro Biello"],
 }
 
 PAIRS = [("ppda_opp_passes", "ppda_opp_passes_pm"), ("ppda_def_actions", "ppda_def_actions_pm"),

@@ -80,6 +80,21 @@ SHORT = {
     "ft_recoveries": "Final-third\nrecoveries",
 }
 
+# ---- Selection made by the coach (Tommy Wheeldon, 1 Dec 2026): fixed lists instead of "top by composite" ----------
+# World Cup references (SmrtStats ids). The first one of each role is the reference shown next to the Cavalry figures.
+WC_ELITE = {6: [53130, 53301, 52657, 62629, 53269],      # Rodri, Vitinha (deep-lying playmaker), Xhaka, Paredes, E. Anderson
+            8: [203611, 52639, 106803, 62133, 53526]}    # Enzo Fernandez (the 8 on the cover), Rice, Pedri, Rabiot, Bruno Guimaraes
+COVER = {6: 53130, 8: 203611}   # the two players shown on the cover (Rodri; Enzo Fernandez - change to 52639 for Declan Rice)
+WC_TRAIT = {52639: ("Box-to-box 8", "8 de ida y vuelta"), 106803: ("Technical 8", "8 técnico"), 62133: ("Physical 8", "8 físico"),
+            203611: ("Progressive 8", "8 progresivo"), 53526: ("Aggressive & technical 8", "8 agresivo y técnico"),
+            53301: ("Deep-lying playmaker", "Organizador desde atrás")}
+# CPL: the two Cavalry players of each role plus three players of other clubs
+CPL_OTHERS = {6: [40842, 389358, 525807],   # Diego Gutierrez (Ottawa), Alessandro Biello (Supra), Anthony Aromatario (Forge)
+              8: [62137, 40881, 424098]}    # Lorenzo Callegari (HFX), Manuel Aparicio (Ottawa), Emrick Fotsing (Vancouver)
+# players that the pool files only hold under the other role (or not at all) are added to the pool of the role the coach gave them
+ADD_TO_POOL = {("wc", 6): [53301, 53269], ("wc", 8): [52639], ("cpl", 6): [389358, 525807], ("cpl", 8): [424098]}
+ELITE_TEAM = {53130: "Spain", 53301: "Portugal", 52657: "Switzerland", 62629: "Argentina", 53269: "England",
+              52639: "England", 106803: "Spain", 62133: "France", 203611: "Argentina", 53526: "Brazil"}
 EXCLUDE_ELITE = {366509: "Ime Okon"}  # left out of the elite by decision (402 min only); the next best by composite enters
 SHOW_HOW_FAR_SLIDE = False  # "how far from the elite" slide: its content is folded into the conclusions slide (code and data stay available)
 SHOW_SHAPE_SLIDE = False  # FIFA (tracking) vs StatsBomb (events) team shape: two different instruments, kept out of the deck; the code and data stay available

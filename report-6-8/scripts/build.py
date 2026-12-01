@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import charts  # noqa: E402
 import i18n  # noqa: E402
 from i18n import CORNER_DESC, CORNER_LABEL, LABEL, NATION, PHRASE, fmt  # noqa: E402
-from spec import CAVALRY, CORNER_COLOR, CORNERS, EXCLUDE_ELITE, METRICS, SHOW_HOW_FAR_SLIDE, SHOW_SHAPE_SLIDE, WC  # noqa: E402
+from spec import (CAVALRY, CORNER_COLOR, CORNERS, COVER, CPL_OTHERS, METRICS, SHOW_HOW_FAR_SLIDE, SHOW_SHAPE_SLIDE, WC_TRAIT)  # noqa: E402
 
 TOTAL_SLIDES = 10 + int(SHOW_SHAPE_SLIDE) + int(SHOW_HOW_FAR_SLIDE)
 
@@ -27,13 +27,13 @@ CL = CORNER_LABEL[LANG]
 sc = {(c, r): pd.read_csv(os.path.join(D, f"scored_{c}_pool{r}.csv")) for c in ("wc", "cpl") for r in (6, 8)}
 elite = {r: pd.read_csv(os.path.join(D, f"elite_{r}.csv")) for r in (6, 8)}
 gap = pd.read_csv(os.path.join(D, "gap_index.csv"))
-poss = pd.read_csv(os.path.join(D, "raw_team_possession.csv"))
+TS = pd.read_csv(os.path.join(D, "team_style.csv"), index_col=0)
 prof = pd.read_csv(os.path.join(D, "cavalry_profile.csv")).set_index("key")
 RK = pd.read_csv(os.path.join(D, "wc_rank.csv"))
 GR = pd.read_csv(os.path.join(D, "gap_ranges.csv")).set_index("key")
 GA = pd.read_csv(os.path.join(D, "gap_adjusted.csv"))
-POSS = poss.groupby("team")["ball_possession_pct"].mean().round(2).to_dict()
-POSS_N = poss.groupby("team")["ball_possession_pct"].count().to_dict()
+POSS = TS["possession_pct"].round(2).to_dict()
+POSS_N = TS["matches"].to_dict()
 
 FACTS = {}
 
@@ -87,14 +87,20 @@ def X(en, es):
 
 
 # ---- static info ----------------------------------------------------------------------
-FLAG = {"Rodri": "spain", "Leandro Paredes": "argentina", "Joshua Kimmich": "germany", "Granit Xhaka": "switzerland",
-        "Sander Berge": "norway", "Vitinha": "portugal", "Ime Okon": "south_africa", "Pedri": "spain",
-        "Stephen Eustaquio": "canada", "Elliot Anderson": "england"}
-SHORTN = {"Leandro Paredes": "Paredes", "Joshua Kimmich": "Kimmich", "Sander Berge": "Berge", "Granit Xhaka": "Xhaka",
-          "Ime Okon": "Okon", "Stephen Eustaquio": "Eustaquio", "Elliot Anderson": "Anderson"}
+FLAG = {"Rodri": "spain", "Vitinha": "portugal", "Granit Xhaka": "switzerland", "Leandro Paredes": "argentina", "Elliot Anderson": "england",
+        "Declan Rice": "england", "Pedri": "spain", "Adrien Rabiot": "france", "Enzo Fernández": "argentina", "Bruno Guimarães": "brazil"}
+SHORTN = {"Leandro Paredes": "Paredes", "Granit Xhaka": "Xhaka", "Elliot Anderson": "Anderson", "Declan Rice": "Rice", "Adrien Rabiot": "Rabiot",
+          "Enzo Fernández": "E. Fernández", "Bruno Guimarães": "Guimarães"}
 PHOTO = {"rodri": "rodri", "vitinha": "vitinha", "kobza": "eryk_kobza", "baldisimo": "michael_baldisimo",
          "camargo": "sergio_camargo", "paton": "harry_paton"}
 INIT = {"rodri": "R", "vitinha": "V", "kobza": "EK", "baldisimo": "MB", "camargo": "SC", "paton": "HP"}
+
+
+def join_names(names):
+    names = list(names)
+    return ", ".join(names[:-1]) + X(" and ", " y ") + names[-1] if len(names) > 1 else names[0]
+
+
 for df in elite.values():
     for nm in df["name"]:
         assert nm in FLAG, nm
@@ -181,8 +187,9 @@ LEGEND = ('<div class="legend">' + "".join(
 # Slide 1 — cover
 # ======================================================================================
 def slide1():
-    r6 = prow(sc[("wc", 6)], WC["rodri"])
-    r8 = prow(sc[("wc", 8)], WC["vitinha"])
+    r6 = prow(sc[("wc", 6)], COVER[6])
+    r8 = prow(sc[("wc", 8)], COVER[8])
+    n6, n8 = r6["name"], r8["name"]
     corners = "".join(f'<span><i class="dot" style="background:{CORNER_COLOR[c]}"></i>{CL[c]}</span>' for c in CORNERS)
     HL = pd.read_csv(os.path.join(D, "fifa_elite_headline.csv")).set_index("player")
     PH = pd.read_csv(os.path.join(D, "fifa_elite_physical.csv")).set_index("player")
@@ -192,20 +199,20 @@ def slide1():
 
     ra, rb = r6["mins"], r8["mins"]
     rows_def = [  # FIFA figures (post-match reports): the same numbers as in the World Cup material
-        (X("Passing volume", "Cantidad de pases"), fifa90("Rodri", "pass_att", ra), fifa90("Vitinha", "pass_att", rb), ""),
-        (X("Pass accuracy %", "Acierto de pase %"), float(HL.loc["Rodri", "pass_pct"]), float(HL.loc["Vitinha", "pass_pct"]), "%"),
-        (X("Line-breaking passes", "Pases que rompen líneas"), fifa90("Rodri", "line_break_comp", ra), fifa90("Vitinha", "line_break_comp", rb), ""),
-        (X("Tackles won", "Entradas ganadas"), fifa90("Rodri", "tackles_won", ra), fifa90("Vitinha", "tackles_won", rb), ""),
-        (X("Interceptions", "Intercepciones"), fifa90("Rodri", "interceptions", ra), fifa90("Vitinha", "interceptions", rb), ""),
-        (X("Distance covered (km)", "Distancia recorrida (km)"), float(PH.loc["Rodri", "dist_km_per90"]), float(PH.loc["Vitinha", "dist_km_per90"]), ""),
+        (X("Passing volume", "Cantidad de pases"), fifa90(n6, "pass_att", ra), fifa90(n8, "pass_att", rb), ""),
+        (X("Pass accuracy %", "Acierto de pase %"), float(HL.loc[n6, "pass_pct"]), float(HL.loc[n8, "pass_pct"]), "%"),
+        (X("Line-breaking passes", "Pases que rompen líneas"), fifa90(n6, "line_break_comp", ra), fifa90(n8, "line_break_comp", rb), ""),
+        (X("Tackles won", "Entradas ganadas"), fifa90(n6, "tackles_won", ra), fifa90(n8, "tackles_won", rb), ""),
+        (X("Interceptions", "Intercepciones"), fifa90(n6, "interceptions", ra), fifa90(n8, "interceptions", rb), ""),
+        (X("Distance covered (km)", "Distancia recorrida (km)"), float(PH.loc[n6, "dist_km_per90"]), float(PH.loc[n8, "dist_km_per90"]), ""),
     ]
     rows = ""
     for lab, va, vb, suf in rows_def:
         mx = max(va, vb)
         wa, wb = va / mx * 100, vb / mx * 100
         a_wins = va > vb
-        sa = f1(va, "duel rodri fifa " + lab) + suf
-        sb = f1(vb, "duel vitinha fifa " + lab) + suf
+        sa = f1(va, "cover 6 fifa " + lab) + suf
+        sb = f1(vb, "cover 8 fifa " + lab) + suf
         rows += (f'<div class="dr"><b class="v a">{sa}</b><span class="bw a"><i class="{"win" if a_wins else "lose"}" style="width:{wa:.1f}%"></i></span>'
                  f'<span class="dl">{lab}</span><span class="bw b"><i class="{"lose" if a_wins else "win"}" style="width:{wb:.1f}%"></i></span><b class="v b">{sb}</b></div>')
     def side(cls, num, name, nat, key, row, role):
@@ -225,7 +232,7 @@ def slide1():
 <div class="corners">{corners}</div>
 <div class="who">{X("Presented by <b>Tommy Wheeldon</b>", "Presenta: <b>Tommy Wheeldon</b>")}</div>
 <div class="duelhead">{X("Two player styles (roles) · World Cup 2026", "Dos estilos de jugador (roles) · Mundial 2026")}</div>
-{side("a", 6, "Rodri", "Spain", "cover rodri", r6, 6)}<div class="vs">VS</div>{side("b", 8, "Vitinha", "Portugal", "cover vitinha", r8, 8)}
+{side("a", 6, n6, "", "cover 6", r6, 6)}<div class="vs">VS</div>{side("b", 8, n8, "", "cover 8", r8, 8)}
 <div class="dstats">{rows}<div class="dnote">{note}</div></div>
 <div class="cav"><span>Cavalry FC<br>CPL 2026</span></div>
 <div class="ftr"><span>{X("Data: FIFA Training Centre match reports (World Cup 2026); SmrtStats / StatsConnect for the comparison with Canadian Premier League 2026 (incl. playoffs).", "Datos: informes de partido del Centro de Entrenamiento de FIFA (Mundial 2026); SmrtStats / StatsConnect para la comparación con la Canadian Premier League 2026 (con playoffs).")}</span><span></span></div>
@@ -253,13 +260,15 @@ def card(comp, role, pid, hl):
         place = row["team"].replace("Atletico", "Atlético") if ES else row["team"]
         lg = logo(CLUB_LOGO[row["team"]], "lg crest") if row["team"] in CLUB_LOGO else ""
     warn = ' <span class="w">⚠</span>' if mins < 800 else ""
+    trait = WC_TRAIT.get(int(pid)) if comp == "wc" else None
+    trt = f'<span class="trt">· {trait[1] if ES else trait[0]}</span>' if trait else ""
     ps = sorted(((float(row[f"p_{m['key']}"]), m["key"]) for m in METRICS[role]), reverse=True)
     best = ", ".join(f"{PHRASE[LANG][k]} ({f0(v, S)})" for v, k in ps[:2])
     worst = f"{PHRASE[LANG][ps[-1][1]]} ({f0(ps[-1][0], S)})"
     chips = "".join(f'<span class="cc" style="background:{CORNER_COLOR[c]}">{CAB[c]} {f0(row["corner_"+c], S)}</span>' for c in CORNERS)
     txt = X(f"<b>Strongest:</b> {best}. <b>Weakest:</b> {worst}.", f"<b>Más fuerte:</b> {best}. <b>Más débil:</b> {worst}.")
     return (f'<div class="card wc {"hl" if hl else ""}"><div class="wh">{avatar(nm)}<div class="id"><div class="nm">{nm}</div>'
-            f'<div class="pl2">{lg}{place}</div></div>'
+            f'<div class="pl2">{lg}{place}{trt}</div></div>'
             f'<div class="mt"><b>{f1(row["composite"], S)}</b><span>{X("rating", "nota")} · {f0(mins, S)} min{warn}</span></div></div>'
             f'<img class="wheel" src="charts/wheel_{charts.wheel_key(comp, role, pid)}_{LANG}.svg" style="width:{CARD_W}px;height:{CARD_H}px" alt="">'
             f'<div class="cs">{chips}</div><div class="tx">{txt}</div></div>')
@@ -298,47 +307,58 @@ def slides_2_to_5():
     _km = (_all_p.groupby(["player", "team"])["total_m"].sum() / 1000).sort_values(ascending=False)
     assert _all_a["match"].nunique() == 104 and _tw.index[0] == ("RODRI", "Spain") and _tw.iloc[0] - _tw.iloc[1] >= 5 and _km.index[0] == ("RODRI", "Spain") and _km.iloc[0] - _km.iloc[1] >= 5
     hr = _hl.loc["Rodri"]
+    el_names = {r: [SHORTN.get(n, n) for n in elite[r]["name"]] for r in (6, 8)}
     fa, fc, fp, ft_, fk_ = (f0(hr["pass_att"], "fifa rodri pass att"), f0(hr["pass_comp"], "fifa rodri pass comp"), f1(hr["pass_pct"], "fifa rodri pass pct"),
                             f0(hr["tackles_won"], "fifa rodri tackles won"), f1(hr["total_km"], "fifa rodri km"))
     physical = X(f"<li><b>Rodri in FIFA's match reports (8 matches):</b> {fa} passes attempted, {fc} completed ({fp}%), {ft_} tackles won and {fk_} km covered*, the most of the tournament in both.</li>",
                  f"<li><b>Rodri en los informes de FIFA (8 partidos):</b> {fa} pases intentados, {fc} completados ({fp}%), {ft_} entradas ganadas y {fk_} km recorridos*, lo más alto del torneo en ambas cosas.</li>")
     gaps_ = (_hl["pass_pct"] - _hl["smrt_pass_pct"])
     assert gaps_.min() > 2 and gaps_.max() < 8
-    star = X(f" *FIFA post-match summary reports. FIFA counts completed passes more generously than SmrtStats (Rodri {fp}% against {f1(float(hr['smrt_pass_pct']), 'smrtstats rodri pass pct')}%; across the nine elite players the difference is {f1(gaps_.min(), 'fifa-smrt gap min')}–{f1(gaps_.max(), 'fifa-smrt gap max')} points), so every comparison with Cavalry uses SmrtStats on both sides.",
-             f" *Informes de resumen de partido de FIFA. FIFA cuenta los pases completados de forma más generosa que SmrtStats (Rodri {fp}% frente a {f1(float(hr['smrt_pass_pct']), 'smrtstats rodri pass pct')}%; en los nueve jugadores de élite la diferencia es de {f1(gaps_.min(), 'fifa-smrt gap min')}–{f1(gaps_.max(), 'fifa-smrt gap max')} puntos), por eso toda comparación con Cavalry usa SmrtStats en los dos lados.")
-    sel = lambda role, k: X(f"Rodri/Vitinha plus the {k} best by composite (400+ min)", f"Rodri/Vitinha más los {k} mejores por índice compuesto (400+ min)")  # noqa: E731
+    star = X(f" *FIFA post-match summary reports. FIFA counts completed passes more generously than SmrtStats (Rodri {fp}% against {f1(float(hr['smrt_pass_pct']), 'smrtstats rodri pass pct')}%; across the {f0(len(_hl), "n elite")} elite players the difference is {f1(gaps_.min(), 'fifa-smrt gap min')}–{f1(gaps_.max(), 'fifa-smrt gap max')} points), so every comparison with Cavalry uses SmrtStats on both sides.",
+             f" *Informes de resumen de partido de FIFA. FIFA cuenta los pases completados de forma más generosa que SmrtStats (Rodri {fp}% frente a {f1(float(hr['smrt_pass_pct']), 'smrtstats rodri pass pct')}%; en los {f0(len(_hl), "n elite")} jugadores de élite la diferencia es de {f1(gaps_.min(), 'fifa-smrt gap min')}–{f1(gaps_.max(), 'fifa-smrt gap max')} puntos), por eso toda comparación con Cavalry usa SmrtStats en los dos lados.")
     out = []
-    out.append(wheel_slide(2, "wc6", X("World Cup 2026 · the elite 6", "Mundial 2026 · el 6 de élite"),
-                           X(f"Rodri and the four best sixes of the World Cup. Each wheel compares the player with the {f0(n6,'wc pool6')} who played as a 6 in the tournament (270+ min)",
-                             f"Rodri y los cuatro mejores 6 del Mundial. Cada rueda compara al jugador con los {f0(n6,'wc pool6')} que jugaron de 6 en el torneo (270+ min)"),
+    out.append(wheel_slide(2, "wc6", X("World Cup 2026 · the elite 6s", "Mundial 2026 · los 6 de élite"),
+                           X(f"The five 6s chosen as the reference: {join_names(el_names[6])}. Each wheel compares the player with the {f0(n6,'wc pool6')} who played as a 6 in the tournament (270+ min)",
+                             f"Los cinco 6 de referencia: {join_names(el_names[6])}. Cada rueda compara al jugador con los {f0(n6,'wc pool6')} que jugaron de 6 en el torneo (270+ min)"),
                            read_notes(physical), star, 6))
-    out.append(wheel_slide(3, "wc8", X("World Cup 2026 · the elite 8", "Mundial 2026 · el 8 de élite"),
-                           X(f"Vitinha and the four best eights of the World Cup. Each wheel compares the player with the {f0(n8,'wc pool8')} who played as an 8 in the tournament (270+ min)",
-                             f"Vitinha y los cuatro mejores 8 del Mundial. Cada rueda compara al jugador con los {f0(n8,'wc pool8')} que jugaron de 8 en el torneo (270+ min)"),
+    out.append(wheel_slide(3, "wc8", X("World Cup 2026 · the elite 8s", "Mundial 2026 · los 8 de élite"),
+                           X(f"The five 8s chosen as the reference, each with a different trait (written on each card). Each wheel compares the player with the {f0(n8,'wc pool8')} who played as an 8 in the tournament (270+ min)",
+                             f"Los cinco 8 de referencia, cada uno con un rasgo distinto (escrito en cada ficha). Cada rueda compara al jugador con los {f0(n8,'wc pool8')} que jugaron de 8 en el torneo (270+ min)"),
                            read_notes(), "", 8))
     n100 = rec("100", "web: opta top-100 leagues via wakingthered 2026-11-21")
     n15 = rec("15", "web: opta mls outside top-15 via wakingthered 2026-11-21")
-    note_cpl = X(f"<li>Red border = Cavalry; the other three are the league's best (900+ min).</li>"
-                 f"<li><b>League level:</b> the World Cup gathers the best national teams; the CPL is not among Opta's top {n100} leagues (MLS fell out of the top {n15}).</li>",
-                 f"<li>Borde rojo = Cavalry; los otros tres, los mejores de la liga (900+ min).</li>"
-                 f"<li><b>Nivel de la liga:</b> el Mundial reúne a las mejores selecciones; la CPL no figura entre las {n100} mejores ligas del ranking de Opta (la MLS salió del Top {n15}).</li>")
-    out.append(wheel_slide(4, "cpl6", X("CPL 2026 · Cavalry's 6s vs the best", "CPL 2026 · los 6 de Cavalry vs los mejores"),
-                           X(f"Cavalry's two sixes and the three best sixes of the CPL. Each wheel compares the player only with the {f0(c6,'cpl pool6')} who played as a 6 in the CPL (900+ min)",
-                             f"Los dos 6 de Cavalry y los tres mejores 6 de la CPL. Cada rueda compara al jugador solo con los {f0(c6,'cpl pool6')} que jugaron de 6 en la CPL (900+ min)"),
-                           read_notes(note_cpl), "", 6))
-    out.append(wheel_slide(5, "cpl8", X("CPL 2026 · Cavalry's 8s vs the best", "CPL 2026 · los 8 de Cavalry vs los mejores"),
-                           X(f"Cavalry's two eights and the three best eights of the CPL. Each wheel compares the player only with the {f0(c8,'cpl pool8')} who played as an 8 in the CPL (900+ min)",
-                             f"Los dos 8 de Cavalry y los tres mejores 8 de la CPL. Cada rueda compara al jugador solo con los {f0(c8,'cpl pool8')} que jugaron de 8 en la CPL (900+ min)"),
-                           read_notes(note_cpl), "", 8))
+    def cpl_other_names(role):
+        row = lambda i: prow(sc[("cpl", role)], i)  # noqa: E731
+        return [f"{row(i)['name'].split()[-1]} ({TEAM_NAME[LANG][row(i)['team'].replace('Québec', 'Quebec')]})" for i in CPL_OTHERS[role]]
+
+    def note_cpl(role):
+        ids = [p["id"] for p in CAVALRY.values() if p["role"] == role] + list(CPL_OTHERS[role])
+        low = [f"{prow(sc[('cpl', role)], i)['name']} ({f0(prow(sc[('cpl', role)], i)['mins'], 'cpl pool min')} min)" for i in ids if prow(sc[("cpl", role)], i)["mins"] < 900]
+        extra = ""
+        if low:
+            extra = X(f"<li>{join_names(low)}: under 900 min, kept in the pool because he is one of the players chosen for this comparison.</li>",
+                      f"<li>{join_names(low)}: menos de 900 min, se mantiene en el grupo por ser uno de los jugadores elegidos para esta comparación.</li>")
+        return X(f"<li>Red border = Cavalry; the other three are the players of other clubs chosen for the comparison.</li>"
+                 f"<li><b>League level:</b> the World Cup gathers the best national teams; the CPL is not among Opta's top {n100} leagues (MLS fell out of the top {n15}).</li>" + extra,
+                 f"<li>Borde rojo = Cavalry; los otros tres son los jugadores de otros clubes elegidos para la comparación.</li>"
+                 f"<li><b>Nivel de la liga:</b> el Mundial reúne a las mejores selecciones; la CPL no figura entre las {n100} mejores ligas del ranking de Opta (la MLS salió del Top {n15}).</li>" + extra)
+
+    out.append(wheel_slide(4, "cpl6", X("CPL 2026 · Cavalry's 6s vs three more 6s", "CPL 2026 · los 6 de Cavalry vs otros tres 6"),
+                           X(f"Cavalry's two sixes and three sixes of other clubs: {join_names(cpl_other_names(6))}. Each wheel compares only with the {f0(c6,'cpl pool6')} who played as a 6 in the CPL (900+ min)",
+                             f"Los dos 6 de Cavalry y tres 6 de otros clubes: {join_names(cpl_other_names(6))}. Cada rueda compara solo con los {f0(c6,'cpl pool6')} que jugaron de 6 en la CPL (900+ min)"),
+                           read_notes(note_cpl(6)), "", 6))
+    out.append(wheel_slide(5, "cpl8", X("CPL 2026 · Cavalry's 8s vs three more 8s", "CPL 2026 · los 8 de Cavalry vs otros tres 8"),
+                           X(f"Cavalry's two eights and three eights of other clubs: {join_names(cpl_other_names(8))}. Each wheel compares only with the {f0(c8,'cpl pool8')} who played as an 8 in the CPL (900+ min)",
+                             f"Los dos 8 de Cavalry y tres 8 de otros clubes: {join_names(cpl_other_names(8))}. Cada rueda compara solo con los {f0(c8,'cpl pool8')} que jugaron de 8 en la CPL (900+ min)"),
+                           read_notes(note_cpl(8)), "", 8))
     return out
 
 
 # ======================================================================================
 # Slide 6 — how the teams play (team-level event data; no tracking data)
 # ======================================================================================
-TS = pd.read_csv(os.path.join(D, "team_style.csv"), index_col=0)
-WC_TEAMS = [("Spain", "spain"), ("Portugal", "portugal"), ("Argentina", "argentina"), ("Germany", "germany"),
-            ("Norway", "norway"), ("Switzerland", "switzerland"), ("Canada", "canada"), ("England", "england")]
+WC_TEAMS = [("Spain", "spain"), ("Portugal", "portugal"), ("Switzerland", "switzerland"), ("Argentina", "argentina"),
+            ("England", "england"), ("France", "france"), ("Brazil", "brazil")]
 CPL_TEAMS = [("Cavalry FC", "cavalry"), ("HFX Wanderers FC", "hfx_wanderers"), ("Pacific FC", "pacific"),
              ("Atletico Ottawa", None), ("Inter Toronto FC", None), ("Forge FC", None), ("Vancouver FC", None),
              ("Supra du Quebec", None)]
@@ -347,12 +367,12 @@ TEAM_NAME = {
            "Switzerland": "Switzerland", "Canada": "Canada", "England": "England", "Cavalry FC": "Cavalry FC",
            "HFX Wanderers FC": "HFX Wanderers", "Pacific FC": "Pacific FC", "Atletico Ottawa": "Atlético Ottawa",
            "Inter Toronto FC": "Inter Toronto", "Forge FC": "Forge FC", "Vancouver FC": "Vancouver FC",
-           "Supra du Quebec": "Supra du Québec"},
+           "Supra du Quebec": "Supra du Québec", "France": "France", "Brazil": "Brazil"},
     "es": {"Spain": "España", "Portugal": "Portugal", "Argentina": "Argentina", "Germany": "Alemania", "Norway": "Noruega",
            "Switzerland": "Suiza", "Canada": "Canadá", "England": "Inglaterra", "Cavalry FC": "Cavalry FC",
            "HFX Wanderers FC": "HFX Wanderers", "Pacific FC": "Pacific FC", "Atletico Ottawa": "Atlético Ottawa",
            "Inter Toronto FC": "Inter Toronto", "Forge FC": "Forge FC", "Vancouver FC": "Vancouver FC",
-           "Supra du Quebec": "Supra du Québec"},
+           "Supra du Quebec": "Supra du Québec", "France": "Francia", "Brazil": "Brasil"},
 }
 # column: (field, decimals, scale lo, scale hi, inverted bar, EN title, ES title, EN sub, ES sub)
 TCOLS = [
@@ -398,50 +418,59 @@ def slide_teams(num):
     wc, cp = TS.loc[[t for t, _ in WC_TEAMS]], TS.loc[[t for t, _ in CPL_TEAMS]]
     cav = TS.loc["Cavalry FC"]
     # every claim below must hold in the data, otherwise the build stops
-    top5 = ["Spain", "Germany", "England", "Portugal", "Argentina"]
+    top4 = ["Spain", "England", "Portugal", "Argentina"]
     assert cp["possession_pct"].max() < wc["possession_pct"].max() and cav["possession_pct"] < wc["possession_pct"].median()
     assert cp["long_pass_pct"].min() > wc["long_pass_pct"].min() and cav["long_pass_pct"] > wc["long_pass_pct"].max()
-    assert wc.loc[["Spain", "Argentina", "Germany"], "long_pass_pct"].max() < 6
-    assert TS.loc[top5, "ft_recoveries_pm"].min() > 8 and cav["ft_recoveries_pm"] < 7 and cp["ft_recoveries_pm"].max() < 8
-    assert cav["positional_attack_pct"] < TS.loc[["Spain", "Portugal", "Argentina", "Germany"], "positional_attack_pct"].min()
+    assert wc.loc[["Spain", "Argentina"], "long_pass_pct"].max() < 6
+    assert TS.loc[top4, "ft_recoveries_pm"].min() > 8 and cav["ft_recoveries_pm"] < 7 and cp["ft_recoveries_pm"].max() < 8
+    assert cav["positional_attack_pct"] < TS.loc[["Spain", "Portugal", "Argentina"], "positional_attack_pct"].min()
     pv = [G(k, "passes")["gap_index"] for k in CAVALRY]
-    assert 45 <= min(pv) and max(pv) <= 60
+    assert 45 <= min(pv) and max(pv) <= 75
+    # the player follows the team: among the elite 8s the passing volume goes with the possession of their national team
+    from spec import ELITE_TEAM
+    e8 = elite[8].set_index("name")
+    t8 = {nm: ELITE_TEAM[int(e8.loc[nm, "id"])] for nm in e8.index}
+    hi8, lo8 = max(e8.index, key=lambda n: e8.loc[n, "v_passes"]), min(e8.index, key=lambda n: e8.loc[n, "v_passes"])
+    assert hi8 == "Pedri" and lo8 == "Bruno Guimarães" and TS.loc[t8[hi8], "possession_pct"] == max(TS.loc[t, "possession_pct"] for t in t8.values()) \
+        and TS.loc[t8[lo8], "possession_pct"] == min(TS.loc[t, "possession_pct"] for t in t8.values())
     rng = lambda df, fld, d: f"{(f1 if d else f0)(df[fld].min(), S)}–{(f1 if d else f0)(df[fld].max(), S)}"  # noqa: E731
     pc = lambda v: f0(v, S)  # noqa: E731
     lo_hi = lambda df, fld, d, w: (f1 if d else f0)(df[fld].min(), S) + "% " + w + " " + (f1 if d else f0)(df[fld].max(), S) + "%"  # noqa: E731
+    pp = lambda n: f0(e8.loc[n, "v_passes"], S)  # noqa: E731
+    pq = lambda n: f0(TS.loc[t8[n], "possession_pct"], S)  # noqa: E731
     notes = X(
         f'<div class="tn"><h4>More ball, kept for longer</h4><p>The national teams of the elite players hold the ball between {lo_hi(wc, "possession_pct", 0, "and")} of the time; '
         f'the CPL clubs between {lo_hi(cp, "possession_pct", 0, "and")}, Cavalry {f0(cav["possession_pct"], S)}%. An average possession lasts {f0(wc["possession_secs"].min(), S)}–{f0(wc["possession_secs"].max(), S)} seconds '
         f'at the World Cup, {f0(cp["possession_secs"].min(), S)}–{f0(cp["possession_secs"].max(), S)} in the CPL.</p></div>'
         f'<div class="tn"><h4>A more direct game in the CPL</h4><p>Between {lo_hi(cp, "long_pass_pct", 1, "and")} of CPL passes are long (Cavalry {f1(cav["long_pass_pct"], S)}%), against '
-        f'{lo_hi(wc, "long_pass_pct", 1, "and")} at the World Cup; Spain, Argentina and Germany stay near {f1(wc.loc[["Spain", "Argentina", "Germany"], "long_pass_pct"].max(), S)}%.</p></div>'
-        f'<div class="tn"><h4>They win it back higher up</h4><p>Spain, Germany, England, Portugal and Argentina win the ball near the opponent\'s box '
-        f'{f1(TS.loc[top5, "ft_recoveries_pm"].min(), S)}–{f1(TS.loc[top5, "ft_recoveries_pm"].max(), S)} times per match; Cavalry {f1(cav["ft_recoveries_pm"], S)} and the best CPL club {f1(cp["ft_recoveries_pm"].max(), S)}.</p></div>'
-        f'<div class="tn key"><h4>Why it matters for the 6 and the 8</h4><p>With less ball and a more direct game there are fewer passes to make: '
-        f'Cavalry\'s four players reach {pc(min(pv))}–{pc(max(pv))}% of the elite passing volume. Read the gaps on the next slides with this context.</p></div>',
+        f'{lo_hi(wc, "long_pass_pct", 1, "and")} at the World Cup; Spain and Argentina stay near {f1(wc.loc[["Spain", "Argentina"], "long_pass_pct"].max(), S)}%.</p></div>'
+        f'<div class="tn"><h4>They win it back higher up</h4><p>Spain, England, Portugal and Argentina win the ball near the opponent\'s box '
+        f'{f1(TS.loc[top4, "ft_recoveries_pm"].min(), S)}–{f1(TS.loc[top4, "ft_recoveries_pm"].max(), S)} times per match; Cavalry {f1(cav["ft_recoveries_pm"], S)} and the best CPL club {f1(cp["ft_recoveries_pm"].max(), S)}.</p></div>'
+        f'<div class="tn key"><h4>The player follows his team</h4><p>Pedri, with Spain ({pq(hi8)}% of the ball), makes {pp(hi8)} passes per 90; Guimarães, with Brazil ({pq(lo8)}%), {pp(lo8)}: both are 8s. '
+        f'Cavalry has {f0(cav["possession_pct"], S)}% of the ball and its four players reach {pc(min(pv))}–{pc(max(pv))}% of the elite passing volume. Read the gaps on the next slides with this context.</p></div>',
         f'<div class="tn"><h4>Más balón y por más tiempo</h4><p>Las selecciones de los jugadores de élite tienen el balón entre el {lo_hi(wc, "possession_pct", 0, "y el")} del tiempo; '
         f'los clubes de la CPL, entre el {lo_hi(cp, "possession_pct", 0, "y el")}, y Cavalry, el {f0(cav["possession_pct"], S)}%. Una posesión dura en promedio {f0(wc["possession_secs"].min(), S)}–{f0(wc["possession_secs"].max(), S)} segundos '
         f'en el Mundial y {f0(cp["possession_secs"].min(), S)}–{f0(cp["possession_secs"].max(), S)} en la CPL.</p></div>'
         f'<div class="tn"><h4>Un juego más directo en la CPL</h4><p>Entre el {lo_hi(cp, "long_pass_pct", 1, "y el")} de los pases en la CPL son largos (Cavalry, {f1(cav["long_pass_pct"], S)}%), frente a entre el '
-        f'{lo_hi(wc, "long_pass_pct", 1, "y el")} en el Mundial; España, Argentina y Alemania se quedan cerca del {f1(wc.loc[["Spain", "Argentina", "Germany"], "long_pass_pct"].max(), S)}%.</p></div>'
-        f'<div class="tn"><h4>Recuperan más arriba</h4><p>España, Alemania, Inglaterra, Portugal y Argentina roban el balón cerca del área rival '
-        f'{f1(TS.loc[top5, "ft_recoveries_pm"].min(), S)}–{f1(TS.loc[top5, "ft_recoveries_pm"].max(), S)} veces por partido; Cavalry, {f1(cav["ft_recoveries_pm"], S)}, y el mejor club de la CPL, {f1(cp["ft_recoveries_pm"].max(), S)}.</p></div>'
-        f'<div class="tn key"><h4>Por qué importa para el 6 y el 8</h4><p>Con menos balón y juego más directo hay menos pases que dar: '
-        f'los cuatro jugadores de Cavalry llegan al {pc(min(pv))}–{pc(max(pv))}% del volumen de pases de la élite. Conviene leer las brechas de las slides siguientes con este contexto.</p></div>')
+        f'{lo_hi(wc, "long_pass_pct", 1, "y el")} en el Mundial; España y Argentina se quedan cerca del {f1(wc.loc[["Spain", "Argentina"], "long_pass_pct"].max(), S)}%.</p></div>'
+        f'<div class="tn"><h4>Recuperan más arriba</h4><p>España, Inglaterra, Portugal y Argentina roban el balón cerca del área rival '
+        f'{f1(TS.loc[top4, "ft_recoveries_pm"].min(), S)}–{f1(TS.loc[top4, "ft_recoveries_pm"].max(), S)} veces por partido; Cavalry, {f1(cav["ft_recoveries_pm"], S)}, y el mejor club de la CPL, {f1(cp["ft_recoveries_pm"].max(), S)}.</p></div>'
+        f'<div class="tn key"><h4>El jugador sigue a su equipo</h4><p>Pedri, con España ({pq(hi8)}% del balón), da {pp(hi8)} pases cada 90; Guimarães, con Brasil ({pq(lo8)}%), {pp(lo8)}: los dos son 8. '
+        f'Cavalry tiene el {f0(cav["possession_pct"], S)}% del balón y sus cuatro jugadores llegan al {pc(min(pv))}–{pc(max(pv))}% del volumen de pases de la élite. Conviene leer las brechas de las slides siguientes con este contexto.</p></div>')
     limit = X("<b>What cannot be measured here:</b> how high the defensive line plays and whether a team is compact or stretched. That needs player-position (tracking) data, which this data access does not include; the columns above are indirect signs of style. The next slide adds, for the CPL only, where each club defends (StatsBomb). "
               "Pressing = opponent passes per defensive action of the team (lower = presses more; the bar is longer for more pressing).",
               "<b>Lo que no se puede medir aquí:</b> a qué altura juega la línea defensiva y si el equipo es compacto o estirado. Eso requiere datos de posición de los jugadores (tracking), que este acceso a los datos no incluye; las columnas de arriba son señales indirectas del estilo. La slide siguiente agrega, solo para la CPL, dónde defiende cada club (StatsBomb). "
               "Presión = pases del rival por cada acción defensiva del equipo (menos = presiona más; la barra es más larga cuanto más presiona).")
     body = ('<div class="content tbody">'
             + panel(X("World Cup 2026 · the elite players' national teams", "Mundial 2026 · las selecciones de los jugadores de élite"),
-                    X("4 to 8 matches per team", "de 4 a 8 partidos por selección"), WC_TEAMS, WC_TEAM_PLAYERS, "")
+                    X(f"{f0(wc['matches'].min(), S)} to {f0(wc['matches'].max(), S)} matches per team", f"de {f0(wc['matches'].min(), S)} a {f0(wc['matches'].max(), S)} partidos por selección"), WC_TEAMS, WC_TEAM_PLAYERS, "")
             + panel(X("CPL 2026 · the clubs of the compared players", "CPL 2026 · los clubes de los jugadores comparados"),
                     X("28 to 31 matches per club, playoffs included", "de 28 a 31 partidos por club, con playoffs"), CPL_TEAMS, CPL_TEAM_PLAYERS, "Cavalry FC")
             + f'</div><div class="tnotes">{notes}</div><div class="tlimit">{limit}</div>')
     ftr = X("Source: SmrtStats / StatsConnect, team statistics (event data). Possession and possession length are the average of the per-match values. Built-up attacks = share of attacks the provider labels positional. "
-            "Wins near their box = ball recoveries in the final third. World Cup teams played 4 to 8 matches, CPL clubs 28 to 31, so World Cup figures move more from match to match.",
+            "Wins near their box = ball recoveries in the final third. World Cup teams played 5 to 8 matches, CPL clubs 28 to 31, so World Cup figures move more from match to match.",
             "Fuente: SmrtStats / StatsConnect, estadísticas de equipo (datos de eventos). La posesión y la duración de la posesión son el promedio de los valores por partido. Ataque elaborado = proporción de ataques que el proveedor etiqueta como posicionales. "
-            "Robos en campo rival = recuperaciones en el último tercio. Las selecciones jugaron de 4 a 8 partidos y los clubes de la CPL de 28 a 31, así que las cifras del Mundial varían más de un partido a otro.")
+            "Robos en campo rival = recuperaciones en el último tercio. Las selecciones jugaron de 5 a 8 partidos y los clubes de la CPL de 28 a 31, así que las cifras del Mundial varían más de un partido a otro.")
     return frame(num, X("How the teams play", "Cómo juegan los equipos"), body, "s7team", ftr=ftr,
                  sub='<div class="sub">' + X("Style of the national team of each elite player and of the club of each compared CPL player",
                                              "Estilo de la selección de cada jugador de élite y del club de cada jugador comparado de la CPL") + "</div>")
@@ -601,7 +630,7 @@ def slide_physical(num):
     assert d.idxmin() == "Leandro Paredes" and d.idxmax() == "Pedri" and abs(rodri_km - 96.2) < 0.05
     assert cd.idxmax() == "camargo" and cd["camargo"] > d.max() and cf["camargo"] > f.max()
     assert all(cd[k] <= d.max() for k in ("kobza", "baldisimo", "paton")) and all(cf[k] <= f.max() for k in ("kobza", "baldisimo", "paton"))
-    assert cf[["kobza", "baldisimo"]].max() < ph.loc[["Rodri", "Leandro Paredes", "Joshua Kimmich", "Sander Berge", "Granit Xhaka"], "fast_m_per90"].max() + 1
+    assert cf[["kobza", "baldisimo"]].max() < ph.loc[elite[6]["name"], "fast_m_per90"].max() + 1
     notes = X(
         f'<div class="tn"><h4>What the World Cup asks for</h4><p>The elite 6s and 8s cover between {f1(d.min(), S)} km (Paredes) and {f1(d.max(), S)} km (Pedri) per 90 minutes, '
         f'{f0(f.min(), S)}–{f0(f.max(), S)} m of it above 20 km/h. Rodri covered {f1(rodri_km, S)} km in his eight matches, about {f1(rodri_km / 8, S)} km per match.</p></div>'
@@ -618,10 +647,10 @@ def slide_physical(num):
     body = ('<div class="content tbody sbbody sb2 ph2">' + panel(6, X("The 6s", "Los 6")) + panel(8, X("The 8s", "Los 8")) + f'</div><div class="tnotes sbnotes">{notes}</div>')
     ftr = X("Source: elite = FIFA Training Centre post-match summary reports (player tracking), all the matches of each player's team at the 2026 World Cup; per 90 = tracked total ÷ minutes played (SmrtStats) × 90. "
             "Cavalry = SkillCorner physical data, CPL 2026, per 90 minutes over the matches SkillCorner tracked (players identified by name, club and age). High-speed distance = distance above 20 km/h (FIFA zones 4 and 5; SkillCorner high-speed running plus sprinting). "
-            "Berge appears in both groups.",
+            "",
             "Fuente: élite = informes de resumen de partido del Centro de Entrenamiento de FIFA (tracking de jugadores), todos los partidos de la selección de cada jugador en el Mundial 2026; por 90 = total medido ÷ minutos jugados (SmrtStats) × 90. "
             "Cavalry = datos físicos de SkillCorner, CPL 2026, por 90 minutos en los partidos que SkillCorner midió (jugadores identificados por nombre, club y edad). Distancia a alta velocidad = distancia a más de 20 km/h (zonas 4 y 5 de FIFA; carrera de alta velocidad más sprint en SkillCorner). "
-            "Berge aparece en los dos grupos.")
+            "")
     return frame(num, X("The physical side: the elite and Cavalry", "El físico: la élite y Cavalry"), body, "s7team", ftr=ftr,
                  sub='<div class="sub">' + X("Same speed thresholds, two tracking providers: FIFA for the elite, SkillCorner for Cavalry", "Mismos umbrales de velocidad, dos proveedores de tracking: FIFA para la élite, SkillCorner para Cavalry") + "</div>")
 
@@ -652,7 +681,10 @@ def profile_slide(num, role, keys):
                    f'<small>{f0(row["mins"],k+" mins")} min</small></span>')
     strip = (f'<div class="strip"><div class="grp"><span class="lab">{X("Elite = 100", "Élite = 100")}</span>{"".join(chips)}</div>'
              f'<div class="sep"></div><div class="grp"><span class="lab">Cavalry FC</span>{"".join(pls)}</div></div>')
-    anchor = "Rodri" if role == 6 else "Vitinha"
+    anchor = SHORTN.get(el.iloc[0]["name"], el.iloc[0]["name"])
+    el_list = join_names([SHORTN.get(n, n) for n in el["name"]])
+    oth = pd.read_csv(os.path.join(D, f"cpl_comparators_{role}.csv"))
+    oth_list = join_names([n.split()[-1] for n in oth["name"]])
 
     def panel(corner, extra_note=""):
         ms = [m for m in metrics if m["corner"] == corner]
@@ -689,41 +721,36 @@ def profile_slide(num, role, keys):
                 f'</div>'
                 f'<div class="rows">{"".join(rows)}</div>{extra_note}</div>')
 
-    sp, po, cv = POSS["Spain"], POSS["Portugal"], POSS["Cavalry FC"]
+    cv = POSS["Cavalry FC"]
+    wcp = TS.loc[[t for t, _ in WC_TEAMS], "possession_pct"]
     n100 = rec("100", "web: opta top-100 leagues via wakingthered 2026-11-21")
     n15 = rec("15", "web: opta mls outside top-15 via wakingthered 2026-11-21")
     ctx = ('<div class="note">' + X(
-        f'Possession: Cavalry had {f1(cv,"poss Cavalry")}% of the ball over {f0(POSS_N["Cavalry FC"],"poss Cavalry n")} CPL games; Spain {f1(sp,"poss Spain")}% and Portugal {f1(po,"poss Portugal")}% at the World Cup.<br>'
+        f'Possession: Cavalry had {f1(cv,"poss Cavalry")}% of the ball over {f0(POSS_N["Cavalry FC"],"poss Cavalry n")} CPL games; the national teams of the elite players, {f0(wcp.min(),"poss wc min")}–{f0(wcp.max(),"poss wc max")}% at the World Cup.<br>'
         f"<b>League level:</b> the World Cup gathers the best national teams; the CPL is not among Opta's top {n100} leagues (MLS fell out of the top {n15}).",
-        f'Posesión: Cavalry tuvo el balón el {f1(cv,"poss Cavalry")}% del tiempo en {f0(POSS_N["Cavalry FC"],"poss Cavalry n")} partidos de CPL; España {f1(sp,"poss Spain")}% y Portugal {f1(po,"poss Portugal")}% en el Mundial.<br>'
+        f'Posesión: Cavalry tuvo el balón el {f1(cv,"poss Cavalry")}% del tiempo en {f0(POSS_N["Cavalry FC"],"poss Cavalry n")} partidos de CPL; las selecciones de los jugadores de élite, entre el {f0(wcp.min(),"poss wc min")} y el {f0(wcp.max(),"poss wc max")}% en el Mundial.<br>'
         f"<b>Nivel de las ligas:</b> el Mundial reúne a las mejores selecciones del planeta; la CPL no figura entre las {n100} mejores ligas del ranking de Opta (la MLS salió del Top {n15}).") + '</div>')
     body = ('<div class="content"><div class="left">' + panel("technical") + '</div><div class="right">'
             + "".join(f'<div style="display:flex;flex-direction:column;flex:{ {"physical":200,"mental":148,"social":150}[c] } 1 0">'
                       + panel(c, ctx if c == "social" else "") + "</div>" for c in ("physical", "mental", "social"))
             + "</div></div>")
-    if role == 6:
-        elite_desc = X("Rodri + the four best sixes by overall rating", "Rodri + los cuatro mejores 6 por nota global")
-        excl = X("; Lisandro Martínez excluded as a centre-back", "; Lisandro Martínez excluido por ser central")
-    else:
-        elite_desc = X("Vitinha + the four best eights by overall rating", "Vitinha + los cuatro mejores 8 por nota global")
-        okon = float(sc[("wc", 8)][sc[("wc", 8)]["id"] == 366509]["mins"].iloc[0])
-        excl = X(f"; Ime Okon left out ({f0(okon, 'okon mins')} min only)", f"; sin Ime Okon (solo {f0(okon, 'okon mins')} min)")
+    elite_desc = X(f"the five {role}s chosen as the reference ({el_list})", f"los cinco {role} de referencia ({el_list})")
     ftr = X(
         f"How to read it: the black centre line is the elite level (100). A bar to the left means the player falls short of it (50 = half of what the elite does); to the right, the player beats it (200 = double). "
-        f"For ball losses, fewer is better, so the bar is flipped. Elite = {elite_desc}, 400+ min{excl}. ◆ = average of the three best CPL players of the role. ⚠ = under 800 min. "
+        f"For ball losses, fewer is better, so the bar is flipped. Elite = {elite_desc}. ◆ = average of the three other CPL {role}s ({oth_list}). ⚠ = under 800 min. "
         f"xG/xA and progressive carries are left out (unreliable in this feed). World Cup rank (0–100) = how many of every 100 World Cup players of the position the figure beats (270+ min; 50 = middle of the table).",
         f"Cómo se lee: la línea negra del centro es el nivel de la élite (100). Barra a la izquierda = al jugador le falta (50 = la mitad de lo que hace la élite); a la derecha = la supera (200 = el doble). "
-        f"En pérdidas de balón, menos es mejor, por eso la barra va al revés. Élite = {elite_desc}, 400+ min{excl}. ◆ = promedio de los tres mejores de la CPL en el rol. ⚠ = menos de 800 min. "
+        f"En pérdidas de balón, menos es mejor, por eso la barra va al revés. Élite = {elite_desc}. ◆ = promedio de los otros tres {role} de la CPL ({oth_list}). ⚠ = menos de 800 min. "
         f"xG/xA y conducciones progresivas excluidos (poco fiables en este feed). Puesto en el Mundial (0–100) = a cuántos de cada 100 jugadores del Mundial de su posición supera la cifra (270+ min; 50 = mitad de la tabla).")
     for v in ("50", "200", "270"):
         rec(v, "explanatory example for the bars: 50 = half, 200 = double")
     title = X(f"Position profile of the {role}: World Cup elite vs Cavalry", f"Perfil de posición del {role}: élite del Mundial vs Cavalry")
-    n_el, n_ex, rl = f0(len(el), "elite n"), f0(len(el) - 1, "elite n extra"), f0(role, "role")
+    n_el, rl = f0(len(el), "elite n"), f0(role, "role")
     vs = ('<div class="sub vsline">' + X(
-        f"Cavalry's {rl}s are measured against the average of {n_el} World Cup references: {anchor} and the tournament's {n_ex} best {rl}s. 100 = matching those {n_el}.",
-        f"Los {rl} de Cavalry se miden contra el promedio de {n_el} referentes del Mundial: {anchor} y los {n_ex} mejores {rl} del torneo. 100 = igualar a esos {n_el}.") + '</div>')
+        f"Cavalry's {rl}s are measured against the average of {n_el} World Cup references: {el_list}. 100 = matching those {n_el}.",
+        f"Los {rl} de Cavalry se miden contra el promedio de {n_el} referentes del Mundial: {el_list}. 100 = igualar a esos {n_el}.") + '</div>')
     sub = vs + ('<div class="sub keyline">' + X("◀ below the elite", "◀ por debajo de la élite") + '<i class="c0">' + X("100 = elite level at the World Cup", "100 = nivel de la élite del Mundial")
-           + '</i>' + X("better than the elite ▶", "mejor que la élite ▶") + '<u class="dm"></u>' + X("the CPL's three best players", "los tres mejores de la CPL") + '</div>')
+           + '</i>' + X("better than the elite ▶", "mejor que la élite ▶") + '<u class="dm"></u>' + X("the three other CPL players", "los otros tres de la CPL") + '</div>')
     return frame(num, title, body, "s45", extra=strip, ftr=ftr, sub=sub)
 
 
@@ -790,82 +817,76 @@ def slide8(num):
     k_pr, b_pr = g("kobza", "prog_passes"), g("baldisimo", "prog_passes")
     k_bx, b_bx = g("kobza", "passes_into_box"), g("baldisimo", "passes_into_box")
     c_rc, p_rc = g("camargo", "prog_received"), g("paton", "prog_received")
+    c_pr, p_pr = g("camargo", "prog_passes"), g("paton", "prog_passes")
     c_bx, p_bx = g("camargo", "passes_into_box"), g("paton", "passes_into_box")
     rec_ = {k: g(k, "recoveries") for k in CAVALRY}
+    dl = {k: g(k, "duels_pct") for k in CAVALRY}
     c_ft, p_ft = g("camargo", "ft_recoveries"), g("paton", "ft_recoveries")
     ls = {k: g(k, "losses") for k in CAVALRY}
     up = {k: g(k, "passes_into_duel_pct") for k in CAVALRY}
     soc = {k: g(k, "poss_involved_pct") for k in CAVALRY}
     ra = {k: f0(float(GA[(GA["key"] == k) & (GA["metric"] == "recoveries")]["gap_adjusted"].iloc[0]), S) for k in CAVALRY}
-    assert 70 <= min(float(v.replace(".", "").replace(",", ".")) for v in ra.values()) and max(float(v) for v in ra.values()) < 100
-    cv, sp, po = POSS["Cavalry FC"], POSS["Spain"], POSS["Portugal"]
+    assert 70 <= min(float(v) for v in ra.values()) and max(float(v) for v in ra.values()) < 100
+    wcp = TS.loc[[t for t, _ in WC_TEAMS], "possession_pct"]
+    cv = POSS["Cavalry FC"]
 
     # every claim below must hold in the data, otherwise the build stops
     assert min(k_int["gap_index"], b_int["gap_index"]) >= 100
-    assert max(k_pr["gap_index"], b_pr["gap_index"]) < 60 and max(k_bx["gap_index"], b_bx["gap_index"]) < 70
-    assert min(c_rc["gap_index"], p_rc["gap_index"]) > 100 and max(c_bx["gap_index"], p_bx["gap_index"]) < 80
-    assert k_pr["cpl_top_gap"] >= 90 and k_bx["cpl_top_gap"] >= 100          # CPL best 6s reach the elite
-    assert c_ft["cpl_top_gap"] < 80 and c_rc["cpl_top_gap"] > 100   # CPL best 8s
-    assert min(r["gap_index"] for r in rec_.values()) >= 90
-    assert c_ft["gap_index"] < 30 and p_ft["gap_index"] < 80
-    assert max(r["gap_index"] for r in ls.values()) < 100
-    assert min(up["kobza"]["gap_index"], up["baldisimo"]["gap_index"]) >= 100
-    assert max(up["camargo"]["gap_index"], up["paton"]["gap_index"]) < 95
-    assert soc["kobza"]["cpl_top_gap"] < 100
+    assert max(k_pr["gap_index"], b_pr["gap_index"]) < 70 and k_bx["gap_index"] < 50
+    assert c_rc["gap_index"] > 100 and min(c_pr["gap_index"], p_pr["gap_index"]) >= 85 and max(c_bx["gap_index"], p_bx["gap_index"]) < 85
+    assert max(k_pr["cpl_top_gap"], k_bx["cpl_top_gap"]) < 70                     # the other three CPL 6s are in the same place
+    assert min(r["gap_index"] for r in rec_.values()) >= 85 and min(r["gap_index"] for r in dl.values()) >= 85
+    assert c_ft["gap_index"] < 30 and p_ft["gap_index"] >= 85 and c_ft["cpl_top_gap"] >= 85
+    assert ls["kobza"]["gap_index"] >= 100 and max(ls[k]["gap_index"] for k in ("baldisimo", "camargo")) < 80 and ls["paton"]["gap_index"] < 90
+    assert min(r["gap_index"] for r in up.values()) >= 85
+    assert max(r["gap_index"] for r in soc.values()) < 90 and soc["kobza"]["cpl_top_gap"] < 100 and soc["camargo"]["cpl_top_gap"] < 100
     widest = {k: min(CORNERS, key=lambda c: prof.loc[k, f"gap_{c}"]) for k in CAVALRY}
     assert [k for k, v in widest.items() if v != "social"] == ["camargo"] and widest["camargo"] == "mental"
 
     mins_el = pd.concat([elite[6]["mins"], elite[8]["mins"]])
     n_el, n_small = len(mins_el), int((mins_el < 800).sum())
-    cav_mins = [prow(sc[("cpl", p["role"])], p["id"])["mins"] for p in CAVALRY.values()]
-    margin = {}
-    for role in (6, 8):
-        nx = len(elite[role]) - 1
-        w = sc[("wc", role)]
-        w = w[(w["mins"] >= 400) & (~w["id"].isin([WC["rodri"], WC["vitinha"], WC["lisandro"], *EXCLUDE_ELITE]))].sort_values("composite", ascending=False)
-        margin[role] = float(w["composite"].iloc[nx - 1] - w["composite"].iloc[nx])
     lv = lambda k: f1(ls[k]["cpl_value"], S)  # noqa: E731
     le = lambda k: f1(ls[k]["elite_mean"], S)  # noqa: E731
     gi = lambda r: f0(r["gap_index"], S)  # noqa: E731
     gt = lambda r: f0(r["cpl_top_gap"], S)  # noqa: E731
+    rmin, rmax = f0(min(r["gap_index"] for r in rec_.values()), S), f0(max(r["gap_index"] for r in rec_.values()), S)
+    umin, umax = f0(min(r["gap_index"] for r in up.values()), S), f0(max(r["gap_index"] for r in up.values()), S)
 
     takes = [
         ("technical",
-         X("They read the game well, but struggle to move the team forward.",
-           "Leen bien el juego, pero les cuesta hacer avanzar al equipo."),
-         X(f"Kobza and Baldisimo cut out passes like an elite 6 ({gi(k_int)}% and {gi(b_int)}% of the elite level), but move the game forward with the pass far less "
-           f"({gi(k_pr)}% and {gi(b_pr)}%) and rarely slip one into the box ({gi(k_bx)}% and {gi(b_bx)}%). The CPL's three best 6s do reach that level "
-           f"({gt(k_pr)}% and {gt(k_bx)}%). Camargo and Paton show up to receive forward, but fall short in the final pass into the box ({gi(c_bx)}% and {gi(p_bx)}%).",
-           f"Kobza y Baldisimo cortan pases como un 6 de élite ({gi(k_int)}% y {gi(b_int)}% del nivel de la élite), pero hacen avanzar el juego con el pase mucho menos "
-           f"({gi(k_pr)}% y {gi(b_pr)}%) y casi no filtran hacia el área ({gi(k_bx)}% y {gi(b_bx)}%). Los tres mejores 6 de la CPL sí llegan a ese nivel "
-           f"({gt(k_pr)}% y {gt(k_bx)}%). Camargo y Paton aparecen para recibir hacia adelante, pero se quedan cortos en el pase final al área ({gi(c_bx)}% y {gi(p_bx)}%).")),
+         X("They break up play like an elite 6, but the 6s move the team forward far less; the 8s lack the final pass.",
+           "Cortan el juego como un 6 de élite, pero los 6 hacen avanzar mucho menos al equipo; a los 8 les falta el último pase."),
+         X(f"Kobza and Baldisimo intercept at {gi(k_int)}% and {gi(b_int)}% of the elite level, but pass forward at {gi(k_pr)}% and {gi(b_pr)}% and slip fewer passes into the box "
+           f"({gi(k_bx)}% and {gi(b_bx)}%). The other three CPL 6s are in the same place ({gt(k_pr)}% and {gt(k_bx)}%): a league trait. "
+           f"The 8s do move the ball (forward passes {gi(c_pr)}% and {gi(p_pr)}%; Camargo receives at {gi(c_rc)}%); the pass into the box is missing ({gi(c_bx)}% and {gi(p_bx)}%).",
+           f"Kobza y Baldisimo interceptan al {gi(k_int)}% y {gi(b_int)}% del nivel de la élite, pero pasan hacia adelante al {gi(k_pr)}% y {gi(b_pr)}% y filtran menos al área "
+           f"({gi(k_bx)}% y {gi(b_bx)}%). Los otros tres 6 de la CPL están igual ({gt(k_pr)}% y {gt(k_bx)}%): un rasgo de la liga. "
+           f"Los 8 sí mueven el balón (pases hacia adelante {gi(c_pr)}% y {gi(p_pr)}%; Camargo recibe al {gi(c_rc)}%); falta el pase al área ({gi(c_bx)}% y {gi(p_bx)}%).")),
         ("physical",
-         X("They win the ball back about like the elite, but the 8s win it less in the opponent's half.",
-           "Recuperan casi como la élite, pero los 8 roban menos en campo rival."),
-         X(f"Balls won back: {gi(rec_['kobza'])}% (Kobza), {gi(rec_['baldisimo'])}% (Baldisimo), {gi(rec_['camargo'])}% (Camargo) and {gi(rec_['paton'])}% (Paton) of the elite level; the elite teams have more of the ball, so adjusted for it they are {ra['kobza']}%, {ra['baldisimo']}%, {ra['camargo']}% and {ra['paton']}%. "
-           f"The difference is where: near the opponent's box Camargo reaches only {gi(c_ft)}% and Paton {gi(p_ft)}%; the CPL's three best 8s, {gt(c_ft)}%: "
-           f"a shortfall of the whole league.",
-           f"Balones recuperados: {gi(rec_['kobza'])}% (Kobza), {gi(rec_['baldisimo'])}% (Baldisimo), {gi(rec_['camargo'])}% (Camargo) y {gi(rec_['paton'])}% (Paton) del nivel de la élite; como los equipos de élite tienen más el balón, ajustando por eso quedan en {ra['kobza']}%, {ra['baldisimo']}%, {ra['camargo']}% y {ra['paton']}%. "
-           f"La diferencia está en dónde: cerca del área rival Camargo llega solo al {gi(c_ft)}% y Paton al {gi(p_ft)}%; los tres mejores 8 de la CPL, al {gt(c_ft)}%: "
-           f"es una carencia de toda la liga.")),
+         X("They win duels and recover balls about like the elite; what is missing is winning it high up (Camargo).",
+           "Ganan duelos y recuperan casi como la élite; lo que falta es robar arriba (Camargo)."),
+         X(f"Balls won back: {gi(rec_['kobza'])}% (Kobza), {gi(rec_['baldisimo'])}% (Baldisimo), {gi(rec_['camargo'])}% (Camargo) and {gi(rec_['paton'])}% (Paton) of the elite level "
+           f"({ra['kobza']}%, {ra['baldisimo']}%, {ra['camargo']}% and {ra['paton']}% adjusted for possession); duels won {gi(dl['kobza'])}%, {gi(dl['baldisimo'])}%, {gi(dl['camargo'])}% and {gi(dl['paton'])}%. "
+           f"The gap is where: near the opponent's box Camargo reaches only {gi(c_ft)}% of the elite rate, Paton {gi(p_ft)}% and the other three CPL 8s {gt(c_ft)}%.",
+           f"Balones recuperados: {gi(rec_['kobza'])}% (Kobza), {gi(rec_['baldisimo'])}% (Baldisimo), {gi(rec_['camargo'])}% (Camargo) y {gi(rec_['paton'])}% (Paton) del nivel de la élite "
+           f"({ra['kobza']}%, {ra['baldisimo']}%, {ra['camargo']}% y {ra['paton']}% ajustado por posesión); duelos ganados {gi(dl['kobza'])}%, {gi(dl['baldisimo'])}%, {gi(dl['camargo'])}% y {gi(dl['paton'])}%. "
+           f"La diferencia está en dónde: cerca del área rival Camargo llega solo al {gi(c_ft)}% del ritmo de la élite, Paton al {gi(p_ft)}% y los otros tres 8 de la CPL al {gt(c_ft)}%.")),
         ("mental",
-         X("They look after the ball less than the elite; under pressure the 6s hold up and the 8s slip a little.",
-           "Cuidan menos el balón que la élite; bajo presión los 6 aguantan y los 8 flaquean un poco."),
-         X(f"Balls lost every 90 minutes: {lv('kobza')} (Kobza) and {lv('baldisimo')} (Baldisimo) against {le('kobza')} for the elite 6s; {lv('camargo')} (Camargo) and "
-           f"{lv('paton')} (Paton) against {le('camargo')} for the elite 8s. With pressure on, the 6s complete their passes like the elite ({gi(up['kobza'])}% and {gi(up['baldisimo'])}%); "
-           f"the 8s slip to {gi(up['camargo'])}% and {gi(up['paton'])}%.",
-           f"Pérdidas cada 90 minutos: {lv('kobza')} (Kobza) y {lv('baldisimo')} (Baldisimo) frente a {le('kobza')} de la élite en el 6; {lv('camargo')} (Camargo) y "
-           f"{lv('paton')} (Paton) frente a {le('camargo')} en el 8. Con presión encima, los 6 completan sus pases como la élite ({gi(up['kobza'])}% y {gi(up['baldisimo'])}%); "
-           f"los 8 bajan a {gi(up['camargo'])}% y {gi(up['paton'])}%.")),
+         X("Under pressure they hold up; looking after the ball, Baldisimo and Camargo lose it clearly more than the elite.",
+           "Bajo presión aguantan; cuidando el balón, Baldisimo y Camargo lo pierden claramente más que la élite."),
+         X(f"With pressure on, the four complete their passes at {umin}–{umax}% of the elite level. Balls lost per 90: Kobza {lv('kobza')} against {le('kobza')} for the elite 6s; Baldisimo {lv('baldisimo')} ({gi(ls['baldisimo'])}% of the elite level); "
+           f"Camargo {lv('camargo')} and Paton {lv('paton')} against {le('camargo')} for the elite 8s ({gi(ls['camargo'])}% and {gi(ls['paton'])}%).",
+           f"Con presión encima, los cuatro completan sus pases al {umin}–{umax}% del nivel de la élite. Pérdidas por 90: Kobza {lv('kobza')} frente a {le('kobza')} de los 6 de élite; Baldisimo {lv('baldisimo')} ({gi(ls['baldisimo'])}% del nivel de la élite); "
+           f"Camargo {lv('camargo')} y Paton {lv('paton')} frente a {le('camargo')} de los 8 de élite ({gi(ls['camargo'])}% y {gi(ls['paton'])}%).")),
         ("social",
          X("They take part less in the team's combinations — partly because of the team context.",
            "Participan menos del juego asociado — en parte por el contexto del equipo."),
-         X(f"They are involved in fewer team moves than the elite: Kobza {gi(soc['kobza'])}%, Baldisimo {gi(soc['baldisimo'])}%, Camargo {gi(soc['camargo'])}% and Paton {gi(soc['paton'])}% "
-           f"of the elite level (the CPL's best 6s, {gt(soc['kobza'])}%). Cavalry had the ball {f1(cv,S)}% of the time; Spain {f1(sp,S)}% and Portugal {f1(po,S)}%: "
-           f"with less ball there are fewer moves to join. For Camargo, what separates him most from the elite is the mental side.",
-           f"Intervienen en menos jugadas del equipo que la élite: Kobza {gi(soc['kobza'])}%, Baldisimo {gi(soc['baldisimo'])}%, Camargo {gi(soc['camargo'])}% y Paton {gi(soc['paton'])}% "
-           f"del nivel de la élite (los mejores 6 de la CPL, {gt(soc['kobza'])}%). Cavalry tuvo el balón el {f1(cv,S)}% del tiempo; España, {f1(sp,S)}%, y Portugal, {f1(po,S)}%: "
-           f"con menos balón hay menos jugadas en las que participar. Para Camargo, lo que más lo separa de la élite es lo mental.")),
+         X(f"They join fewer team moves than the elite: Kobza {gi(soc['kobza'])}%, Baldisimo {gi(soc['baldisimo'])}%, Camargo {gi(soc['camargo'])}% and Paton {gi(soc['paton'])}% "
+           f"(the other three CPL 6s, {gt(soc['kobza'])}%; the other three 8s, {gt(soc['camargo'])}%). Cavalry had the ball {f1(cv,S)}% of the time, the elite's national teams {f0(wcp.min(),S)}–{f0(wcp.max(),S)}%: "
+           f"less ball, fewer moves to join. For Camargo, the mental side is what separates him most.",
+           f"Participan en menos jugadas del equipo que la élite: Kobza {gi(soc['kobza'])}%, Baldisimo {gi(soc['baldisimo'])}%, Camargo {gi(soc['camargo'])}% y Paton {gi(soc['paton'])}% "
+           f"(los otros tres 6 de la CPL, {gt(soc['kobza'])}%; los otros tres 8, {gt(soc['camargo'])}%). Cavalry tuvo el balón el {f1(cv,S)}% del tiempo y las selecciones de élite, entre el {f0(wcp.min(),S)} y el {f0(wcp.max(),S)}%: "
+           f"con menos balón hay menos jugadas en las que participar. En Camargo, lo que más lo separa de la élite es lo mental.")),
     ]
     left = "".join(f'<div class="take"><div class="n">{i+1}</div><div>{chip_tag(c)}<h4>{h}</h4><p>{t}</p></div></div>'
                    for i, (c, h, t) in enumerate(takes))
@@ -875,12 +896,10 @@ def slide8(num):
     wc_lo, wc_hi = min(_med.values()), max(_med.values())
     assert 40 <= wc_lo and wc_hi <= 60  # "around the middle of the table"
     caution = X(
-        f"<b>How to read it:</b> a direction, not a verdict. {f0(n_small,S)} of the {f0(n_el,S)} elite players played under 800 minutes, and the competitions are at different levels: "
-        f"the CPL is not among Opta's top {n100} leagues (MLS fell out of the top {n15}). Against all the World Cup players of their position, the four would sit around the middle of the table "
-        f"(place {f0(wc_lo,S)}–{f0(wc_hi,S)} out of 100).",
-        f"<b>Cómo leerlo:</b> es una orientación, no una sentencia. {f0(n_small,S)} de los {f0(n_el,S)} jugadores de élite jugaron menos de 800 minutos y las competiciones son de distinto nivel: "
-        f"la CPL no figura entre las {n100} mejores ligas del ranking de Opta (la MLS salió del Top {n15}). Frente a todos los jugadores del Mundial de su posición, los cuatro quedarían "
-        f"hacia la mitad de la tabla (puesto {f0(wc_lo,S)}–{f0(wc_hi,S)} de 100).")
+        f"<b>How to read it:</b> a direction, not a verdict. {f0(n_small,S)} of the {f0(n_el,S)} elite players played under 800 minutes and the leagues differ in level "
+        f"(the CPL is not among Opta's top {n100}; MLS fell out of the top {n15}). Against all World Cup players of their position, the four would sit around the middle of the table (place {f0(wc_lo,S)}–{f0(wc_hi,S)} of 100).",
+        f"<b>Cómo leerlo:</b> es una orientación, no una sentencia. {f0(n_small,S)} de los {f0(n_el,S)} jugadores de élite jugaron menos de 800 minutos y las ligas son de distinto nivel "
+        f"(la CPL no está entre las {n100} mejores del ranking de Opta; la MLS salió del Top {n15}). Frente a todos los jugadores del Mundial de su posición, los cuatro quedarían hacia la mitad de la tabla (puesto {f0(wc_lo,S)}–{f0(wc_hi,S)} de 100).")
 
     right = ""
     for k, p in CAVALRY.items():
@@ -903,11 +922,14 @@ def slide8(num):
             f'<div class="note6">{caution}</div></div>'
             f'<div class="card right"><div class="h">{X("Each player against the elite", "Cada jugador frente a la élite")}</div>'
             f'<div class="hs">{X("How each corner of development compares with the elite level (the line marks the elite)", "Cómo está cada esquina de desarrollo frente al nivel de la élite (la línea marca la élite)")}</div>{right}</div></div>')
+    e6, e8_ = join_names([SHORTN.get(n, n) for n in elite[6]["name"]]), join_names([SHORTN.get(n, n) for n in elite[8]["name"]])
     ftr = X(
-        "Percentages = Cavalry player compared with the World Cup elite level (100 = elite; ball losses: elite ÷ player). Elite 6s: Rodri, Paredes, Kimmich, Berge, Xhaka. "
-        "Elite 8s: Vitinha, Pedri, Eustaquio, Anderson, Berge. CPL best = average of the three best CPL players of the role. xG/xA and progressive carries are excluded (unreliable in this feed). Typical level = the middle value of the player\'s 12 measures against the five elite players; in brackets, how much the result changes if other reasonable reference players are chosen.",
-        "Porcentajes = jugador de Cavalry frente al nivel de la élite del Mundial (100 = élite; pérdidas de balón: élite ÷ jugador). Élite de los 6: Rodri, "
-        "Paredes, Kimmich, Berge, Xhaka. Élite de los 8: Vitinha, Pedri, Eustaquio, Anderson, Berge. Mejores de la CPL = promedio de los tres mejores de la CPL en el rol. xG/xA y conducciones progresivas excluidos (poco fiables en este feed). Nivel típico = el valor del medio de las 12 medidas del jugador frente a los cinco jugadores de élite; entre paréntesis, entre cuánto y cuánto cambia el resultado si se eligen otros jugadores de referencia razonables.")
+        f"Percentages = Cavalry player compared with the World Cup elite level (100 = elite; ball losses: elite ÷ player). Elite 6s: {e6}. "
+        f"Elite 8s: {e8_}. The three other CPL players of each role: average of Gutiérrez, Biello and Aromatario (6s) and Callegari, Aparicio and Fotsing (8s). xG/xA and progressive carries are excluded (unreliable in this feed). "
+        f"Typical level = the middle value of the player's 12 measures against the five elite players; in brackets, the lowest and highest result when each of the five is left out in turn.",
+        f"Porcentajes = jugador de Cavalry frente al nivel de la élite del Mundial (100 = élite; pérdidas de balón: élite ÷ jugador). Élite de los 6: {e6}. "
+        f"Élite de los 8: {e8_}. Los otros tres de la CPL en cada rol: promedio de Gutiérrez, Biello y Aromatario (6) y de Callegari, Aparicio y Fotsing (8). xG/xA y conducciones progresivas excluidos (poco fiables en este feed). "
+        f"Nivel típico = el valor del medio de las 12 medidas del jugador frente a los cinco jugadores de élite; entre paréntesis, el resultado más bajo y más alto al dejar fuera a cada uno de los cinco por turno.")
     return frame(num, X("Takeaways · the 4 corners", "Conclusiones · las 4 esquinas"), body, "s6", ftr=ftr)
 
 

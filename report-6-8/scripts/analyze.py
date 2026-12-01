@@ -11,8 +11,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
-from spec import (CAVALRY, CORNERS, CPL_TOP_N, ELITE_MIN_MINS, ELITE_N_EXTRA, EXCLUDE_ELITE,  # noqa: E402
-                  METRICS, SMALL_SAMPLE_MINS, WC)
+from spec import (ADD_TO_POOL, CAVALRY, CORNERS, CPL_OTHERS, METRICS, SMALL_SAMPLE_MINS, WC_ELITE)  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, "data")
@@ -20,6 +19,12 @@ D = os.path.join(ROOT, "data")
 
 def load(comp, role):
     df = pd.read_csv(os.path.join(D, f"{comp}_pool{role}.csv"))
+    ids = ADD_TO_POOL.get((comp, role), [])
+    if ids:  # players the coach assigned to this role that the pool file holds under the other role, or not at all
+        known = pd.concat([pd.read_csv(os.path.join(D, f"{comp}_pool{r}.csv")) for r in (6, 8)]
+                          + [pd.read_csv(os.path.join(D, "extra_players.csv")).query("comp == @comp").drop(columns=["comp", "add_to_role"])])
+        known = known.drop_duplicates("id").set_index("id")
+        df = pd.concat([df, known.loc[[i for i in ids if i not in set(df["id"])]].reset_index()], ignore_index=True)
     assert df["id"].is_unique, f"duplicate ids in {comp} pool {role}"
     return df
 
@@ -62,37 +67,26 @@ for comp in ("wc", "cpl"):
 
 # ---- Elite selection ---------------------------------------------------------
 elite = {}
-anchor = {6: WC["rodri"], 8: WC["vitinha"]}
 for role in (6, 8):
-    wc = scored[("wc", role)]
-    elig = wc[(wc["mins"] >= ELITE_MIN_MINS)
-              & (~wc["id"].isin([WC["rodri"], WC["vitinha"], WC["lisandro"], *EXCLUDE_ELITE]))]
-    top = elig.sort_values("composite", ascending=False).head(ELITE_N_EXTRA[role])
-    anc = wc[wc["id"] == anchor[role]]
-    assert len(anc) == 1
-    el = pd.concat([anc, top])
-    el = el.assign(elite_role="anchor").copy()
-    el.loc[el["id"].isin(top["id"]), "elite_role"] = "top"
+    wc = scored[("wc", role)].set_index("id")
+    el = wc.loc[WC_ELITE[role]].reset_index()  # the coach's order: the first one is the reference
+    el["elite_role"] = ["anchor"] + ["top"] * (len(el) - 1)
     elite[role] = el
     el.to_csv(os.path.join(D, f"elite_{role}.csv"), index=False)
-    print(f"\n=== World Cup pool {role}: composite ranking (>= {ELITE_MIN_MINS} min, excl. anchor + Lisandro) ===")
-    print(elig.sort_values("composite", ascending=False)[
-        ["name", "team", "mins", "composite"]].head(10).round(1).to_string(index=False))
-    print(f"--- elite {role}:")
+    print(f"\n=== World Cup pool {role} (n={len(wc)}): the coach's five ===")
     print(el[["name", "team", "mins", "composite", "elite_role"]].round(1).to_string(index=False))
+    print("   pool top 8 by composite for reference:")
+    print(scored[("wc", role)].sort_values("composite", ascending=False)[["name", "mins", "composite"]].head(8).round(1).to_string(index=False))
 
 # ---- CPL comparators: best CPL players of the role (composite), besides the assigned Cavalry players ----
 comps = {}
 for role in (6, 8):
-    cpl = scored[("cpl", role)]
-    assigned = [p["id"] for p in CAVALRY.values() if p["role"] == role]
-    top = cpl[~cpl["id"].isin(assigned)].sort_values("composite", ascending=False).head(CPL_TOP_N)
+    cpl = scored[("cpl", role)].set_index("id")
+    top = cpl.loc[CPL_OTHERS[role]].reset_index()  # the coach's three players of other clubs
     comps[role] = top
     top.assign(role=role).to_csv(os.path.join(D, f"cpl_comparators_{role}.csv"), index=False)
-    print(f"\n=== CPL pool {role}: best {CPL_TOP_N} besides the assigned Cavalry players ===")
+    print(f"\n=== CPL pool {role} (n={len(cpl)}): the coach's three players of other clubs ===")
     print(top[["name", "team", "mins", "composite"]].round(1).to_string(index=False))
-    nxt = cpl[~cpl["id"].isin(assigned)].sort_values("composite", ascending=False).iloc[CPL_TOP_N]
-    print(f"   next in line: {nxt['name']} ({nxt['team']}) {nxt['composite']:.1f}")
 
 # ---- Elite mean values and gap index -------------------------------------------
 rows = []

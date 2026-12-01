@@ -84,10 +84,12 @@ PHRASE = {
 NATION = {
     "en": {"Rodri": "Spain", "Leandro Paredes": "Argentina", "Joshua Kimmich": "Germany", "Sander Berge": "Norway",
            "Granit Xhaka": "Switzerland", "Vitinha": "Portugal", "Ime Okon": "South Africa", "Pedri": "Spain",
-           "Stephen Eustaquio": "Canada", "Elliot Anderson": "England"},
+           "Stephen Eustaquio": "Canada", "Elliot Anderson": "England", "Declan Rice": "England", "Adrien Rabiot": "France",
+           "Enzo Fernández": "Argentina", "Bruno Guimarães": "Brazil"},
     "es": {"Rodri": "España", "Leandro Paredes": "Argentina", "Joshua Kimmich": "Alemania", "Sander Berge": "Noruega",
            "Granit Xhaka": "Suiza", "Vitinha": "Portugal", "Ime Okon": "Sudáfrica", "Pedri": "España",
-           "Stephen Eustaquio": "Canadá", "Elliot Anderson": "Inglaterra"},
+           "Stephen Eustaquio": "Canadá", "Elliot Anderson": "Inglaterra", "Declan Rice": "Inglaterra", "Adrien Rabiot": "Francia",
+           "Enzo Fernández": "Argentina", "Bruno Guimarães": "Brasil"},
 }
 
 

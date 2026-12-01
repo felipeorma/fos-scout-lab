@@ -406,3 +406,7 @@ body{font-family:'DM Sans',sans-serif;color:var(--ink);font-size:15px;line-heigh
 .s3n{position:absolute;left:56px;right:56px;top:566px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .s3n .tn p{font-size:15px;line-height:1.45}
 .s3n .tn h4{font-size:19px}
+.pl2 .trt{font-weight:700;color:#0b7a5c}
+.s6 .take p{font-size:12.8px;line-height:1.38}
+.s6 .take h4{font-size:15.5px;margin-bottom:4px}
+.s6 .note6{font-size:12px;line-height:1.35}

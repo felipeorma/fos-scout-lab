@@ -15,11 +15,11 @@ import pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, "data")
-TEAMS = ["Spain", "Portugal", "Argentina", "Germany", "Norway", "Switzerland", "Canada", "England"]
+TEAMS = ["Spain", "Portugal", "Switzerland", "Argentina", "England", "France", "Brazil"]
 # elite player (name in the SmrtStats pool) -> (surname as printed by FIFA, national team)
-ELITE = {"Rodri": ("rodri", "Spain"), "Leandro Paredes": ("paredes", "Argentina"), "Joshua Kimmich": ("kimmich", "Germany"),
-         "Sander Berge": ("berge", "Norway"), "Granit Xhaka": ("xhaka", "Switzerland"), "Vitinha": ("vitinha", "Portugal"),
-         "Pedri": ("pedri", "Spain"), "Stephen Eustaquio": ("eustaquio", "Canada"), "Elliot Anderson": ("anderson", "England")}
+ELITE = {"Rodri": ("rodri", "Spain"), "Vitinha": ("vitinha", "Portugal"), "Granit Xhaka": ("xhaka", "Switzerland"), "Leandro Paredes": ("paredes", "Argentina"),
+         "Elliot Anderson": ("anderson", "England"), "Declan Rice": ("rice", "England"), "Pedri": ("pedri", "Spain"), "Adrien Rabiot": ("rabiot", "France"),
+         "Enzo Fernández": ("fernandez", "Argentina"), "Bruno Guimarães": ("guimaraes", "Brazil")}
 QF_MATCHES = ["M14", "M38", "M66", "M84", "M93", "M98"]  # Spain: 3 group games, round of 32, round of 16, quarter-final
 
 

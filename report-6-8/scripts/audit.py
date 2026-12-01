@@ -15,7 +15,7 @@ import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import charts  # noqa: E402
 import i18n  # noqa: E402
-from spec import CAVALRY, CORNERS, ELITE_MIN_MINS, ELITE_N_EXTRA, EXCLUDE_ELITE, METRICS, SHOW_HOW_FAR_SLIDE, SHOW_SHAPE_SLIDE, WC  # noqa: E402
+from spec import ADD_TO_POOL, CAVALRY, CORNERS, METRICS, SHOW_HOW_FAR_SLIDE, SHOW_SHAPE_SLIDE, WC_ELITE  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, "data")
@@ -28,8 +28,9 @@ def flag(msg):
     print("  !!", msg)
 
 
-frames = {(c, r): pd.read_csv(os.path.join(D, f"{c}_pool{r}.csv")) for c in ("wc", "cpl") for r in (6, 8)}
-sc = {k: pd.read_csv(os.path.join(D, f"scored_{k[0]}_pool{k[1]}.csv")) for k in frames}
+# the pools used on the slides: raw pool + the players added to the role (spec.ADD_TO_POOL)
+sc = {(c, r): pd.read_csv(os.path.join(D, f"scored_{c}_pool{r}.csv")) for c in ("wc", "cpl") for r in (6, 8)}
+frames = sc
 
 # ---------------------------------------------------------------------------------------------
 print("A. ROW-LEVEL CHECKSUMS")
@@ -49,7 +50,7 @@ for (comp, role), df in frames.items():
         for col in ("pass_pct", "passes_into_duel_pct", "duels_pct", "aerial_pct", "poss_involved_pct"):
             if not 0 <= r[col] <= 100:
                 flag(f"{tag}: {col} out of range")
-        if r["mins"] < thr[comp] or r["mins"] > r["matches"] * 125:
+        if (r["mins"] < thr[comp] and r["id"] not in ADD_TO_POOL.get((comp, role), []) and r["id"] not in WC_ELITE.get(role, [])) or r["mins"] > r["matches"] * 125:
             flag(f"{tag}: minutes {r['mins']} / matches {r['matches']} inconsistent")
         n_rows += 1
 print(f"  {n_rows} rows: pass-count checksum, {n_ratio} ratio checks, ranges and thresholds")
@@ -83,7 +84,7 @@ for lang in ("es", "en"):
             if a != b:
                 flag(f"wheel_{k}_{lang}.svg is stale")
             n_ok += 1
-print(f"  {n_ok} wheels checked (20 players x 2 languages... shared players counted per slide)")
+print(f"  {n_ok} wheels checked (20 cards x 1 language per loop; shared players counted per slide)")
 
 # ---------------------------------------------------------------------------------------------
 print(f"\nC. PDF TEXT vs HTML ({LANG})")
@@ -100,7 +101,7 @@ if pages != 10 + int(SHOW_SHAPE_SLIDE) + int(SHOW_HOW_FAR_SLIDE) or only_pdf or 
     flag(f"PDF mismatch: pages={pages} {only_pdf} {only_html}")
 
 # ---------------------------------------------------------------------------------------------
-print("\nD. SENSITIVITY OF THE ELITE AND THE GAP INDEX")
+print("\nD. SENSITIVITY: the five elite players, leaving each one out in turn")
 
 
 def vals(df, role):
@@ -109,28 +110,6 @@ def vals(df, role):
         k = m["key"]
         out[f"v_{k}"] = out[k] / out["mins"] * 90 if m["kind"] == "per90" else out[k]
     return out
-
-
-def composite(df, role, drop=()):
-    n = len(df)
-    ps = []
-    for m in METRICS[role]:
-        if m["key"] in drop:
-            continue
-        x = -df[f"v_{m['key']}"] if m["invert"] else df[f"v_{m['key']}"]
-        ps.append((x.rank(method="average") - 0.5) / n * 100)
-    return pd.concat(ps, axis=1).mean(axis=1)
-
-
-def elite_ids(role, min_mins=ELITE_MIN_MINS, drop=(), pool_excl=(), n_extra=None):
-    pool = vals(frames[("wc", role)], role)
-    pool = pool[~pool["id"].isin(pool_excl)].copy()
-    pool["comp"] = composite(pool, role, drop)
-    anchor = WC["rodri"] if role == 6 else WC["vitinha"]
-    elig = pool[(pool["mins"] >= min_mins) & (~pool["id"].isin([WC["rodri"], WC["vitinha"], WC["lisandro"], *EXCLUDE_ELITE]))]
-    top = elig.sort_values("comp", ascending=False)
-    n_extra = n_extra or ELITE_N_EXTRA[role]
-    return [anchor] + list(top["id"].head(n_extra)), top
 
 
 def gap_table(role, ids):
@@ -155,65 +134,47 @@ def gap_table(role, ids):
 names = {}
 for r in (6, 8):
     names.update(frames[("wc", r)].set_index("id")["name"].to_dict())
-print("  Margin at the cut-off (composite, 400+ min, anchor and Lisandro excluded):")
-for role in (6, 8):
-    _, top = elite_ids(role)
-    nx = ELITE_N_EXTRA[role]
-    print(f"   role {role}: " + "; ".join(f"{i+1}. {r['name']} {r['comp']:.1f}" for i, (_, r) in enumerate(top.head(nx + 2).iterrows()))
-          + f"  -> margin after #{nx}: {top['comp'].iloc[nx-1] - top['comp'].iloc[nx]:.2f}")
-base = {r: elite_ids(r)[0] for r in (6, 8)}
+base = {r: list(WC_ELITE[r]) for r in (6, 8)}
 base_gap = {r: gap_table(r, base[r]) for r in (6, 8)}
-variants = {
-    "V0 only 3 others for the 6s (Rodri + 3)": dict(n_extra=3),
-    "V1 pool without Lisandro Martinez (6s)": dict(pool_excl=[WC["lisandro"]]),
-    "V2 composite without aerial duels % (6s)": dict(drop=["aerial_pct"]),
-    "V3 composite without ball losses": dict(drop=["losses"]),
-    "V4 elite needs 600+ min": dict(min_mins=600),
-    "V5 elite needs 270+ min": dict(min_mins=270),
-    "V6 composite without any % metric": dict(drop=["pass_pct", "duels_pct", "aerial_pct", "passes_into_duel_pct", "poss_involved_pct"]),
-}
 rows_e = {"baseline": base_gap}
-for vname, kw in variants.items():
+for pos in range(5):
+    vname = f"L{pos + 1} without the {pos + 1}th of each list"
     print(f"\n  {vname}")
     d = {}
     for role in (6, 8):
-        if "(6s)" in vname and role == 8 or "for the 6s" in vname and role == 8:
-            d[role] = base_gap[role]
-            continue
-        ids, _ = elite_ids(role, **kw)
+        ids = [i for n_, i in enumerate(base[role]) if n_ != pos]
         g = gap_table(role, ids)
         d[role] = g
-        added = [names[i] for i in ids if i not in base[role]]
-        removed = [names[i] for i in base[role] if i not in ids]
         dl = [f"{CAVALRY[k]['name'].split()[-1]} mean|Δ|={np.mean([abs(g[k][m['key']] - base_gap[role][k][m['key']]) for m in METRICS[role]]):.1f}pp" for k in g]
-        print(f"   role {role}: +{added or '-'} / -{removed or '-'} | " + "; ".join(dl))
+        print(f"   role {role}: -{names[base[role][pos]]} | " + "; ".join(dl))
     rows_e[vname] = d
 
 # ---------------------------------------------------------------------------------------------
-print("\nE. DO THE SLIDE-8 CONCLUSIONS SURVIVE (direction)?")
+print("\nE. DO THE SLIDE-10 CONCLUSIONS SURVIVE (direction)?")
 CORNER_OF = {r: {m["key"]: m["corner"] for m in METRICS[r]} for r in (6, 8)}
 
 
 def claims(g6, g8):
     k, b, c, p = g6["kobza"], g6["baldisimo"], g8["camargo"], g8["paton"]
     out = {}
-    out["Technical: 6s interceptions >=90% (like the elite), forward & box passes <100%; CPL-best 6s clearly above both"] = (
-        min(k["interceptions"], b["interceptions"]) >= 90 and max(k["prog_passes"], b["prog_passes"], k["passes_into_box"], b["passes_into_box"]) < 100
-        and k["top_prog_passes"] > max(k["prog_passes"], b["prog_passes"]) + 20 and k["top_passes_into_box"] > max(k["passes_into_box"], b["passes_into_box"]) + 20)
-    out["Technical: 8s receive more forward (>100%) but make fewer passes into the box (<100%)"] = (
-        min(c["prog_received"], p["prog_received"]) > 100 and max(c["passes_into_box"], p["passes_into_box"]) < 100)
-    out["Physical: recoveries >=85% for all four; 8s final-third recoveries <100% (and CPL-best 8s too)"] = (
-        min(k["recoveries"], b["recoveries"], c["recoveries"], p["recoveries"]) >= 85
-        and max(c["ft_recoveries"], p["ft_recoveries"], c["top_ft_recoveries"]) < 100)
-    out["Mental: ball losses <100% for all four; passing under pressure 6s >=90%, 8s <100%"] = (
-        max(k["losses"], b["losses"], c["losses"], p["losses"]) < 100
-        and min(k["passes_into_duel_pct"], b["passes_into_duel_pct"]) >= 90 and max(c["passes_into_duel_pct"], p["passes_into_duel_pct"]) < 100)
+    out["Technical: 6s interceptions >=90%, forward passes <80%, Kobza box passes <60%; the other three CPL 6s below 80% on both"] = (
+        min(k["interceptions"], b["interceptions"]) >= 90 and max(k["prog_passes"], b["prog_passes"]) < 80 and k["passes_into_box"] < 60
+        and max(k["top_prog_passes"], k["top_passes_into_box"]) < 80)
+    out["Technical: 8s receive more forward (Camargo >100%), forward passes >=80%, passes into the box <90%"] = (
+        c["prog_received"] > 100 and min(c["prog_passes"], p["prog_passes"]) >= 80 and max(c["passes_into_box"], p["passes_into_box"]) < 90)
+    out["Physical: recoveries and duels >=80% for all four; Camargo final-third recoveries <40%, Paton >=80% and the other three 8s >=70%"] = (
+        min(k["recoveries"], b["recoveries"], c["recoveries"], p["recoveries"], k["duels_pct"], b["duels_pct"], c["duels_pct"], p["duels_pct"]) >= 80
+        and c["ft_recoveries"] < 40 and p["ft_recoveries"] >= 80 and c["top_ft_recoveries"] >= 70)
+    out["Mental: passing under pressure >=85% for all four; Kobza ball losses >=95%, Baldisimo and Camargo <80%"] = (
+        min(k["passes_into_duel_pct"], b["passes_into_duel_pct"], c["passes_into_duel_pct"], p["passes_into_duel_pct"]) >= 85
+        and k["losses"] >= 95 and max(b["losses"], c["losses"]) < 80)
+    out["Connection: involved in fewer team moves (<90%) for all four"] = max(k["poss_involved_pct"], b["poss_involved_pct"], c["poss_involved_pct"], p["poss_involved_pct"]) < 90
     n_soc = 0
     for role, gg in ((6, g6), (8, g8)):
         for key, g in gg.items():
             means = {cn: np.mean([v for m, v in g.items() if not m.startswith("top_") and CORNER_OF[role][m] == cn]) for cn in CORNERS}
             n_soc += min(means, key=means.get) == "social"
-    out["Social: widest gap corner for at least 3 of 4 players"] = n_soc >= 3
+    out["Connection: widest-gap corner for at least 3 of 4 players"] = n_soc >= 3
     return out
 
 
@@ -224,7 +185,7 @@ fails = [(lab, v) for lab in next(iter(allc.values())) for v in allc if not allc
 print(f"  conclusions x scenarios failing: {len(fails)} {fails or ''}")
 
 print("  detail, gap index (% of elite average) per scenario:")
-print("   scenario   6s: int K/B  fwd K/B  box K/B | CPL-top fwd/box | 8s: recv C/P  box C/P  ftrec C/P/top | losses K/B/C/P | press K/B/C/P")
+print("   scenario   6s: int K/B  fwd K/B  box K/B | other CPL 6s fwd/box | 8s: recv C/P  box C/P  ftrec C/P/others | losses K/B/C/P | press K/B/C/P")
 for v, d in rows_e.items():
     k, b, c, p_ = d[6]["kobza"], d[6]["baldisimo"], d[8]["camargo"], d[8]["paton"]
     f2_ = lambda a, b_: f"{a:4.0f}/{b_:<4.0f}"  # noqa: E731
