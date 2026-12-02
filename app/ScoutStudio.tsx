@@ -63,7 +63,7 @@ import { formatPlayerPositions, selectedCohortPosition } from "@/lib/positions";
 import { removePlayerImageBackground } from "@/lib/playerImageBackground";
 import { avisoSkillcorner, textoDeAvisoSkillcorner } from "@/lib/avisoSkillcorner";
 import { fetchAiSummary, type AiMetricFact, type AiPlayerFacts, fetchOptaLeagueMeta, fetchSkillcornerCompetitions, fetchSkillcornerDataset, fetchSourcesStatus, fetchStatsbombCompetitions, fetchStatsbombDataset, fetchTransfermarktProfile, temporadasUtiles, type ApiCompetition, type SourcesStatus } from "@/lib/remoteData";
-import { reportExportBaseName } from "@/lib/reportExportName";
+import { nombreDelPdf, reportExportBaseName } from "@/lib/reportExportName";
 import { MINUTOS_FIABLES, margenDelIndice } from "@/lib/fiabilidad";
 import { alFallarElGuardado, guardarConImagenes, leerConImagenes, migrarImagenesViejas, precargarImagenes } from "@/lib/almacen";
 import { MomentoDeImpresion, ocultarComoAlImprimir } from "./medidaDeImpresion";
@@ -373,6 +373,8 @@ export default function ScoutStudio() {
   const [assetSourceStatus, setAssetSourceStatus] = useState("");
   const reportInputRef = useRef<HTMLInputElement>(null);
   const printFileNameRef = useRef("");
+  /** A quién se compara en Similitud: entra en el nombre del PDF. */
+  const [comparableDeSimilitud, setComparableDeSimilitud] = useState<string | null>(null);
   /** Cada cruce de la base toma un turno; el que llega tarde no pisa al siguiente. */
   const turnoDelCruce = useRef(0);
 
@@ -1275,11 +1277,16 @@ export default function ScoutStudio() {
   function startPrint() {
     const imprimibles = printPages.filter((page) => !paginasVacias.includes(page));
     if (!imprimibles.length) return;
-    const soloSeguimiento = imprimibles.length === 1 && imprimibles[0] === SEGUIMIENTO_PAGE;
-    printFileNameRef.current = reportExportBaseName({
-      recipient: recipientName,
-      player: soloSeguimiento ? t("Seguimiento") : report?.player ?? "",
-      position: soloSeguimiento ? "" : formatPlayerPositions(report?.position || profile.position || ""),
+    // El nombre del PDF dice qué lleva: la fecha, el jugador (club, nombre y
+    // la posición del conjunto de métricas) y las páginas en su orden, con el
+    // comparable de Similitud. Sin páginas del jugador, solo fecha y páginas.
+    const enOrden = paginasParaImprimir.filter(({ page }) => imprimibles.includes(page));
+    printFileNameRef.current = nombreDelPdf({
+      paginas: enOrden.map(({ page, title }) => (page === SIMILARITY_PAGE && comparableDeSimilitud ? tf("Similitud vs {p}", { p: comparableDeSimilitud }) : title)),
+      delJugador: enOrden.some(({ page }) => [CARD_PAGE, SIMILARITY_PAGE, SNAPSHOT_PAGE, RUNS_PAGE].includes(page)),
+      club: temporadaDeReferencia?.equipo || report?.team,
+      jugador: report?.player,
+      posicion: report ? selectedCohortPosition(report.cohort, report.position) : "",
     });
     setPrintLayoutError("");
     setPrintDialogOpen(false);
@@ -2911,6 +2918,7 @@ export default function ScoutStudio() {
                   aiControlsHidden={aiControlsHidden}
                   fuerzaDe={fuerzaDeClubes.fuerzaDe}
                   catalogoSb={catalogoSb}
+                  onComparable={setComparableDeSimilitud}
                   procedenciaPorFila={origenes}
                   feedOpta={feedOpta}
                   medirEnSuLiga={medirContra === "liga"}

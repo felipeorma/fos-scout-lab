@@ -63,3 +63,18 @@ test("aplica fallbacks legibles a valores vacíos", () => {
     "Club destinatario Jugador Posición 2026-11-05 Felipe Ormazabal",
   );
 });
+
+test("el nombre del PDF dice el jugador, su posición del conjunto de métricas y las páginas que salen", async () => {
+  const { nombreDelPdf } = await import("../lib/reportExportName.ts");
+  const fecha = new Date(2026, 11, 1);
+  assert.equal(nombreDelPdf({ fecha, delJugador: true, club: "Cavalry FC", jugador: "Adam Pearlman", posicion: "Fullback", paginas: ["Ficha y radar"] }),
+    "2026-12-01 Cavalry FC Adam Pearlman Fullback - Ficha y radar");
+  assert.equal(nombreDelPdf({ fecha, delJugador: true, club: "Cavalry FC", jugador: "Adam Pearlman", posicion: "Fullback",
+    paginas: ["Ficha y radar", "Similitud vs Ilounga Pata", "Ficha ampliada"] }),
+    "2026-12-01 Cavalry FC Adam Pearlman Fullback - Ficha y radar + Similitud vs Ilounga Pata + Ficha ampliada");
+  // Sin páginas del jugador, solo la fecha y lo que sale.
+  assert.equal(nombreDelPdf({ fecha, delJugador: false, club: "Cavalry FC", jugador: "Adam Pearlman", paginas: ["Ranking", "Seguimiento"] }),
+    "2026-12-01 - Ranking + Seguimiento");
+  // Lo que no puede ir en un nombre de archivo se limpia.
+  assert.equal(nombreDelPdf({ fecha, delJugador: true, club: "A/B", jugador: "C: D", posicion: "", paginas: ["X"] }), "2026-12-01 A B C D - X");
+});

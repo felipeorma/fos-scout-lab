@@ -304,8 +304,8 @@ body[data-retrato="neon"] .duel-header-photo .duel-header-glow { display: none; 
    dibujaba esas rectas. Se funde la parte de abajo con el fondo, foto y
    contorno a la vez (la máscara va después del filtro). */
 .jordhy-report .dossier-player-image, .snap-retrato .snap-retrato-foto, .duel-header-photo .comparison-player-image {
-  -webkit-mask-image: linear-gradient(to top, transparent 0, #000 16%);
-  mask-image: linear-gradient(to top, transparent 0, #000 16%);
+  -webkit-mask-image: linear-gradient(to top, transparent 0, #000 7%);
+  mask-image: linear-gradient(to top, transparent 0, #000 7%);
 }
 
 
@@ -362,3 +362,56 @@ body[data-retrato="cristal"] :is(.jordhy-report .shirt-number, .snap-retrato .sn
 .jordhy-report .dossier-season-strip:not(.dossier-season-previa) { min-height: 88px; }
 .jordhy-report .dossier-season-strip:not(.dossier-season-previa) .dossier-stat strong { font-size: 20px; }
 .jordhy-report .dossier-stat:is(.goals, .assists) strong, .jordhy-report[data-oscuro] .dossier-stat:is(.goals, .assists) strong { color: var(--report-ink); }
+
+/* Los textos dentro de los gráficos SVG se miden en unidades del dibujo, no
+   en píxeles de pantalla: un viewBox de 100 de ancho en una tarjeta de 400 px
+   multiplica cada unidad por cuatro. La subida general a 11 px (capa-01, «la
+   interfaz desde 11 px») los dejó cuatro veces más grandes y montados unos
+   sobre otros en la Ficha ampliada, el Once ideal y el balón parado. Aquí
+   vuelven a su medida: la que se ve en pantalla ya es legible.
+   tests/textos-svg.test.mjs vigila que no se vuelvan a subir. */
+.once-nombre { font-size: 7px; }
+.once-club { font-size: 5.5px; }
+.once-sigla-vacia { font-size: 7px; }
+.once-sin { font-size: 5.5px; }
+.app-shell[data-tema] .snap-celda-texto { font-size: 3.2px; }
+.snap-puesto-pct { font-size: 2.9px; }
+.app-shell[data-tema] .snap-puesto-codigo { font-size: 2.7px; }
+.app-shell[data-tema] .snap-cuna-z { font-size: 9.5px; }
+.app-shell[data-tema] .snap-eje-texto { font-size: 9px; }
+.app-shell[data-tema] .snap-eje-titulo { font-size: 10px; }
+.snap-zona-pct { font-size: 3.4px; }
+.app-shell[data-tema] .snap-roles-fase { font-size: 6.2px; }
+.app-shell[data-tema] .snap-roles-p { font-size: 5.6px; }
+.app-shell[data-tema] .snap-roles-nombre { font-size: 5.2px; }
+.app-shell[data-tema] .snap-roles-parte { font-size: 4.6px; }
+.app-shell[data-tema] .choque-cifra { font-size: 5.6px; }
+.app-shell[data-tema] .area-parado-pct { font-size: 3.2px; }
+.app-shell[data-tema] .area-parado-zona { font-size: 2.8px; }
+
+
+/* Ficha ampliada: la tarjeta del jugador como la de Ficha y radar, en
+   columna (la columna mide lo mismo que el recuadro de la ficha). Antes iba
+   retrato e información lado a lado en 270 px y, con la letra a 11 px, los
+   datos se cortaban («CONTRA…») y las etiquetas de la franja se pisaban. */
+.app-shell[data-tema] .snap-ficha, .app-shell[data-tema] .snap-hoja-unica .snap-ficha { grid-template-columns: minmax(0, 1fr); }
+.snap-retrato { --rt-k: .8; }
+.snap-ficha > .snap-retrato { min-height: 236px; border-top-right-radius: inherit; }
+.snap-hoja-unica .snap-ficha > .snap-retrato { min-height: 200px; }
+.snap-retrato .snap-retrato-foto { width: 80%; max-height: 214px; }
+.snap-hoja-unica .snap-retrato .snap-retrato-foto { max-height: 180px; }
+.snap-retrato-info { padding: 14px 16px 12px; gap: 8px; }
+.app-shell[data-tema] .snap-retrato-info h3, .app-shell[data-tema] .snap-hoja-unica .snap-retrato-info h3 { font-size: 24px; line-height: 1.02; }
+.snap-retrato-indice { display: flex; align-items: center; gap: 12px; margin-top: 2px; padding-top: 10px; border-top: 1px solid var(--line); }
+.snap-retrato-indice .snap-retrato-anillo { flex: none; width: 64px; height: 64px; }
+.snap-retrato-indice .snap-retrato-anillo b { font-size: 21px; }
+.snap-retrato-indice .snap-retrato-anillo span { display: block; color: var(--muted); font-size: 8px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.snap-retrato-indice p { min-width: 0; margin: 0; display: grid; gap: 2px; }
+.snap-retrato-indice p b { color: var(--ink); font-size: 12.5px; font-weight: 700; }
+.snap-retrato-indice p span { color: var(--muted); font-size: 11px; line-height: 1.35; }
+.snap-retrato-info dl, .snap-hoja-unica .snap-retrato-info dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+.snap-retrato-info dt, .snap-hoja-unica .snap-retrato-info dt { letter-spacing: .06em; white-space: normal; }
+.snap-retrato-info dd { overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+.snap-retrato-franja { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.snap-retrato-franja span { letter-spacing: .02em; text-transform: none; }
+.snap-retrato-franja > div:is(.goles, .asistencias) b { color: var(--ink); }

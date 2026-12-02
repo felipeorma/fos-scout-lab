@@ -563,11 +563,11 @@ export function PiezaFicha({ pieza, datos, opcion, onOpcion }: {
   switch (pieza) {
     case "ficha": {
       /*
-       * La misma tarjeta que Ficha y radar, en pequeño: retrato grafito con
-       * el brillo del club, escudo arriba a la izquierda y dorsal arriba a la
-       * derecha (los dos con el borde blanco de la foto), la foto recortada,
-       * y al lado la liga, el nombre, la posición y los datos; debajo, la
-       * franja de la temporada con el índice.
+       * La misma tarjeta que Ficha y radar, en columna: arriba el recuadro
+       * del jugador con el estilo elegido (escudo a la izquierda, dorsal a la
+       * derecha, la foto recortada), debajo la liga, el nombre, la posición,
+       * el índice como cifra protagonista y solo los datos que hay; al pie, la
+       * franja de la temporada en un solo color.
        */
       const dorsal = eventos?.dorsal || perfilTm?.number || "";
       const iniciales = jugador.split(/\s+/).map((p) => p[0]).slice(0, 2).join("");
@@ -578,7 +578,15 @@ export function PiezaFicha({ pieza, datos, opcion, onOpcion }: {
         return Number.isFinite(valor) && rows[indice]?.[columna] !== "" ? valor : respaldo;
       };
       const minutosTemporada = deLaTemporada("Minutes played", informe.minutes);
-      const dato = (valor: unknown) => (valor === undefined || valor === null || valor === "" || valor === "—" ? "—" : String(valor));
+      const dato = (valor: unknown) => (valor === undefined || valor === null || valor === "" || valor === "—" ? "" : String(valor));
+      const camposConDato = [
+        { clave: "edad", etiqueta: t("Edad"), valor: dato(perfilTm?.age || informe.age) },
+        { clave: "altura", etiqueta: t("Altura"), valor: dato(perfilTm?.height) },
+        { clave: "pie", etiqueta: t("Pie"), valor: dato(perfilTm?.foot || informe.foot) },
+        { clave: "contrato", etiqueta: t("Contrato"), valor: dato(perfilTm?.contract || informe.contract) },
+        { clave: "valor", etiqueta: t("Valor"), valor: dato(perfilTm?.marketValue) },
+        { clave: "temporada", etiqueta: contexto.temporadasDelPeriodo?.includes("+") ? t("Temporadas") : t("Temporada"), valor: dato(contexto.temporadasDelPeriodo || fuente?.temporada) },
+      ].filter((d) => d.valor);
       return <div className="snap-ficha">
         <div className="snap-retrato">
           <span className="snap-retrato-brillo" aria-hidden="true" />
@@ -601,21 +609,19 @@ export function PiezaFicha({ pieza, datos, opcion, onOpcion }: {
           </div>
           <h3>{jugador}</h3>
           <div className="snap-retrato-identidad"><b>{informe.position || "—"}</b><span>{perfilTm?.citizenship || informe.passport || ""}</span></div>
-          <dl>
-            <div><dt>{t("Edad")}</dt><dd>{dato(perfilTm?.age || informe.age)}</dd></div>
-            <div><dt>{t("Altura")}</dt><dd>{dato(perfilTm?.height)}</dd></div>
-            <div><dt>{t("Pie")}</dt><dd>{dato(perfilTm?.foot || informe.foot)}</dd></div>
-            <div><dt>{t("Contrato")}</dt><dd>{dato(perfilTm?.contract || informe.contract)}</dd></div>
-            <div><dt>{t("Valor")}</dt><dd>{dato(perfilTm?.marketValue)}</dd></div>
-            <div><dt>{contexto.temporadasDelPeriodo?.includes("+") ? t("Temporadas") : t("Temporada")}</dt><dd>{dato(contexto.temporadasDelPeriodo || fuente?.temporada)}</dd></div>
-          </dl>
+          <div className="snap-retrato-indice">
+            <div className="snap-retrato-anillo" style={{ "--score": `${informe.score * 3.6}deg` } as CSSProperties}><b>{informe.score}</b><span>{t("Índice")}</span></div>
+            <p><b>{t("Percentil medio")}</b><span>{conGrupo}</span></p>
+          </div>
+          {camposConDato.length > 0 && <dl>
+            {camposConDato.map((d) => <div key={d.clave}><dt>{d.etiqueta}</dt><dd>{d.valor}</dd></div>)}
+          </dl>}
         </div>
         <div className="snap-retrato-franja">
           <div><b>{num(deLaTemporada("Matches played", informe.matches))}</b><span>{t("Partidos")}</span></div>
           <div><b>{num(minutosTemporada)}</b><span>{t("Minutos")}</span></div>
           <div className="goles"><b>{num(deLaTemporada("Goals", informe.goals))}</b><span>{t("Goles")}</span></div>
           <div className="asistencias"><b>{num(deLaTemporada("Assists", informe.assists))}</b><span>{t("Asist.")}</span></div>
-          <div className="snap-retrato-anillo" style={{ "--score": `${informe.score * 3.6}deg` } as CSSProperties}><b>{informe.score}</b><span>{t("Índice")}</span></div>
         </div>
       </div>;
     }

@@ -120,6 +120,8 @@ type SimilarityStudioProps = {
   fuerzaDe?: BuscadorDeFuerza | null;
   /** El catálogo de StatsBomb: para pedir la forma reciente de los dos. */
   catalogoSb?: ApiCompetition[];
+  /** A quién se compara ahora (null sin comparable): para el nombre del PDF. */
+  onComparable?: (nombre: string | null) => void;
 };
 
 const CLAVE_ESTILO_RADAR = "fos-similitud-estilo-radar-v1";
@@ -188,7 +190,7 @@ function blobToDataUrl(blob: Blob) {
   });
 }
 
-export function SimilarityStudio({ rows, selectedIndex, sourceName, lang = "es", aiControlsHidden = false, metricLabels = null, minimumMinutes: minutosBase, onMinimumMinutes, reportCohort = "AUTO", procedenciaPorFila = null, feedOpta = null, conEncaje = false, medirEnSuLiga = false, theme, targetProfile, recipientName, recipientLogoUrl, onTargetProfileChange, onRecipientNameChange, onRecipientLogoChange, onOpenReports, periodo = null, periodoPendiente = false, aniosDelPeriodo = null, preguntaDelObjetivo = null, temporadasDelObjetivoEnLaHoja = "", basesActivas = SIN_BASES, procedencias = [], catalogoParaCargar = [], cargando = false, onCargarCompeticion, onCargarParaElObjetivo, fuerzaDe = null, catalogoSb = SIN_CATALOGO }: SimilarityStudioProps) {
+export function SimilarityStudio({ rows, selectedIndex, sourceName, lang = "es", aiControlsHidden = false, metricLabels = null, minimumMinutes: minutosBase, onMinimumMinutes, reportCohort = "AUTO", procedenciaPorFila = null, feedOpta = null, conEncaje = false, medirEnSuLiga = false, theme, targetProfile, recipientName, recipientLogoUrl, onTargetProfileChange, onRecipientNameChange, onRecipientLogoChange, onOpenReports, periodo = null, periodoPendiente = false, aniosDelPeriodo = null, preguntaDelObjetivo = null, temporadasDelObjetivoEnLaHoja = "", basesActivas = SIN_BASES, procedencias = [], catalogoParaCargar = [], cargando = false, onCargarCompeticion, onCargarParaElObjetivo, fuerzaDe = null, catalogoSb = SIN_CATALOGO, onComparable }: SimilarityStudioProps) {
   /** Si una competición del catálogo ya está cargada (no está entre las que faltan). */
   const estaCargada = (competicion: ApiCompetition) => !catalogoParaCargar.some((c) => c.competition_id === competicion.competition_id && c.season_id === competicion.season_id);
   /*
@@ -571,6 +573,8 @@ export function SimilarityStudio({ rows, selectedIndex, sourceName, lang = "es",
   /** Si se pidieron otras temporadas y todavía no están, o con ellas no llega (minutos, métricas). */
   const estadoDelComparable = !comparableConOtrasTemporadas ? "" : !cruceDelComparable ? "calculando" : comparableEnSuPeriodo ? "" : "no-llega";
   const selectedCandidate = comparableEnSuPeriodo ?? candidatoDelRanking;
+  const nombreDelComparable = selectedCandidate?.name ?? null;
+  useEffect(() => { onComparable?.(nombreDelComparable); }, [nombreDelComparable, onComparable]);
 
   /*
    * La fuerza de su club y su forma reciente, para leer el parecido con

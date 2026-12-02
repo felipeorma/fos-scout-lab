@@ -1719,6 +1719,7 @@ const EN: Record<string, string> = {
   "Jugó sobre todo de {p}, fuera de su grupo en la ficha: se le sigue midiendo contra los {c}.": "Mostly played as {p}, outside their group on the card: still measured against {c}.",
   "Buscar jugador ({a} o /)": "Search player ({a} or /)",
   "Bajan 10+": "Down 10+",
+  "Similitud vs {p}": "Similarity vs {p}",
   "Percentil medio frente a {n} {c}": "Average percentile against {n} {c}",
   "Ajustado por club: {i}": "Club-adjusted: {i}",
   "Últimos {n} partidos: igual": "Last {n} matches: level",

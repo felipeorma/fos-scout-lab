@@ -55,3 +55,29 @@ export function reportExportBaseName({
 
   return parts.join(" ");
 }
+
+export type NombreDelPdfOpciones = {
+  /** Las páginas que salen, en su orden y ya con su nombre ("Ficha y radar", "Similitud vs Ilounga Pata"…). */
+  paginas: string[];
+  /** Si alguna de esas páginas es del jugador (ficha, similitud, ficha ampliada, carreras). */
+  delJugador: boolean;
+  club?: unknown;
+  jugador?: unknown;
+  /** La posición del conjunto de métricas con que se le mide ("Fullback"). */
+  posicion?: unknown;
+  fecha?: Date;
+};
+
+/**
+ * El nombre del PDF del diálogo de imprimir: dice qué es sin abrirlo.
+ * Con páginas del jugador, "2026-12-01 Cavalry FC Adam Pearlman Fullback -
+ * Ficha y radar + Similitud vs Ilounga Pata"; sin ellas (Ranking, Estilo de
+ * juego, Seguimiento), solo la fecha y las páginas.
+ */
+export function nombreDelPdf({ paginas, delJugador, club, jugador, posicion, fecha = new Date() }: NombreDelPdfOpciones) {
+  const limpia = (valor: unknown) => cleanExportPart(valor, "");
+  const quien = delJugador ? [limpia(club), limpia(jugador), limpia(primaryExportPosition(posicion) === "Posición" ? "" : primaryExportPosition(posicion))] : [];
+  const cabeza = [localExportDate(fecha), ...quien].filter(Boolean).join(" ");
+  const cola = paginas.map(limpia).filter(Boolean).join(" + ");
+  return cola ? `${cabeza} - ${cola}` : cabeza;
+}
