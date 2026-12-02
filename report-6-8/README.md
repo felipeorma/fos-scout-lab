@@ -19,6 +19,7 @@ git-ignored on purpose: the repo is public and the data is licensed.
 5. `REPORT_LANG=es node scripts/render.cjs`       -> PDF + `png_es/slide_N.png`
 6. `REPORT_LANG=es python3 -I scripts/qa.py`      -> every figure in the text vs the CSVs
 7. `REPORT_LANG=es python3 -I scripts/audit.py`   -> checksums, wheels, PDF text, sensitivity, robustness
+8. `REPORT_LANG=es python3 -I scripts/audit_brief.py` -> the report against the coach's request (lists, traits, cover, removed players, pages 6-10); names typed from his message
 
 ## Assets
 - Logos: `assets/logos/<name>.png` (api-football). Key goes in `API_FOOTBALL_KEY`, never in files.

@@ -464,7 +464,7 @@ def slide_teams(num):
     body = ('<div class="content tbody">'
             + panel(X("World Cup 2026 · the elite players' national teams", "Mundial 2026 · las selecciones de los jugadores de élite"),
                     X(f"{f0(wc['matches'].min(), S)} to {f0(wc['matches'].max(), S)} matches per team", f"de {f0(wc['matches'].min(), S)} a {f0(wc['matches'].max(), S)} partidos por selección"), WC_TEAMS, WC_TEAM_PLAYERS, "")
-            + panel(X("CPL 2026 · the clubs of the compared players", "CPL 2026 · los clubes de los jugadores comparados"),
+            + panel(X("CPL 2026 · the 8 clubs (compared players named under each)", "CPL 2026 · los 8 clubes (con los jugadores comparados)"),
                     X("28 to 31 matches per club, playoffs included", "de 28 a 31 partidos por club, con playoffs"), CPL_TEAMS, CPL_TEAM_PLAYERS, "Cavalry FC")
             + f'</div><div class="tnotes">{notes}</div><div class="tlimit">{limit}</div>')
     ftr = X("Source: SmrtStats / StatsConnect, team statistics (event data). Possession and possession length are the average of the per-match values. Built-up attacks = share of attacks the provider labels positional. "
@@ -472,8 +472,8 @@ def slide_teams(num):
             "Fuente: SmrtStats / StatsConnect, estadísticas de equipo (datos de eventos). La posesión y la duración de la posesión son el promedio de los valores por partido. Ataque elaborado = proporción de ataques que el proveedor etiqueta como posicionales. "
             "Robos en campo rival = recuperaciones en el último tercio. Las selecciones jugaron de 5 a 8 partidos y los clubes de la CPL de 28 a 31, así que las cifras del Mundial varían más de un partido a otro.")
     return frame(num, X("How the teams play", "Cómo juegan los equipos"), body, "s7team", ftr=ftr,
-                 sub='<div class="sub">' + X("Style of the national team of each elite player and of the club of each compared CPL player",
-                                             "Estilo de la selección de cada jugador de élite y del club de cada jugador comparado de la CPL") + "</div>")
+                 sub='<div class="sub">' + X("Style of the national team of each elite player and of the 8 CPL clubs (Pacific and Inter Toronto have no player in the comparison)",
+                                             "Estilo de la selección de cada jugador de élite y de los 8 clubes de la CPL (Pacific e Inter Toronto no tienen jugadores en la comparación)") + "</div>")
 
 
 
