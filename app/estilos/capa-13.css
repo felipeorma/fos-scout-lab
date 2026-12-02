@@ -272,3 +272,17 @@ body[data-retrato="neon"] .duel-header-photo .duel-header-glow { display: none; 
 .ap-retrato-muestra.marco { background: repeating-linear-gradient(0deg, #ffffff0d 0 1px, transparent 1px 12px), repeating-linear-gradient(90deg, #ffffff0d 0 1px, transparent 1px 12px), #12141a; box-shadow: inset 0 0 0 1px #14141a, inset 0 0 0 3px #1df0c050; } .ap-retrato-muestra.marco b { color: #fff; font-size: 20px; top: 8px; bottom: auto; border-left: 2px solid #1df0c0; padding-left: 4px; }
 .ap-retrato-muestra.cristal { background: radial-gradient(circle at 25% 25%, #e8652e99, transparent 50%), radial-gradient(circle at 80% 80%, #f5c45188, transparent 50%), #14141a; box-shadow: inset 0 0 0 5px #ffffff14, inset 0 0 0 5.75px #ffffff30; } .ap-retrato-muestra.cristal b { color: #ffffff33; }
 .ap-retrato-muestra.neon { background: radial-gradient(60% 50% at 50% 35%, #1df0c055, transparent 70%), repeating-linear-gradient(90deg, #1df0c040 0 1px, transparent 1px 12px) bottom/100% 40% no-repeat, #06070b; } .ap-retrato-muestra.neon b { color: transparent; -webkit-text-stroke: 1px #1df0c0; font-size: 22px; top: 8px; bottom: auto; text-shadow: 0 0 8px #1df0c0; } .ap-retrato-muestra.neon u { background: #ffffff18; box-shadow: 0 0 10px #1df0c0aa; }
+
+/* Las pestañas Últimos 3 / 5 / 10 van dentro de la hoja, que redefine --ink
+   con el tinte del informe (blanco en Night): con el tema claro de la app el
+   botón elegido quedaba blanco sobre blanco. Aquí se pintan con los colores
+   de la hoja, sea cual sea el tema de la app. */
+.app-shell .forma-hoja .forma-ventanas.rank-tabs { background: color-mix(in srgb, var(--report-ink) 8%, transparent); }
+.app-shell .forma-hoja .forma-ventanas.rank-tabs > button { color: var(--report-muted); }
+.app-shell .forma-hoja .forma-ventanas.rank-tabs > button:hover { color: var(--report-ink); }
+.app-shell .forma-hoja .forma-ventanas.rank-tabs > button.on {
+  color: var(--report-ink);
+  background: color-mix(in srgb, var(--report-ink) 16%, var(--report-paper));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--report-ink) 22%, transparent);
+}
+.app-shell .forma-hoja .forma-ventanas.rank-tabs > button:focus-visible { outline: 2px solid var(--report-accent); outline-offset: 1px; }
