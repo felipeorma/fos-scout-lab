@@ -291,7 +291,11 @@ body[data-retrato="neon"] .duel-header-photo .duel-header-glow { display: none; 
 /* Ficha: avisos de la cabecera y la fuerza del club alineada con el resto. */
 .jordhy-report .identity-line .identity-tm { color: var(--report-muted); font-size: 10px; font-weight: 500; }
 .jordhy-report .dossier-meta-grid .dossier-meta-lugar b { display: -webkit-box; overflow: hidden; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.3; }
-.jordhy-report .dossier-contrato-aviso, .jordhy-report .dossier-stat-aviso { display: block; margin-top: 3px; color: var(--report-accent); font-size: 9px; font-style: normal; font-weight: 700; letter-spacing: .02em; line-height: 1.25; }
+.jordhy-report { --report-aviso: #f5a524; }
+.jordhy-report:not([data-oscuro]) { --report-aviso: #a15c00; }
+.jordhy-report .dossier-contrato-aviso, .jordhy-report .dossier-stat-aviso { display: flex; align-items: center; gap: 4px; margin-top: 4px; color: var(--report-aviso); font-size: 9px; font-style: normal; font-weight: 700; letter-spacing: .02em; line-height: 1.25; }
+.jordhy-report .dossier-stat-aviso { justify-content: center; }
+.jordhy-report :is(.dossier-contrato-aviso, .dossier-stat-aviso)::before { content: "!"; display: inline-grid; flex: none; place-items: center; width: 11px; height: 11px; border-radius: 50%; background: var(--report-aviso); color: var(--report-paper); font-size: 8px; font-weight: 900; line-height: 1; }
 .jordhy-report .dossier-stat-aviso { text-transform: none; }
 .jordhy-report > .dossier-club { margin: 0; padding: 8px 22px; border-top: 1px solid var(--report-line); color: color-mix(in srgb, var(--report-ink) 62%, transparent); font-size: 10.5px; line-height: 1.45; }
 
@@ -336,3 +340,25 @@ body[data-retrato="cristal"] :is(.jordhy-report .shirt-number, .snap-retrato .sn
   color: rgba(255,255,255,.9); -webkit-text-stroke: .75px rgba(255,255,255,.55);
   font-size: calc(48px * var(--rt-k)); line-height: 1; text-shadow: 0 2px 12px rgba(0,0,0,.35); filter: none; opacity: 1;
 }
+
+
+/* Ficha: el índice es la cifra protagonista, junto al nombre (el anillo sale
+   de la franja); al lado, el ajustado por club y la tendencia de sus últimos
+   partidos. La franja de partidos, minutos y goles pasa a segundo plano, en
+   un solo color: el rojo es la marca, y los avisos van en ámbar. */
+.jordhy-report .dossier-info { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; align-content: start; }
+.jordhy-report .dossier-info > * { grid-column: 1 / -1; }
+.jordhy-report .dossier-info > h2 { grid-column: 1; align-self: end; }
+.jordhy-report .dossier-indice { grid-column: 2; grid-row: 2; align-self: end; display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+.jordhy-report .dossier-indice .score-ring { display: flex; flex: none; width: 78px; height: 78px; }
+.jordhy-report .dossier-indice .score-ring b { font-size: 27px; }
+.jordhy-report .dossier-indice .score-ring span { font-size: 7px; }
+.jordhy-report .dossier-indice-texto { display: grid; gap: 3px; max-width: 180px; }
+.jordhy-report .dossier-indice-texto b { color: var(--report-ink); font-size: 11px; font-weight: 600; line-height: 1.3; }
+.jordhy-report .dossier-indice-texto span { color: var(--report-muted); font-size: 10.5px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+@media (max-width: 680px) {
+  body:not(.print-layout-check) .jordhy-report .dossier-indice { grid-column: 1 / -1; grid-row: auto; margin: 8px 0 4px; }
+}
+.jordhy-report .dossier-season-strip:not(.dossier-season-previa) { min-height: 88px; }
+.jordhy-report .dossier-season-strip:not(.dossier-season-previa) .dossier-stat strong { font-size: 20px; }
+.jordhy-report .dossier-stat:is(.goals, .assists) strong, .jordhy-report[data-oscuro] .dossier-stat:is(.goals, .assists) strong { color: var(--report-ink); }

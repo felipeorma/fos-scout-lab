@@ -12,6 +12,19 @@ export type FuenteDeForma = { competicion: ApiCompetition; equipo: string; jugad
 
 const sinEspacios = (texto: string) => texto.replace(/\s+/g, "");
 
+/** Lo pedido en la sesión: la cabecera de la ficha y su hoja de forma piden lo mismo y sale una sola petición. */
+const pedidas = new Map<string, Promise<FormaReciente>>();
+function pedirForma(clave: string, fuente: FuenteDeForma, ventana: number) {
+  let promesa = pedidas.get(clave);
+  if (!promesa) {
+    promesa = fetchForma(fuente.competicion, fuente.equipo, fuente.jugador, ventana);
+    // Si falla, se olvida para poder reintentar.
+    promesa.catch(() => pedidas.delete(clave));
+    pedidas.set(clave, promesa);
+  }
+  return promesa;
+}
+
 /**
  * La fuente de la forma para una temporada suya: solo si esa temporada viene
  * de StatsBomb (un Excel de Wyscout no tiene partidos que pedir) y está en el
@@ -40,7 +53,7 @@ export function useFormaDelJugador(fuente: FuenteDeForma | null, ventana: number
   useEffect(() => {
     if (!fuente) return;
     let vivo = true;
-    fetchForma(fuente.competicion, fuente.equipo, fuente.jugador, ventana)
+    pedirForma(clave, fuente, ventana)
       .then((forma) => { if (vivo) setDatos({ clave, forma, error: "" }); })
       .catch((error: unknown) => { if (vivo) setDatos({ clave, forma: null, error: error instanceof Error ? error.message : String(error) }); });
     return () => { vivo = false; };

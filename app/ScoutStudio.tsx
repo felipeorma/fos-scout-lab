@@ -27,7 +27,8 @@ import { PeriodoDelJugador, textoDelPeriodo, type Periodo, type TemporadaDelPeri
 import { BarraDelJugador } from "./BarraDelJugador";
 import { useHistorialDeNavegacion } from "./useHistorialDeNavegacion";
 import { useFuerzaDeClubes } from "./useFuerzaDeClubes";
-import { fuenteDeFormaDe } from "./useFormaDelJugador";
+import { fuenteDeFormaDe, useFormaDelJugador } from "./useFormaDelJugador";
+import { indicesDeLaForma, medirLaForma } from "@/lib/formaReciente";
 import { avisoDeContrato } from "@/lib/contrato";
 import { enlaceDeTransfermarkt } from "@/lib/transfermarkt";
 import { conSigno, fuerzaDelJugador } from "@/lib/fuerzaDelClub";
@@ -76,7 +77,7 @@ import type { JugadorDelInforme } from "@/lib/carrerasDelInforme";
 import { blobToDataUrl, cohortLabel, firstPlayerSelection, horaActual, inicioDe, numberFormat, playerOptionsFor, profileFromReport, readWorkbook } from "./estudio/datos";
 import { FECHA_NIVEL_RESPALDO, LIGA_DE_REFERENCIA, PUNTOS_POR_RATING, indiceANivel, nivelDeLiga, ratingDeTramos, type EntradaOpta, LIGAS_CON_NIVEL } from "@/lib/nivelDeLiga";
 import { METRIC_SOURCE_COLORS, SIMILARITY_METRIC_GROUPS, similarityMetricGroup } from "@/lib/similarityMetricGroups";
-import { setActiveLang, t, tDefault, tf, type Lang } from "@/lib/i18n";
+import { numberLocale, setActiveLang, t, tDefault, tf, type Lang } from "@/lib/i18n";
 import { PREFIJO, jugadaDeHash } from "@/lib/enlace";
 import type { Jugada } from "@/lib/abp";
 import { ContextoAbrirEnPizarra, type Entrante } from "./abp/AbrirEnPizarra";
@@ -2099,6 +2100,23 @@ export default function ScoutStudio() {
     onCargar={(competicion) => inicioDe(temporada) < inicioDeReferencia ? cargarTemporadaAnterior(competicion) : sumarTemporada(competicion)}
     onArchivo={(archivo, nombre) => anadirTemporadaWyscout(archivo, nombre)}
     onManual={anadirTemporadaAMano} onQuitar={quitarTemporadaAMano} />;
+  /*
+   * La cabecera de la ficha lleva el índice como cifra protagonista y, a su
+   * lado, el ajustado por la fuerza del club y la tendencia de sus últimos
+   * cinco partidos (la misma medida que su hoja de forma reciente).
+   */
+  const formaDeLaCabecera = useFormaDelJugador(fuenteDeForma, 5);
+  const tendenciaDeForma = useMemo(() => {
+    const forma = formaDeLaCabecera.forma;
+    if (!report || !forma?.partidos.length) return null;
+    const comparacion = medirLaForma(filasDelInforme, indiceDelInforme, minimumMinutes, report.cohort, metricPicks[report.cohort],
+      medirContra === "liga" && clavesDelInforme ? { clavesPorFila: clavesDelInforme } : undefined, report.metrics, forma.fila);
+    const indices = comparacion ? indicesDeLaForma(comparacion.cambios) : null;
+    return indices ? { partidos: forma.partidos.length, cambio: Math.round(indices.reciente - indices.temporada) } : null;
+  }, [formaDeLaCabecera.forma, report, filasDelInforme, indiceDelInforme, minimumMinutes, metricPicks, medirContra, clavesDelInforme]);
+  const fuerzaDelInforme = report && fuerzaDeClubes.fuerzaDe ? fuerzaDelJugador(temporadasDelJugador, fuerzaDeClubes.fuerzaDe) : null;
+  // Los datos de la cabecera que hay: un guion seis veces solo dice «faltan datos» seis veces.
+  const conDato = (valor: string | undefined | null) => Boolean(valor && valor.trim() && valor.trim() !== "—" && valor.trim() !== "-");
   const reportArticleNode = report ? (
     <article className="scout-report jordhy-report" data-oscuro={reportTheme.oscuro ? "" : undefined} style={reportThemeStyle(reportTheme)}>
       <header className="dossier-header">
@@ -2123,27 +2141,43 @@ export default function ScoutStudio() {
             })()}</div>
           </div>
           <h2>{report.player}</h2>
+          <div className="dossier-indice">
+            <div className="score-ring" style={{ "--score": `${report.score * 3.6}deg` } as React.CSSProperties}><b>{report.score}</b><span>{t("Índice")}</span></div>
+            <div className="dossier-indice-texto">
+              <b>{tf("Percentil medio frente a {n} {c}", { n: report.cohortSize, c: cohortLabel(report.cohort).toLocaleLowerCase(numberLocale()) })}</b>
+              {fuerzaDelInforme && <span>{tf("Ajustado por club: {i}", { i: Math.round(report.score + fuerzaDelInforme.ajuste) })}</span>}
+              {tendenciaDeForma && <span>{tendenciaDeForma.cambio === 0
+                ? tf("Últimos {n} partidos: igual", { n: tendenciaDeForma.partidos })
+                : tf("Últimos {n} partidos: {f} {d}", { n: tendenciaDeForma.partidos, f: tendenciaDeForma.cambio > 0 ? "▲" : "▼", d: Math.abs(tendenciaDeForma.cambio) })}</span>}
+            </div>
+          </div>
           {/* La posición con la que se le mide (la de los datos); la de
               Transfermarkt, si dice otra cosa, al lado y en pequeño. Iba al
               revés y la etiqueta decía «pivote» con percentiles de central. */}
           <div className="identity-line"><b>{selectedCohortPosition(cohort, formatPlayerPositions(report.position || profile.position))}</b><span>{profile.citizenship || report.passport}</span>
             {profile.sourceUrl && profile.position && report.position && formatPlayerPositions(profile.position) !== formatPlayerPositions(report.position)
               && <small className="identity-tm">{tf("Transfermarkt: {p}", { p: profile.position })}</small>}</div>
-          <div className="dossier-meta-grid">
-            <div><span>{t("Nacimiento")}</span><b>{profile.birthDate || report.birthDate || "—"}{profile.age || report.age !== "—" ? ` · ${tf("{age}a", { age: profile.age || report.age })}` : ""}</b></div>
-            <div className="dossier-meta-lugar"><span>{t("Lugar")}</span><b title={profile.birthPlace || undefined}>{profile.birthPlace || "—"}</b></div>
-            <div><span>{t("Altura")}</span><b>{profile.height || "—"}</b></div>
-            <div><span>{t("Pie")}</span><b>{profile.foot || report.foot}</b></div>
-            <div><span>{t("Contrato")}</span><b>{profile.contract || report.contract}</b>{(() => {
-              const aviso = avisoDeContrato(profile.contract || report.contract || "", hoyDeLaFicha);
-              if (!aviso) return null;
-              return <em className="dossier-contrato-aviso">{aviso.tipo === "terminado" ? t("terminado: posible agente libre")
-                : aviso.meses === 0 ? t("acaba este mes") : aviso.meses === 1 ? t("acaba en 1 mes") : tf("acaba en {n} meses", { n: aviso.meses })}</em>;
-            })()}</div>
-            <div><span>{t("Agente")}</span><b>{profile.agent || "—"}</b></div>
-            <div><span>{t("Selección")}</span><b>{profile.nationalTeam || "—"}</b></div>
-            <div><span>{t("Caps / goles")}</span><b>{profile.capsGoals || "—"}</b></div>
-          </div>
+          {(() => {
+            const nacimiento = profile.birthDate || report.birthDate || "";
+            const edad = profile.age || (report.age !== "—" ? report.age : "");
+            const contrato = profile.contract || report.contract || "";
+            const aviso = conDato(contrato) ? avisoDeContrato(contrato, hoyDeLaFicha) : null;
+            const campos: Array<{ clave: string; etiqueta: string; valor: string; clase?: string; extra?: React.ReactNode }> = [
+              { clave: "nacimiento", etiqueta: t("Nacimiento"), valor: [conDato(nacimiento) ? nacimiento : "", edad ? tf("{age}a", { age: edad }) : ""].filter(Boolean).join(" · ") },
+              { clave: "lugar", etiqueta: t("Lugar"), valor: profile.birthPlace, clase: "dossier-meta-lugar" },
+              { clave: "altura", etiqueta: t("Altura"), valor: profile.height },
+              { clave: "pie", etiqueta: t("Pie"), valor: profile.foot || report.foot },
+              { clave: "contrato", etiqueta: t("Contrato"), valor: contrato, extra: aviso && <em className="dossier-contrato-aviso">{aviso.tipo === "terminado" ? t("terminado: posible agente libre")
+                : aviso.meses === 0 ? t("acaba este mes") : aviso.meses === 1 ? t("acaba en 1 mes") : tf("acaba en {n} meses", { n: aviso.meses })}</em> },
+              { clave: "agente", etiqueta: t("Agente"), valor: profile.agent },
+              { clave: "seleccion", etiqueta: t("Selección"), valor: profile.nationalTeam },
+              { clave: "caps", etiqueta: t("Caps / goles"), valor: profile.capsGoals },
+            ];
+            const conValor = campos.filter((campo) => conDato(campo.valor));
+            return conValor.length > 0 && <div className="dossier-meta-grid">
+              {conValor.map((campo) => <div key={campo.clave} className={campo.clase}><span>{campo.etiqueta}</span><b title={campo.clase ? campo.valor : undefined}>{campo.valor}</b>{campo.extra}</div>)}
+            </div>;
+          })()}
         </div>
       </header>
 
@@ -2162,14 +2196,13 @@ export default function ScoutStudio() {
           {report.minutes < minimumMinutes && <em className="dossier-stat-aviso" title={t("Sus percentiles se calculan igual, contra los que sí llegan al mínimo, pero con pocos minutos se mueven mucho.")}>{tf("bajo el mínimo de {m}′", { m: minimumMinutes })}</em>}</div>
         <div className="dossier-stat goals"><strong>{cifra(temporadaActual?.goles ?? report.goals)}</strong><span>{t("Goles")}</span></div>
         <div className="dossier-stat assists"><strong>{cifra(temporadaActual?.asistencias ?? report.assists)}</strong><span>{t("Asist.")}</span></div>
-        <div className="score-ring" style={{ "--score": `${report.score * 3.6}deg` } as React.CSSProperties}><b>{report.score}</b><span>{t("Índice")}</span></div>
       </section>
       {avisoSc && <p className="dossier-aviso-sc">{avisoSc}</p>}
       {/* La fuerza de su club (o clubes, con varias temporadas), y el índice
           ajustado por ella: lib/fuerzaDelClub, medido con jugadores que
           cambiaron de club. El índice del anillo sigue siendo el de siempre. */}
       {(() => {
-        const fuerza = fuerzaDeClubes.fuerzaDe ? fuerzaDelJugador(temporadasDelJugador, fuerzaDeClubes.fuerzaDe) : null;
+        const fuerza = fuerzaDelInforme;
         if (!fuerza) return null;
         const clubes = fuerza.clubes.map((club) => tf("{e} {x} xG/partido ({p}º de {n})", { e: club.equipo, x: conSigno(club.xgd), p: club.puesto, n: club.equipos })).join(" · ");
         return <p className="dossier-club">{tf("Fuerza del club: {c}. Índice ajustado por club: {i} ({a}).", { c: clubes, i: Math.round(report.score + fuerza.ajuste), a: conSigno(fuerza.ajuste, 1) })}</p>;
