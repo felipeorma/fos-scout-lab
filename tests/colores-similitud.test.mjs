@@ -107,3 +107,17 @@ test("un color que no es hexadecimal cae a blanco", () => {
   assert.equal(colorSobreOscuro("red"), "#ffffff");
   assert.equal(colorSobreOscuro(""), "#ffffff");
 });
+
+test("el fondo de la etiqueta del jugador llega a 4,5:1 con tinta blanca, sin cambiar los colores que ya se leen", async () => {
+  const { fondoParaTinta, textoSobre } = await import("../lib/colores.ts");
+  const luz = (hex) => { const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(1 + i, 3 + i), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  for (const color of ["#ff0000", "#ff3b30", "#e95b3f", "#43a8a0"]) {
+    const fondo = fondoParaTinta(color);
+    assert.equal(textoSobre(color), "#ffffff");
+    assert.ok(1.05 / (luz(fondo) + 0.05) >= 4.5, `${color} → ${fondo}`);
+  }
+  // Ya legible o con tinta oscura: no se toca.
+  assert.equal(fondoParaTinta("#1f5fd6"), "#1f5fd6");
+  assert.equal(fondoParaTinta("#f5f5f7"), "#f5f5f7");
+  assert.equal(fondoParaTinta("rojo"), "rojo");
+});

@@ -685,7 +685,9 @@ export default function ScoutStudio() {
     const claves = origenPorFila(filasDelInforme, procedencias).map((origen) => origen.claves);
     return new Set(claves.flat()).size > 1 ? claves : null;
   }, [filasDelInforme, procedencias]);
-  const porLiga = medirContra === "liga" && clavesDelInforme ? { clavesPorFila: clavesDelInforme } : undefined;
+  // Memorizado: un objeto nuevo en cada render hacía que la hoja de forma
+  // volviera a medir todas sus métricas (buildPlayerReport) en cada render.
+  const porLiga = useMemo(() => (medirContra === "liga" && clavesDelInforme ? { clavesPorFila: clavesDelInforme } : undefined), [medirContra, clavesDelInforme]);
   // Las ligas de cada fila, se mida como se mida: el Top 10 y los parecidos de
   // la Ficha ampliada, que arma su grupo sobre las filas de la temporada que
   // se mira, se acotan a su liga por defecto.
@@ -2406,7 +2408,7 @@ export default function ScoutStudio() {
           </h1>
 
           <div className="top-actions">
-            <button className="button primary compact" onClick={() => { setPrintLayoutError(""); setPrintDialogOpen(true); }} disabled={!report || !dataReady}><Printer size={15} /> {t("Imprimir / PDF")}</button>
+            <button className="button primary compact" aria-label={t("Imprimir / PDF")} onClick={() => { setPrintLayoutError(""); setPrintDialogOpen(true); }} disabled={!report || !dataReady}><Printer size={15} /> <span className="top-actions-texto">{t("Imprimir / PDF")}</span></button>
             <MenuFlotante etiqueta={t("Ajustes")} icono={<MoreHorizontal size={18} />}>
               <GrupoDeMenu titulo={t("Idioma")}>
                 <FilaDeMenu>

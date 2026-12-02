@@ -73,3 +73,23 @@ export function textoSobre(color: string): string {
     .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.45 ? "#0b0b0f" : "#ffffff";
 }
+
+/**
+ * El fondo de una etiqueta con el color de un jugador, legible con su tinta
+ * (textoSobre): si la tinta es blanca y no llega a 4,5:1, se oscurece el
+ * color lo justo. El rojo de la marca sigue siendo rojo, un punto más hondo.
+ */
+export function fondoParaTinta(color: string): string {
+  const hex = color.trim().replace("#", "");
+  if (!/^[0-9a-f]{6}$/i.test(hex) || textoSobre(color) !== "#ffffff") return color;
+  const canal = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const luz = (c: number[]) => {
+    const [r, g, b] = c.map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  for (let paso = 0; paso <= 20; paso += 1) {
+    const c = canal.map((v) => Math.round(v * (1 - paso * 0.025)));
+    if (1.05 / (luz(c) + 0.05) >= 4.5) return `#${c.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+  }
+  return "#000000";
+}

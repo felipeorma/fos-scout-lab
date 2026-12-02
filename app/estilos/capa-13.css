@@ -448,3 +448,45 @@ body[data-retrato="cristal"] :is(.jordhy-report .shirt-number, .snap-retrato .sn
    una recta que partía el recuadro en dos —en el PDF, más marcada—. Ahora
    acaba en el mismo color con que empieza: sin costura (arriba, en las tres
    reglas ::before de Carta). */
+
+
+/* ---- Auditoría de diciembre de 2026: contrastes bajo 4,5:1, móvil ---- */
+/* Chips de cambio dentro de una hoja oscura con la app en tema claro: el
+   verde y el rojo oscuros del tema claro no se leían sobre la hoja (3,3:1);
+   salían así también en el PDF de Similitud. */
+.app-shell[data-tema="claro"] [data-oscuro] .n-chip.bueno { color: #32d583; }
+.app-shell[data-tema="claro"] [data-oscuro] .n-chip.malo { color: #ff6b5e; }
+/* Ficha ampliada en tema claro: el chip «igual» en gris de apoyo (3,6:1). */
+.app-shell[data-tema="claro"] .snap-page .n-chip.igual { color: var(--muted); }
+/* Similitud en tema claro: la nota «por qué es parecido de rol» heredaba el
+   ámbar claro del tema oscuro (1,6:1), y «Cambiar jugador» iba en el rojo
+   de la marca sobre blanco (3,6:1). */
+.app-shell[data-tema="claro"] .similarity-aviso-rol { color: #6b4a00; }
+.app-shell[data-tema="claro"] .similarity-cambiar-objetivo { color: color-mix(in srgb, var(--acento, #ff3b30) 72%, black); }
+/* La etiqueta del jugador en la cabecera de Similitud: fondo un punto más
+   hondo cuando su tinta es blanca (lib/colores fondoParaTinta). */
+.duel-header-player .duel-header-role { background: var(--player-role-bg, var(--player-color)); }
+/* La posición en la tarjeta de la Ficha ampliada: blanco sobre el rojo de la
+   marca daba 3,6:1; el rojo se oscurece lo justo (4,9:1). */
+.snap-retrato-identidad b { background: color-mix(in srgb, var(--acento, #ff3b30) 82%, black); }
+/* Tabla de Similitud en tema oscuro: «1ª» y el código de puesto (3,7–3,9:1). */
+.app-shell[data-tema="oscuro"] .position-role-list em { color: #8fa0c9; }
+.app-shell[data-tema="oscuro"] .position-role-list small { color: #9aa5b8; }
+
+/* Barra superior en el móvil: el título chocaba con el selector del espacio
+   y «Imprimir / PDF» se partía en dos líneas encima. Bajo 640 px el título
+   cede (puntos suspensivos), el selector se queda en el escudo y el botón
+   de imprimir en su icono (con su nombre para los lectores de pantalla). */
+@media (max-width: 640px) {
+  .app-shell .studio-topbar { padding: 0 12px; gap: 8px; grid-template-columns: auto minmax(0, 1fr) auto; }
+  .app-shell .nav-titulo { min-width: 0; justify-self: start; overflow: hidden; text-overflow: ellipsis; }
+  .app-shell .espacio-menu b { display: none; }
+  .app-shell .top-actions .top-actions-texto { display: none; }
+  .app-shell .top-actions .button.primary.compact { padding: 0 12px; }
+}
+/* En pantallas táctiles, los controles de la barra, la barra del jugador y
+   las opciones de temporada miden al menos 44 px. */
+@media (pointer: coarse) {
+  .app-shell :is(.menu-boton, .menu-flotante-boton, .top-actions .button, .barra-jugador :is(button, a), .rank-tabs > button, .periodo button, .temporadas-chips-lista button, .button.compact) { min-height: 44px; }
+  .app-shell :is(.menu-boton, .barra-jugador-flecha, .menu-flotante-boton) { min-width: 44px; }
+}
