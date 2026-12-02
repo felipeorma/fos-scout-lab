@@ -28,6 +28,7 @@ import { BarraDelJugador } from "./BarraDelJugador";
 import { useHistorialDeNavegacion } from "./useHistorialDeNavegacion";
 import { useFuerzaDeClubes } from "./useFuerzaDeClubes";
 import { fuenteDeFormaDe } from "./useFormaDelJugador";
+import { avisoDeContrato } from "@/lib/contrato";
 import { conSigno, fuerzaDelJugador } from "@/lib/fuerzaDelClub";
 import { SeguimientoPage } from "./SeguimientoPage";
 import { FormaReciente } from "./FormaReciente";
@@ -942,6 +943,8 @@ export default function ScoutStudio() {
       : t("La base cargada no trae métricas de este jugador")
   );
   /** Lo que el pie de la ficha añade cuando el radar se consiguió por otra vía. */
+  // El día con que se lee el contrato: el de abrir la ficha (no cambia en cada render).
+  const [hoyDeLaFicha] = useState(() => new Date());
   const notaDeRescate = !report?.rescate ? "" : ({
     "sin-posicion": t("Sin posición registrada en la base: percentiles frente a todos los jugadores de campo."),
     "sin-minimo": tf("Nadie de su posición llega al mínimo de {m}′: percentiles frente a todos los de su posición.", { m: minimumMinutes }),
@@ -1018,7 +1021,7 @@ export default function ScoutStudio() {
   const reportExportName = reportExportBaseName({
     recipient: recipientName,
     player: report?.player ?? "",
-    position: formatPlayerPositions(profile.position || report?.position || ""),
+    position: formatPlayerPositions(report?.position || profile.position || ""),
   });
 
   useEffect(() => {
@@ -1274,7 +1277,7 @@ export default function ScoutStudio() {
     printFileNameRef.current = reportExportBaseName({
       recipient: recipientName,
       player: soloSeguimiento ? t("Seguimiento") : report?.player ?? "",
-      position: soloSeguimiento ? "" : formatPlayerPositions(profile.position || report?.position || ""),
+      position: soloSeguimiento ? "" : formatPlayerPositions(report?.position || profile.position || ""),
     });
     setPrintLayoutError("");
     setPrintDialogOpen(false);
@@ -2108,18 +2111,28 @@ export default function ScoutStudio() {
           <div className="dossier-topline">
             <div className="competition-lockup">
               {profile.leagueLogo && <ReportImage src={profile.leagueLogo} alt={profile.league || t("Liga")} className="dossier-league-logo" />}
-              <div className="competition-copy"><span>{profile.league || t("Competición")}</span><strong>{profile.club || report.team}</strong></div>
+              <div className="competition-copy"><span>{temporadaDeReferencia?.ligas[0] || profile.league || t("Competición")}</span><strong>{profile.club || report.team}</strong></div>
             </div>
             <div className="market-lockup"><small>{t("VALOR DE MERCADO")}</small><strong>{profile.marketValue || "—"}</strong><ReportImage src={TRANSFERMARKT_LOGO} alt="Transfermarkt" className="market-transfermarkt-logo" /></div>
           </div>
           <h2>{report.player}</h2>
-          <div className="identity-line"><b>{selectedCohortPosition(cohort, formatPlayerPositions(profile.position || report.position))}</b><span>{profile.citizenship || report.passport}</span></div>
+          {/* La posición con la que se le mide (la de los datos); la de
+              Transfermarkt, si dice otra cosa, al lado y en pequeño. Iba al
+              revés y la etiqueta decía «pivote» con percentiles de central. */}
+          <div className="identity-line"><b>{selectedCohortPosition(cohort, formatPlayerPositions(report.position || profile.position))}</b><span>{profile.citizenship || report.passport}</span>
+            {profile.sourceUrl && profile.position && report.position && formatPlayerPositions(profile.position) !== formatPlayerPositions(report.position)
+              && <small className="identity-tm">{tf("Transfermarkt: {p}", { p: profile.position })}</small>}</div>
           <div className="dossier-meta-grid">
             <div><span>{t("Nacimiento")}</span><b>{profile.birthDate || report.birthDate || "—"}{profile.age || report.age !== "—" ? ` · ${tf("{age}a", { age: profile.age || report.age })}` : ""}</b></div>
-            <div><span>{t("Lugar")}</span><b>{profile.birthPlace || "—"}</b></div>
+            <div className="dossier-meta-lugar"><span>{t("Lugar")}</span><b title={profile.birthPlace || undefined}>{profile.birthPlace || "—"}</b></div>
             <div><span>{t("Altura")}</span><b>{profile.height || "—"}</b></div>
             <div><span>{t("Pie")}</span><b>{profile.foot || report.foot}</b></div>
-            <div><span>{t("Contrato")}</span><b>{profile.contract || report.contract}</b></div>
+            <div><span>{t("Contrato")}</span><b>{profile.contract || report.contract}</b>{(() => {
+              const aviso = avisoDeContrato(profile.contract || report.contract || "", hoyDeLaFicha);
+              if (!aviso) return null;
+              return <em className="dossier-contrato-aviso">{aviso.tipo === "terminado" ? t("terminado: posible agente libre")
+                : aviso.meses === 0 ? t("acaba este mes") : aviso.meses === 1 ? t("acaba en 1 mes") : tf("acaba en {n} meses", { n: aviso.meses })}</em>;
+            })()}</div>
             <div><span>{t("Agente")}</span><b>{profile.agent || "—"}</b></div>
             <div><span>{t("Selección")}</span><b>{profile.nationalTeam || "—"}</b></div>
             <div><span>{t("Caps / goles")}</span><b>{profile.capsGoals || "—"}</b></div>
@@ -2138,7 +2151,8 @@ export default function ScoutStudio() {
         {/* Con varias temporadas, esta fila es la más reciente y las anteriores
             van debajo; el índice es el de todas juntas. */}
         <div className="dossier-stat"><strong>{numberFormat(temporadaActual?.partidos ?? report.matches)}</strong><span>{t("Partidos")}</span></div>
-        <div className="dossier-stat"><strong>{numberFormat(temporadaActual?.minutos ?? report.minutes)}</strong><span>{t("Minutos")}</span></div>
+        <div className="dossier-stat"><strong>{numberFormat(temporadaActual?.minutos ?? report.minutes)}</strong><span>{t("Minutos")}</span>
+          {report.minutes < minimumMinutes && <em className="dossier-stat-aviso" title={t("Sus percentiles se calculan igual, contra los que sí llegan al mínimo, pero con pocos minutos se mueven mucho.")}>{tf("bajo el mínimo de {m}′", { m: minimumMinutes })}</em>}</div>
         <div className="dossier-stat goals"><strong>{cifra(temporadaActual?.goles ?? report.goals)}</strong><span>{t("Goles")}</span></div>
         <div className="dossier-stat assists"><strong>{cifra(temporadaActual?.asistencias ?? report.assists)}</strong><span>{t("Asist.")}</span></div>
         <div className="score-ring" style={{ "--score": `${report.score * 3.6}deg` } as React.CSSProperties}><b>{report.score}</b><span>{t("Índice")}</span></div>

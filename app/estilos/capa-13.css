@@ -286,3 +286,20 @@ body[data-retrato="neon"] .duel-header-photo .duel-header-glow { display: none; 
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--report-ink) 22%, transparent);
 }
 .app-shell .forma-hoja .forma-ventanas.rank-tabs > button:focus-visible { outline: 2px solid var(--report-accent); outline-offset: 1px; }
+
+
+/* Ficha: avisos de la cabecera y la fuerza del club alineada con el resto. */
+.jordhy-report .identity-line .identity-tm { color: var(--report-muted); font-size: 10px; font-weight: 500; }
+.jordhy-report .dossier-meta-grid .dossier-meta-lugar b { display: -webkit-box; overflow: hidden; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.3; }
+.jordhy-report .dossier-contrato-aviso, .jordhy-report .dossier-stat-aviso { display: block; margin-top: 3px; color: var(--report-accent); font-size: 9px; font-style: normal; font-weight: 700; letter-spacing: .02em; line-height: 1.25; }
+.jordhy-report .dossier-stat-aviso { text-transform: none; }
+.jordhy-report > .dossier-club { margin: 0; padding: 8px 22px; border-top: 1px solid var(--report-line); color: color-mix(in srgb, var(--report-ink) 62%, transparent); font-size: 10.5px; line-height: 1.45; }
+
+/* La foto recortada acaba en línea recta abajo (y a veces a un lado, donde
+   la foto original cortaba la camiseta): el contorno blanco de sticker
+   dibujaba esas rectas. Se funde la parte de abajo con el fondo, foto y
+   contorno a la vez (la máscara va después del filtro). */
+.jordhy-report .dossier-player-image, .snap-retrato .snap-retrato-foto, .duel-header-photo .comparison-player-image {
+  -webkit-mask-image: linear-gradient(to top, transparent 0, #000 16%);
+  mask-image: linear-gradient(to top, transparent 0, #000 16%);
+}
