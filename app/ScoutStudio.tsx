@@ -29,7 +29,7 @@ import { useHistorialDeNavegacion } from "./useHistorialDeNavegacion";
 import { useFuerzaDeClubes } from "./useFuerzaDeClubes";
 import { fuenteDeFormaDe, useFormaDelJugador } from "./useFormaDelJugador";
 import { indicesDeLaForma, medirLaForma } from "@/lib/formaReciente";
-import { avisoDeContrato } from "@/lib/contrato";
+import { avisoDeContrato, fechaLegible } from "@/lib/contrato";
 import { enlaceDeTransfermarkt } from "@/lib/transfermarkt";
 import { conSigno, fuerzaDelJugador } from "@/lib/fuerzaDelClub";
 import { SeguimientoPage } from "./SeguimientoPage";
@@ -2139,13 +2139,17 @@ export default function ScoutStudio() {
               {profile.leagueLogo && <ReportImage src={profile.leagueLogo} alt={profile.league || t("Liga")} className="dossier-league-logo" />}
               <div className="competition-copy"><span>{temporadaDeReferencia?.ligas[0] || profile.league || t("Competición")}</span><strong>{profile.club || report.team}</strong></div>
             </div>
-            <div className="market-lockup"><small>{t("VALOR DE MERCADO")}</small><strong>{profile.marketValue || "—"}</strong>{(() => {
-              // El logo abre su perfil en Transfermarkt (o le busca, si aún no hay perfil), en otra pestaña.
-              const enlace = enlaceDeTransfermarkt(profile.sourceUrl, report.player);
-              const logo = <ReportImage src={TRANSFERMARKT_LOGO} alt="Transfermarkt" className="market-transfermarkt-logo" />;
-              return enlace ? <a className="transfermarkt-enlace" href={enlace.href} target="_blank" rel="noopener noreferrer"
-                title={enlace.esPerfil ? tf("Abrir el perfil de {p} en Transfermarkt", { p: report.player }) : tf("Buscar a {p} en Transfermarkt", { p: report.player })}>{logo}</a> : logo;
-            })()}</div>
+            {/* Transfermarkt es la fuente, no el protagonista: su marca pequeña y
+                en gris (que abre el perfil), y el valor solo si lo hay. */}
+            <div className={profile.marketValue ? "market-lockup" : "market-lockup sin-valor"}>
+              {profile.marketValue && <><small>{t("VALOR DE MERCADO")}</small><strong>{profile.marketValue}</strong></>}
+              {(() => {
+                const enlace = enlaceDeTransfermarkt(profile.sourceUrl, report.player);
+                const logo = <ReportImage src={TRANSFERMARKT_LOGO} alt="Transfermarkt" className="market-transfermarkt-logo" />;
+                return enlace ? <a className="transfermarkt-enlace" href={enlace.href} target="_blank" rel="noopener noreferrer"
+                  title={enlace.esPerfil ? tf("Abrir el perfil de {p} en Transfermarkt", { p: report.player }) : tf("Buscar a {p} en Transfermarkt", { p: report.player })}>{logo}</a> : logo;
+              })()}
+            </div>
           </div>
           <h2>{report.player}</h2>
           <div className="dossier-indice">
@@ -2165,17 +2169,15 @@ export default function ScoutStudio() {
             {profile.sourceUrl && profile.position && report.position && formatPlayerPositions(profile.position) !== formatPlayerPositions(report.position)
               && <small className="identity-tm">{tf("Transfermarkt: {p}", { p: profile.position })}</small>}</div>
           {(() => {
-            const nacimiento = profile.birthDate || report.birthDate || "";
+            const nacimiento = fechaLegible(profile.birthDate || report.birthDate || "", numberLocale());
             const edad = profile.age || (report.age !== "—" ? report.age : "");
             const contrato = profile.contract || report.contract || "";
-            const aviso = conDato(contrato) ? avisoDeContrato(contrato, hoyDeLaFicha) : null;
             const campos: Array<{ clave: string; etiqueta: string; valor: string; clase?: string; extra?: React.ReactNode }> = [
               { clave: "nacimiento", etiqueta: t("Nacimiento"), valor: [conDato(nacimiento) ? nacimiento : "", edad ? tf("{age}a", { age: edad }) : ""].filter(Boolean).join(" · ") },
               { clave: "lugar", etiqueta: t("Lugar"), valor: profile.birthPlace, clase: "dossier-meta-lugar" },
               { clave: "altura", etiqueta: t("Altura"), valor: profile.height },
               { clave: "pie", etiqueta: t("Pie"), valor: profile.foot || report.foot },
-              { clave: "contrato", etiqueta: t("Contrato"), valor: contrato, extra: aviso && <em className="dossier-contrato-aviso">{aviso.tipo === "terminado" ? t("terminado: posible agente libre")
-                : aviso.meses === 0 ? t("acaba este mes") : aviso.meses === 1 ? t("acaba en 1 mes") : tf("acaba en {n} meses", { n: aviso.meses })}</em> },
+              { clave: "contrato", etiqueta: t("Contrato"), valor: conDato(contrato) ? fechaLegible(contrato, numberLocale()) : "" },
               { clave: "agente", etiqueta: t("Agente"), valor: profile.agent },
               { clave: "seleccion", etiqueta: t("Selección"), valor: profile.nationalTeam },
               { clave: "caps", etiqueta: t("Caps / goles"), valor: profile.capsGoals },
@@ -2199,20 +2201,32 @@ export default function ScoutStudio() {
         {/* Con varias temporadas, esta fila es la más reciente y las anteriores
             van debajo; el índice es el de todas juntas. */}
         <div className="dossier-stat"><strong>{numberFormat(temporadaActual?.partidos ?? report.matches)}</strong><span>{t("Partidos")}</span></div>
-        <div className="dossier-stat"><strong>{numberFormat(temporadaActual?.minutos ?? report.minutes)}</strong><span>{t("Minutos")}</span>
-          {report.minutes < minimumMinutes && <em className="dossier-stat-aviso" title={t("Sus percentiles se calculan igual, contra los que sí llegan al mínimo, pero con pocos minutos se mueven mucho.")}>{tf("bajo el mínimo de {m}′", { m: minimumMinutes })}</em>}</div>
+        <div className="dossier-stat"><strong>{numberFormat(temporadaActual?.minutos ?? report.minutes)}</strong><span>{t("Minutos")}</span></div>
         <div className="dossier-stat goals"><strong>{cifra(temporadaActual?.goles ?? report.goals)}</strong><span>{t("Goles")}</span></div>
         <div className="dossier-stat assists"><strong>{cifra(temporadaActual?.asistencias ?? report.assists)}</strong><span>{t("Asist.")}</span></div>
       </section>
-      {avisoSc && <p className="dossier-aviso-sc">{avisoSc}</p>}
-      {/* La fuerza de su club (o clubes, con varias temporadas), y el índice
-          ajustado por ella: lib/fuerzaDelClub, medido con jugadores que
-          cambiaron de club. El índice del anillo sigue siendo el de siempre. */}
+      {/* El contexto para leer el índice, en una fila: el nivel de la liga, la
+          fuerza de su club, la muestra, el contrato y lo que falta de
+          SkillCorner. Lo que pide atención va en ámbar; el detalle, al pasar
+          el ratón y en el pie. */}
       {(() => {
-        const fuerza = fuerzaDelInforme;
-        if (!fuerza) return null;
-        const clubes = fuerza.clubes.map((club) => tf("{e} {x} xG/partido ({p}º de {n})", { e: club.equipo, x: conSigno(club.xgd), p: club.puesto, n: club.equipos })).join(" · ");
-        return <p className="dossier-club">{tf("Fuerza del club: {c}. Índice ajustado por club: {i} ({a}).", { c: clubes, i: Math.round(report.score + fuerza.ajuste), a: conSigno(fuerza.ajuste, 1) })}</p>;
+        const chips: Array<{ clave: string; texto: string; titulo?: string; aviso?: boolean; sc?: boolean }> = [];
+        if (nivelDeLaFicha) chips.push({ clave: "liga", texto: tf("Liga {n}", { n: nivelDeLaFicha.niveles.map((nivel) => `${nivel.corto} ${nivel.rating.toFixed(1).replace(".", ",")}${nivel.puesto ? ` (#${nivel.puesto})` : ""}`).join(" + ") }), titulo: t("Nivel de liga: Opta Power Rankings") });
+        if (fuerzaDelInforme?.clubes[0]) chips.push({
+          clave: "club",
+          texto: fuerzaDelInforme.clubes.length > 1
+            ? tf("Sus clubes {x} xG/partido", { x: conSigno(fuerzaDelInforme.xgd) })
+            : tf("Club {p}º de {n} · {x} xG/partido", { p: fuerzaDelInforme.clubes[0].puesto, n: fuerzaDelInforme.clubes[0].equipos, x: conSigno(fuerzaDelInforme.clubes[0].xgd) }),
+          titulo: `${tf("Fuerza del club: {c}.", { c: fuerzaDelInforme.clubes.map((club) => tf("{e} {x} xG/partido ({p}º de {n})", { e: club.equipo, x: conSigno(club.xgd), p: club.puesto, n: club.equipos })).join(" · ") })} ${tf("Índice ajustado por club: {i} ({a}).", { i: Math.round(report.score + fuerzaDelInforme.ajuste), a: conSigno(fuerzaDelInforme.ajuste, 1) })}`,
+        });
+        if (report.minutes < minimumMinutes) chips.push({ clave: "muestra", aviso: true, texto: tf("{m}′: bajo el mínimo de {n}′", { m: numberFormat(report.minutes), n: minimumMinutes }), titulo: t("Sus percentiles se calculan igual, contra los que sí llegan al mínimo, pero con pocos minutos se mueven mucho.") });
+        const avisoContrato = avisoDeContrato(profile.contract || report.contract || "", hoyDeLaFicha);
+        if (avisoContrato) chips.push({ clave: "contrato", aviso: true, texto: avisoContrato.tipo === "terminado" ? t("Contrato terminado: posible agente libre")
+          : avisoContrato.meses === 0 ? t("Contrato: acaba este mes") : avisoContrato.meses === 1 ? t("Contrato: acaba en 1 mes") : tf("Contrato: acaba en {n} meses", { n: avisoContrato.meses }) });
+        if (avisoSc) chips.push({ clave: "sc", sc: true, texto: t("Sin datos físicos de esta temporada"), titulo: avisoSc });
+        return chips.length > 0 && <ul className="dossier-contexto" aria-label={t("Contexto")}>
+          {chips.map((chip) => <li key={chip.clave} className={[chip.aviso ? "aviso" : "", chip.sc ? "sc" : ""].filter(Boolean).join(" ") || undefined} title={chip.titulo}>{chip.texto}</li>)}
+        </ul>;
       })()}
       {temporadasAdicionalesDeLaFicha.map((temporada: TemporadaDeJugador & { aMano?: TemporadaAMano }, posicion, anteriores) => (
         <section className="dossier-season-strip dossier-season-previa" key={temporada.aMano?.id ?? temporada.etiqueta}>
@@ -2283,6 +2297,7 @@ export default function ScoutStudio() {
             m: numberFormat(report.minutes),
           })}`}
           {notaDeRescate && ` ${notaDeRescate}`}
+          {avisoSc && ` ${avisoSc}`}
           {temporadasAdicionalesDeLaFicha.some((temporada) => temporada.aMano) && <span className="manual-season-explanation">{` ${t("Las temporadas añadidas a mano aparecen en la ficha; el radar y el índice se calculan con las bases que incluyen métricas.")}`}</span>}
           {` ${lineaDeDatos({ descripcion: base.descripcion, cargadaEl: base.cargadaEl, generadoEl: impresoEl })}.`}
           {report.metrics.some((metric) => metric.source === "skillcorner") && ` ${t("Los volúmenes de SkillCorner (SC) van por 30 minutos con balón del equipo.")}`}</p>

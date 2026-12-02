@@ -415,3 +415,30 @@ body[data-retrato="cristal"] :is(.jordhy-report .shirt-number, .snap-retrato .sn
 .snap-retrato-franja { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .snap-retrato-franja span { letter-spacing: .02em; text-transform: none; }
 .snap-retrato-franja > div:is(.goles, .asistencias) b { color: var(--ink); }
+
+
+/* Ficha (4): Transfermarkt como fuente, no como protagonista. Su marca va
+   pequeña y en gris junto al valor (y abre el perfil); sin valor, queda solo
+   la marca. */
+.jordhy-report .market-lockup { --market-lockup-width: auto; min-width: 0; justify-items: end; }
+.jordhy-report .market-lockup strong { font-size: 28px; font-variant-numeric: tabular-nums; }
+.jordhy-report .market-lockup .transfermarkt-enlace, .jordhy-report .market-lockup > .market-transfermarkt-logo { margin-top: 6px; }
+.jordhy-report .market-lockup .market-transfermarkt-logo { width: 74px; margin: 0; border: 0; filter: grayscale(1) contrast(1.1); opacity: .55; transition: opacity .15s ease, filter .15s ease; }
+.jordhy-report .market-lockup .transfermarkt-enlace:hover .market-transfermarkt-logo, .jordhy-report .market-lockup .transfermarkt-enlace:focus-visible .market-transfermarkt-logo { filter: none; opacity: 1; }
+.jordhy-report .market-lockup.sin-valor { align-self: start; }
+.jordhy-report .market-lockup::before, .jordhy-report .market-lockup::after { display: none; }
+
+/* Ficha (5): el contexto para leer el índice, en una sola fila de etiquetas
+   (antes, líneas sueltas: SkillCorner, fuerza del club, avisos repartidos). */
+.jordhy-report .dossier-contexto { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 10px 22px; border-bottom: 1px solid var(--report-line); list-style: none; }
+.jordhy-report .dossier-contexto li { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--report-line); border-radius: 999px; color: color-mix(in srgb, var(--report-ink) 78%, transparent); font-size: 10.5px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.jordhy-report .dossier-contexto li.aviso { border-color: color-mix(in srgb, var(--report-aviso) 55%, transparent); color: var(--report-aviso); background: color-mix(in srgb, var(--report-aviso) 10%, transparent); }
+.jordhy-report .dossier-contexto li.aviso::before { content: "!"; display: inline-grid; place-items: center; width: 11px; height: 11px; border-radius: 50%; background: var(--report-aviso); color: var(--report-paper); font-size: 8px; font-weight: 900; }
+.jordhy-report .dossier-contexto li.sc::before { content: "SC"; padding: 1px 4px; border-radius: 3px; background: #12c48b; color: #04130d; font-size: 8px; font-weight: 800; letter-spacing: .04em; }
+@media print { .jordhy-report .dossier-contexto li { break-inside: avoid; } }
+
+/* Ficha (6): dos voces y cifras tabulares. La etiqueta de posición deja la
+   condensada (era la tercera familia de la cabecera) y va con la letra del
+   texto; las cifras de la cabecera y la franja, en columnas parejas. */
+.jordhy-report .identity-line b { font-family: var(--font-barlow), var(--font-ui), sans-serif; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; }
+.jordhy-report :is(.dossier-stat strong, .score-ring b, .dossier-meta-grid b, .dossier-indice-texto, .season-source small) { font-variant-numeric: tabular-nums; }

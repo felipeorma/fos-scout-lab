@@ -39,3 +39,9 @@ export function avisoDeContrato(texto: string, hoy: Date): AvisoDeContrato | nul
   const meses = (fin.getFullYear() - hoy.getFullYear()) * 12 + (fin.getMonth() - hoy.getMonth()) - (fin.getDate() < hoy.getDate() ? 1 : 0);
   return meses <= 6 ? { tipo: "pronto", meses: Math.max(0, meses) } : null;
 }
+
+/** Una fecha de la ficha en un solo formato, sin ambigüedad entre idiomas ("21 jun 2003"); si no se lee, tal cual. */
+export function fechaLegible(texto: string, locale: string): string {
+  const fecha = leerFechaDeContrato(texto);
+  return fecha ? fecha.toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }) : texto;
+}
