@@ -13,7 +13,7 @@ import { conSigno } from "@/lib/fuerzaDelClub";
 import { type SimilarityMetricComparison } from "@/lib/similarity";
 import { SIMILARITY_METRIC_GROUPS, similarityMetricGroup } from "@/lib/similarityMetricGroups";
 import { numberLocale, t, tDefault, tf } from "@/lib/i18n";
-import { type TransfermarktProfile } from "@/lib/transfermarkt";
+import { enlaceDeTransfermarkt, type TransfermarktProfile } from "@/lib/transfermarkt";
 import type { ExtraDeSimilitud } from "@/lib/similitudClaves";
 import { BarraDegradada, ChipDeCambio, FilaDeMetrica, tonosDeColor } from "./KitNight";
 
@@ -250,7 +250,12 @@ function HeaderPlayer({ player, label, side }: { player: SimilarityReportPlayer;
       {player.contexto?.forma && <small className="duel-header-contexto">{player.contexto.forma.ajustado !== undefined
         ? tf("Últimos {n}: índice {r} (temporada {s}) · ajustado por rival {a}", { n: player.contexto.forma.partidos, r: player.contexto.forma.reciente, s: player.contexto.forma.temporada, a: player.contexto.forma.ajustado })
         : tf("Últimos {n}: índice {r} (temporada {s})", { n: player.contexto.forma.partidos, r: player.contexto.forma.reciente, s: player.contexto.forma.temporada })}</small>}
-      {profile.marketValue && <strong className="duel-header-value">{profile.marketValue}<ReportImage src={TRANSFERMARKT_LOGO} alt="Transfermarkt" className="duel-header-tm" /></strong>}
+      {profile.marketValue && <strong className="duel-header-value">{profile.marketValue}{(() => {
+        const enlace = enlaceDeTransfermarkt(profile.sourceUrl, name);
+        const logo = <ReportImage src={TRANSFERMARKT_LOGO} alt="Transfermarkt" className="duel-header-tm" />;
+        return enlace ? <a className="transfermarkt-enlace" href={enlace.href} target="_blank" rel="noopener noreferrer"
+          title={enlace.esPerfil ? tf("Abrir el perfil de {p} en Transfermarkt", { p: name }) : tf("Buscar a {p} en Transfermarkt", { p: name })}>{logo}</a> : logo;
+      })()}</strong>}
     </div>
   </div>;
 }

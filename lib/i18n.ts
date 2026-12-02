@@ -1719,6 +1719,8 @@ const EN: Record<string, string> = {
   "Jugó sobre todo de {p}, fuera de su grupo en la ficha: se le sigue midiendo contra los {c}.": "Mostly played as {p}, outside their group on the card: still measured against {c}.",
   "Buscar jugador ({a} o /)": "Search player ({a} or /)",
   "Bajan 10+": "Down 10+",
+  "Abrir el perfil de {p} en Transfermarkt": "Open {p}'s Transfermarkt profile",
+  "Buscar a {p} en Transfermarkt": "Search {p} on Transfermarkt",
   "Transfermarkt: {p}": "Transfermarkt: {p}",
   "terminado: posible agente libre": "expired: possible free agent",
   "acaba este mes": "ends this month",

@@ -303,3 +303,12 @@ body[data-retrato="neon"] .duel-header-photo .duel-header-glow { display: none; 
   -webkit-mask-image: linear-gradient(to top, transparent 0, #000 16%);
   mask-image: linear-gradient(to top, transparent 0, #000 16%);
 }
+
+
+/* El logo de Transfermarkt abre su perfil (o le busca) en otra pestaña. */
+.transfermarkt-enlace { display: block; border-radius: 4px; color: inherit; text-decoration: none; transition: transform .15s ease, box-shadow .15s ease; }
+.duel-header-value .transfermarkt-enlace { display: inline-flex; flex: none; }
+.transfermarkt-enlace:hover { transform: translateY(-1px); box-shadow: 0 0 0 2px color-mix(in srgb, var(--report-accent, #ff3b30) 55%, transparent); }
+.transfermarkt-enlace:focus-visible { outline: 2px solid var(--report-accent, #ff3b30); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .transfermarkt-enlace { transition: none; } .transfermarkt-enlace:hover { transform: none; } }
+@media print { .transfermarkt-enlace:hover { transform: none; box-shadow: none; } }

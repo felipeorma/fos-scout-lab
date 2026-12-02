@@ -159,6 +159,18 @@ function normalizeStorageToken(value: string) {
   return value.trim().toLocaleLowerCase("es");
 }
 
+/**
+ * El enlace del logo de Transfermarkt: su perfil, si el guardado es de
+ * Transfermarkt; si no, la búsqueda por su nombre. Solo https y solo
+ * dominios de Transfermarkt: el perfil se puede pegar a mano.
+ */
+export function enlaceDeTransfermarkt(sourceUrl: string, nombre: string): { href: string; esPerfil: boolean } | null {
+  const url = sourceUrl.trim();
+  if (/^https:\/\/(www\.)?transfermarkt\.[a-z]{2,3}(\.[a-z]{2})?\//i.test(url)) return { href: url, esPerfil: true };
+  const quien = nombre.trim();
+  return quien ? { href: `https://www.transfermarkt.com/schnellsuche/ergebnis/schnellsuche?query=${encodeURIComponent(quien)}`, esPerfil: false } : null;
+}
+
 export function profileStorageKey(player: string, team = "") {
   const teamToken = normalizeStorageToken(team);
   const base = `fos-transfermarkt:${normalizeStorageToken(player)}`;

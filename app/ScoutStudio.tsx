@@ -29,6 +29,7 @@ import { useHistorialDeNavegacion } from "./useHistorialDeNavegacion";
 import { useFuerzaDeClubes } from "./useFuerzaDeClubes";
 import { fuenteDeFormaDe } from "./useFormaDelJugador";
 import { avisoDeContrato } from "@/lib/contrato";
+import { enlaceDeTransfermarkt } from "@/lib/transfermarkt";
 import { conSigno, fuerzaDelJugador } from "@/lib/fuerzaDelClub";
 import { SeguimientoPage } from "./SeguimientoPage";
 import { FormaReciente } from "./FormaReciente";
@@ -2113,7 +2114,13 @@ export default function ScoutStudio() {
               {profile.leagueLogo && <ReportImage src={profile.leagueLogo} alt={profile.league || t("Liga")} className="dossier-league-logo" />}
               <div className="competition-copy"><span>{temporadaDeReferencia?.ligas[0] || profile.league || t("Competición")}</span><strong>{profile.club || report.team}</strong></div>
             </div>
-            <div className="market-lockup"><small>{t("VALOR DE MERCADO")}</small><strong>{profile.marketValue || "—"}</strong><ReportImage src={TRANSFERMARKT_LOGO} alt="Transfermarkt" className="market-transfermarkt-logo" /></div>
+            <div className="market-lockup"><small>{t("VALOR DE MERCADO")}</small><strong>{profile.marketValue || "—"}</strong>{(() => {
+              // El logo abre su perfil en Transfermarkt (o le busca, si aún no hay perfil), en otra pestaña.
+              const enlace = enlaceDeTransfermarkt(profile.sourceUrl, report.player);
+              const logo = <ReportImage src={TRANSFERMARKT_LOGO} alt="Transfermarkt" className="market-transfermarkt-logo" />;
+              return enlace ? <a className="transfermarkt-enlace" href={enlace.href} target="_blank" rel="noopener noreferrer"
+                title={enlace.esPerfil ? tf("Abrir el perfil de {p} en Transfermarkt", { p: report.player }) : tf("Buscar a {p} en Transfermarkt", { p: report.player })}>{logo}</a> : logo;
+            })()}</div>
           </div>
           <h2>{report.player}</h2>
           {/* La posición con la que se le mide (la de los datos); la de
