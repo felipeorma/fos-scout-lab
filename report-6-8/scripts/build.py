@@ -244,7 +244,8 @@ def slide1():
 # ======================================================================================
 _hl = pd.read_csv(os.path.join(D, "fifa_elite_headline.csv")).set_index("player")  # FIFA post-match reports, all of each player's matches
 SETS = charts.wheel_sets()
-CLUB_LOGO = {"Cavalry FC": "cavalry", "HFX Wanderers FC": "hfx_wanderers", "Pacific FC": "pacific"}
+CLUB_LOGO = {"Cavalry FC": "cavalry", "HFX Wanderers FC": "hfx_wanderers", "Pacific FC": "pacific", "Atletico Ottawa": "atletico_ottawa", "Forge FC": "forge_fc",
+             "Vancouver FC": "vancouver_fc", "Supra du Québec": "supra_du_quebec", "Inter Toronto FC": "inter_toronto"}
 CAB = X({"technical": "Tec", "physical": "Phy", "mental": "Men", "social": "Con"},
         {"technical": "Téc", "physical": "Fís", "mental": "Men", "social": "Con"})
 
@@ -360,8 +361,8 @@ def slides_2_to_5():
 WC_TEAMS = [("Spain", "spain"), ("Portugal", "portugal"), ("Switzerland", "switzerland"), ("Argentina", "argentina"),
             ("England", "england"), ("France", "france"), ("Brazil", "brazil")]
 CPL_TEAMS = [("Cavalry FC", "cavalry"), ("HFX Wanderers FC", "hfx_wanderers"), ("Pacific FC", "pacific"),
-             ("Atletico Ottawa", None), ("Inter Toronto FC", None), ("Forge FC", None), ("Vancouver FC", None),
-             ("Supra du Quebec", None)]
+             ("Atletico Ottawa", "atletico_ottawa"), ("Inter Toronto FC", "inter_toronto"), ("Forge FC", "forge_fc"), ("Vancouver FC", "vancouver_fc"),
+             ("Supra du Quebec", "supra_du_quebec")]
 TEAM_NAME = {
     "en": {"Spain": "Spain", "Portugal": "Portugal", "Argentina": "Argentina", "Germany": "Germany", "Norway": "Norway",
            "Switzerland": "Switzerland", "Canada": "Canada", "England": "England", "Cavalry FC": "Cavalry FC",

@@ -138,5 +138,18 @@ check(not miss, "page 6: the ten elite players appear under their national teams
 miss = [n for n, c in CPL6 + CPL8 if short(n) not in txt["teams"]]
 check(not miss, "page 6: the ten CPL players appear under their clubs" + (f" - missing {miss}" if miss else ""))
 
+print("\n8. Images: every player has a photo, every national team a flag and every CPL club a crest (no initials left)")
+html = open(os.path.join(ROOT, f"report_{LANG}.html"), encoding="utf-8").read()
+check(len(re.findall(r'class="(?:av|pic|photo)[^"]*\bini\b', html)) == 0, "no player shown with initials instead of a photo")
+check(len(re.findall(r'tcrest ini', html)) == 0, "no club shown with initials instead of a crest")
+check(len([c for c in re.findall(r'<div class="pl2">(.*?)</div>', html) if "<img" not in c]) == 0, "every wheel card shows a flag or a crest next to the team")
+refs = sorted(set(re.findall(r'src="(assets/[^"]+)"', html)))
+check(not [r for r in refs if not os.path.exists(os.path.join(ROOT, r))], f"all {len(refs)} image files referenced by the page exist")
+ph = [os.path.join("assets", "photos", norm(n).replace(" ", "_").replace("'", "") + ".png") for n, *_ in ELITE6 + ELITE8 + CPL6 + CPL8]
+check(all(os.path.exists(os.path.join(ROOT, f)) for f in ph), f"photo files of the {len(set(ph))} players exist")
+flags = ["spain", "portugal", "switzerland", "argentina", "england", "france", "brazil"]
+crests = ["cavalry", "hfx_wanderers", "pacific", "atletico_ottawa", "inter_toronto", "forge_fc", "vancouver_fc", "supra_du_quebec"]
+check(all(os.path.exists(os.path.join(ROOT, "assets", "logos", f + ".png")) for f in flags + crests), f"{len(flags)} flags and {len(crests)} club crests exist")
+
 print("\n" + (f"PROBLEMS: {len(problems)}" if problems else "ALL POINTS OF THE REQUEST CHECKED"))
 sys.exit(1 if problems else 0)
