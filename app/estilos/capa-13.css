@@ -1,73 +1,3 @@
-/* ---- Visuales: Overlap, Barras, Dispersión y Mapa de calor ---- */
-.vis { display: grid; gap: var(--space-xl); padding: var(--space-xxl); border: 1px solid var(--line); border-radius: var(--radius-xl); background: var(--paper); box-shadow: var(--elev-1); }
-.vis-cabecera { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-l); }
-.vis-cabecera h2 { margin: 0; font-family: var(--font-titulo); font-size: var(--text-xl); letter-spacing: .02em; text-transform: uppercase; }
-.vis-cabecera p { margin: var(--space-xs) 0 0; color: var(--muted); font-size: var(--text-s); }
-.vis-controles { display: flex; flex-wrap: wrap; gap: var(--space-m); }
-.vis-controles label, .vis-metrica > span { display: grid; gap: var(--space-xs); color: var(--muted); font-size: var(--text-xs); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
-.vis select { min-height: 32px; padding: 0 var(--space-s); border: 1px solid var(--line); border-radius: var(--radius-s); color: var(--ink); background: var(--paper); font-size: var(--text-s); }
-
-/* La galería: una card por visual, la activa con el acento. */
-.vis-galeria { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-m); }
-.vis-galeria button { display: grid; gap: var(--space-xs); padding: var(--space-m) var(--space-l); border: 1px solid var(--line); border-radius: var(--radius-l); color: var(--ink); background: var(--paper); text-align: left; cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease, background .15s ease; }
-.vis-galeria button:hover { border-color: color-mix(in srgb, var(--acento, #e8652e) 45%, var(--line)); box-shadow: var(--elev-1); }
-.vis-galeria button.activa { border-color: var(--acento, #e8652e); background: color-mix(in srgb, var(--acento, #e8652e) 7%, var(--paper)); box-shadow: var(--elev-2); }
-.vis-galeria b { font-size: var(--text-m); } .vis-galeria small { color: var(--muted); font-size: var(--text-xs); }
-
-.vis-metrica { display: flex; align-items: center; gap: var(--space-s); }
-.vis-metrica i { width: 28px; height: 6px; border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--a), var(--b)); }
-.vis-metrica select { border: 0; padding: 0; font-weight: 700; font-size: var(--text-m); background: transparent; }
-.vis-vacio { margin: 0; padding: var(--space-xxxl); border: 1px dashed var(--line); border-radius: var(--radius-l); color: var(--muted); text-align: center; font-size: var(--text-m); }
-
-/* Marcador común: escudo, nombre o punto. */
-.vis-marca { position: absolute; margin: 0; padding: 0; display: grid; place-items: center; transform: translateX(-50%); border: 2px solid var(--a); border-radius: var(--radius-pill); color: var(--ink); background: var(--paper); box-shadow: var(--elev-1); cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
-.vis-marca:hover, .vis-marca:focus-visible { z-index: 2; transform: translateX(-50%) scale(1.12); box-shadow: var(--elev-2); }
-.vis-marca.escudos { width: 30px; height: 30px; } .vis-marca.escudos .escudo { object-fit: contain; }
-.vis-marca.puntos { width: 14px; height: 14px; background: linear-gradient(135deg, var(--a), var(--b)); border-color: var(--paper); } .vis-marca.puntos i { display: none; }
-.vis-marca.nombres { padding: 3px 10px; font-size: var(--text-xs); font-weight: 600; white-space: nowrap; }
-
-/* Overlap */
-.vis-pistas { display: grid; gap: var(--space-xxl); }
-.vis-pista { --paso: 30px; display: grid; gap: var(--space-s); }
-.vis-carril { position: relative; height: calc(var(--filas) * var(--paso) + 30px); padding-top: 4px; border-radius: var(--radius-m); background: color-mix(in srgb, var(--a) 7%, var(--paper)); }
-.vis-carril::before { content: ""; position: absolute; inset: auto 0 0; height: 4px; border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--a), var(--b)); }
-.vis-regla span { position: absolute; bottom: 8px; transform: translateX(-50%); color: var(--muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
-.vis-regla span:first-child { transform: none; } .vis-regla span:last-child { transform: translateX(-100%); }
-.vis-carril .vis-marca { margin-top: 0; } .vis-carril .vis-marca.puntos { margin-top: 8px; }
-.rayado { background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--a, #e8652e) 16%, transparent) 0 2px, transparent 2px 8px); }
-
-/* Barras */
-.vis-barras { display: grid; gap: var(--space-l); }
-.vis-barras ol { margin: 0; padding: 0; display: grid; gap: var(--space-s); list-style: none; }
-.vis-barras li { display: grid; grid-template-columns: 24px minmax(160px, 260px) 1fr 96px; align-items: center; gap: var(--space-m); }
-.vis-puesto { color: var(--muted); font-size: var(--text-s); font-variant-numeric: tabular-nums; text-align: right; }
-.vis-jugador { min-width: 0; display: flex; align-items: center; gap: var(--space-s); padding: 0; border: 0; color: var(--ink); background: none; text-align: left; cursor: pointer; }
-.vis-jugador b { overflow: hidden; font-size: var(--text-m); text-overflow: ellipsis; white-space: nowrap; } .vis-jugador small { overflow: hidden; color: var(--muted); font-size: var(--text-xs); text-overflow: ellipsis; white-space: nowrap; }
-.vis-pista-barra { height: 14px; overflow: hidden; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--a) 9%, var(--paper)); }
-.vis-pista-barra em { height: 100%; display: block; border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--a), var(--b)); }
-.vis-pista-barra.rayado em { background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.4) 0 2px, transparent 2px 7px), linear-gradient(90deg, var(--a), var(--b)); }
-.vis-cifra { display: flex; align-items: baseline; justify-content: flex-end; gap: var(--space-xs); font-size: var(--text-m); font-weight: 700; font-variant-numeric: tabular-nums; } .vis-cifra small { color: var(--muted); font-size: var(--text-xs); font-weight: 600; }
-
-/* Dispersión */
-.vis-dispersion { display: grid; gap: var(--space-s); }
-.vis-ejes { display: flex; flex-wrap: wrap; gap: var(--space-xxl); }
-.vis-lienzo { --a: #0078d8; --b: #18c8f0; position: relative; aspect-ratio: 16 / 9; min-height: 320px; margin: var(--space-s) var(--space-l) var(--space-s) var(--space-xs); border: 1px solid var(--line); border-radius: var(--radius-l); background-color: color-mix(in srgb, var(--a) 4%, var(--paper)); }
-.vis-lienzo .vis-marca { transform: translate(-50%, -50%); } .vis-lienzo .vis-marca:hover, .vis-lienzo .vis-marca:focus-visible { transform: translate(-50%, -50%) scale(1.12); }
-.vis-mediana-x, .vis-mediana-y { position: absolute; background: color-mix(in srgb, var(--ink) 16%, transparent); } .vis-mediana-x { inset: 0 auto 0 50%; width: 1px; } .vis-mediana-y { inset: 50% 0 auto 0; height: 1px; }
-.vis-cuadrante { position: absolute; color: color-mix(in srgb, var(--muted) 75%, transparent); font-size: var(--text-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
-.vis-cuadrante.q1 { top: var(--space-s); right: var(--space-m); } .vis-cuadrante.q2 { top: var(--space-s); left: var(--space-m); } .vis-cuadrante.q3 { bottom: var(--space-s); left: var(--space-m); } .vis-cuadrante.q4 { bottom: var(--space-s); right: var(--space-m); }
-.vis-eje-x { display: flex; justify-content: space-between; margin: 0 var(--space-l) 0 var(--space-xs); color: var(--muted); font-size: var(--text-xs); font-weight: 600; }
-
-/* Mapa de calor */
-.vis-calor-envoltorio { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-l); }
-.vis-calor { width: 100%; border-collapse: separate; border-spacing: 3px; font-size: var(--text-s); }
-.vis-calor th { padding: var(--space-s); color: var(--muted); font-size: var(--text-xs); font-weight: 600; text-align: left; vertical-align: bottom; }
-.vis-calor thead th:not(:first-child) { min-width: 64px; text-align: center; } .vis-calor thead th span { display: block; max-width: 84px; margin: 0 auto; line-height: 1.2; }
-.vis-calor tbody th { white-space: nowrap; }
-.vis-calor td { height: 34px; border-radius: var(--radius-s); color: var(--ink); background: color-mix(in srgb, var(--acento, #e8652e) calc(var(--p) * 0.92%), var(--paper)); font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; }
-.vis-calor td[data-vacio] { color: var(--muted); background: transparent; font-weight: 400; }
-@media (max-width: 720px) { .vis-barras li { grid-template-columns: 20px 1fr 72px; } .vis-barras .vis-pista-barra { grid-column: 2 / -1; } }
-
 /* ---- Contraste: hoja oscura dentro de una interfaz clara, y cifras de color sobre papel oscuro ----
    El marco de la vista previa (.report-preview-wrap) seguía en azul oscuro en el tema claro de la
    interfaz, con la tinta oscura de ese tema encima: la barra de filtros y la píldora de temporada
@@ -135,7 +65,7 @@
 /* Tipografía de datos (guía de Huashu): cifras de ancho fijo para que las columnas no tiemblen,
    y nada de negrita o cursiva falsa: si la familia no trae el peso, no se inventa. */
 body { font-synthesis: none; }
-table, .metric-row b, .vis-cifra, .vis-calor td, .dossier-stat strong, .average-percentile strong, .rank-page td, .similarity-studio td { font-variant-numeric: tabular-nums; }
+table, .metric-row b, .dossier-stat strong, .average-percentile strong, .rank-page td, .similarity-studio td { font-variant-numeric: tabular-nums; }
 
 /* ---- Recuadro del jugador: estilos elegibles en Apariencia (body[data-retrato]) ----
    Valen para los tres recuadros de la plataforma: la ficha (.dossier-portrait), la Ficha ampliada
@@ -490,3 +420,70 @@ body[data-retrato="cristal"] :is(.jordhy-report .shirt-number, .snap-retrato .sn
   .app-shell :is(.menu-boton, .menu-flotante-boton, .top-actions .button, .barra-jugador :is(button, a), .rank-tabs > button, .periodo button, .temporadas-chips-lista button, .button.compact) { min-height: 44px; }
   .app-shell :is(.menu-boton, .barra-jugador-flecha, .menu-flotante-boton) { min-width: 44px; }
 }
+
+/* ---- Ranking, Seguimiento y Base activa (dic 2026) ---- */
+/* Los controles segmentados en caja normal y a 12 px: «POR ÍNDICE» y
+   «UNA TEMPORADA» iban en versalitas de 9,5 px, por debajo del mínimo. */
+.app-shell :is(.rank-tabs, .espacio-switch, .board-once-tabs) > button { font-size: 12px; letter-spacing: 0; text-transform: none; }
+
+/* Ranking: cabecera de columnas, alineada con las filas (el índice en una
+   columna fija para que la cabecera y las filas coincidan). */
+.app-shell[data-tema] .rank-list-cabecera { display: grid; align-items: end; gap: var(--sp-3); padding: 0 var(--sp-2) 6px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 11px; font-weight: 600; }
+.app-shell[data-tema] .rank-list-cabecera > span:first-child { text-align: center; }
+.app-shell[data-tema] .rank-list-cabecera > span:nth-last-child(2) { text-align: right; }
+.app-shell[data-tema] .rank-list.con-encaje:not(.con-encaje-equipo) > li, .app-shell[data-tema] .rank-list-cabecera.con-encaje:not(.con-encaje-equipo) { grid-template-columns: 30px minmax(0, 1fr) 54px 84px 14px; }
+.app-shell[data-tema] .rank-list.con-encaje.con-encaje-equipo > li, .app-shell[data-tema] .rank-list-cabecera.con-encaje.con-encaje-equipo { grid-template-columns: 30px minmax(0, 1fr) 54px 64px 84px 14px; }
+.app-shell[data-tema] .rank-list-cabecera > span:nth-child(3) { text-align: center; }
+@media (max-width: 720px) {
+  body:not(.print-layout-check) .app-shell[data-tema] .rank-list.con-encaje:not(.con-encaje-equipo) > li, body:not(.print-layout-check) .app-shell[data-tema] .rank-list-cabecera.con-encaje:not(.con-encaje-equipo) { grid-template-columns: 24px minmax(0, 1fr) 44px 64px; }
+  body:not(.print-layout-check) .app-shell[data-tema] .rank-list.con-encaje.con-encaje-equipo > li, body:not(.print-layout-check) .app-shell[data-tema] .rank-list-cabecera.con-encaje.con-encaje-equipo { grid-template-columns: 24px minmax(0, 1fr) 44px 52px 64px; }
+  .app-shell[data-tema] .rank-list-cabecera > span:last-child { display: none; }
+}
+/* El número pequeño dice qué es («su liga 90», «bruto 74»), y solo sale si
+   es distinto del grande. */
+.app-shell[data-tema] .rank-list > li > b { flex-direction: column; align-items: flex-end; gap: 1px; line-height: 1; }
+.app-shell[data-tema] .rank-list > li > b > u { color: var(--muted); font-size: 10.5px; font-weight: 500; white-space: nowrap; }
+/* Las métricas destacadas: el percentil en tinta y en negrita (el rojo es
+   la marca, no un dato), la fuente pequeña y aparte. */
+.app-shell[data-tema] .rank-flags em { color: var(--ink); }
+.app-shell[data-tema] .rank-flags em > u { color: var(--ink); font-weight: 700; }
+.app-shell[data-tema] .rank-flags em > i { margin-left: 3px; color: var(--muted); font-size: 10px; font-style: normal; font-weight: 600; letter-spacing: .02em; }
+
+/* Seguimiento: el título manda (sin antetítulo), las acciones en una fila
+   ordenada y el resto en «Más»; cada jugador con su escudo y su índice. */
+.app-shell .seguimiento-page header h2 { margin: 0 0 6px; color: var(--ink); font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+.app-shell .seguimiento-barra { align-items: center; padding: 10px 0; border-block: 1px solid var(--line); }
+.app-shell .seguimiento-acciones { align-items: center; }
+.app-shell .seguimiento-acciones > :is(.button, .boton-exportar, .menu-flotante) { align-self: center; }
+.app-shell .seguimiento-acciones .button.compact, .app-shell .seguimiento-mas .menu-flotante-boton { min-height: 34px; }
+.app-shell .seguimiento-mas .menu-flotante-boton { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radio-pill, 999px); color: var(--ink); font-size: 12.5px; font-weight: 600; }
+.app-shell .seguimiento-quien b { display: flex; align-items: center; gap: 8px; }
+.app-shell .seguimiento-quien b .escudo { flex: none; object-fit: contain; }
+.app-shell .seguimiento-indice { margin-left: 2px; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* Base activa: centrada como las demás, una fila por liga con sus
+   temporadas como botones, y un buscador cuando hay muchas. */
+.app-shell .datos-page { margin-inline: auto; }
+.app-shell .datos-buscar { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 0 12px; min-height: 38px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--muted); }
+.app-shell .datos-buscar input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--ink); font: inherit; font-size: 13px; }
+.app-shell .datos-buscar:focus-within { border-color: var(--acento, var(--ink)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento, var(--ink)) 18%, transparent); }
+.app-shell .datos-buscar small { flex: none; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.app-shell[data-tema] .datos-competiciones > li { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+.app-shell .datos-temporadas { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.app-shell .datos-temporada { display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 0 11px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; transition: background .15s ease, color .15s ease, border-color .15s ease; }
+.app-shell .datos-temporada.on { border-color: color-mix(in srgb, var(--acento, var(--ink)) 45%, transparent); background: var(--acento-suave, color-mix(in srgb, var(--ink) 8%, transparent)); color: var(--ink); }
+.app-shell .datos-temporada:hover:not(:disabled) { border-color: color-mix(in srgb, var(--ink) 35%, transparent); color: var(--ink); }
+.app-shell .datos-temporada:focus-visible { outline: 2px solid var(--acento, var(--ink)); outline-offset: 2px; }
+.app-shell .datos-competiciones > li.apagada .datos-competicion b { color: var(--muted); }
+@media (pointer: coarse) { .app-shell .datos-temporada { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .app-shell .datos-temporada { transition: none; } }
+/* En el móvil, las temporadas bajan a su propia línea y el nombre de la liga no se parte en tres. */
+@media (max-width: 640px) {
+  .app-shell[data-tema] .datos-competiciones > li { flex-wrap: wrap; }
+  .app-shell[data-tema] .datos-competiciones > li > .datos-competicion { flex: 1 1 0; }
+  .app-shell[data-tema] .datos-competiciones > li > .datos-temporadas { order: 3; flex-basis: 100%; justify-content: flex-start; }
+}
+/* Seguimiento: las pestañas de las listas empiezan a la izquierda (el
+   .rank-tabs base las empujaba al centro) y Exportar mide lo mismo que Más. */
+.app-shell .seguimiento-barra .rank-tabs { margin-left: 0; }
+.app-shell .seguimiento-acciones .boton-exportar { min-height: 34px; padding-block: 0; }

@@ -1,10 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import { t, tf } from "@/lib/i18n";
 import { METRIC_SOURCE_COLORS } from "@/lib/similarityMetricGroups";
 import { LOGOS_PLATAFORMA, LogoPlataforma } from "./LogosPlataforma";
 import { useBaseActiva } from "./BaseActiva";
-import { ChevronRight, FileSpreadsheet, Merge, MoreHorizontal, Plus, Sparkles, Trash, Upload } from "./Icons";
+import { Check, ChevronRight, FileSpreadsheet, Merge, MoreHorizontal, Plus, Search, Sparkles, Trash, Upload } from "./Icons";
 import { Interruptor } from "./Interruptor";
 import { FilaDeMenu, MenuFlotante } from "./MenuFlotante";
 import { EditorDeNombreDeBase } from "./EditorDeNombreDeBase";
@@ -50,6 +51,7 @@ export function DatosPage({
   const aniosDelFondo = [...new Set(competiciones.map((c) => c.anio).filter(Boolean))].sort();
   const plataformas = (["wyscout", "statsbomb", "skillcorner"] as const)
     .filter((p) => datasets.some((d) => (d.provider ?? "wyscout") === p));
+  const [filtro, setFiltro] = useState("");
   const proveedorDe = (archivo: string) => (/^SkillCorner/i.test(archivo) ? "skillcorner"
     : /^StatsBomb/i.test(archivo) ? "statsbomb" : "wyscout") as "wyscout" | "statsbomb" | "skillcorner";
 
@@ -112,38 +114,67 @@ export function DatosPage({
           pero no se pulsa sin querer. */}
       <section className="datos-seccion datos-lista">
         <h3 className="datos-lista-titulo">{tf("Lo que hay cargado · {nombre}", { nombre })}</h3>
-        <ul className="datos-competiciones">
-          {competiciones.map((c) => {
-            const encendida = !c.archivos.every((archivo) => apagadas.includes(archivo));
-            return <li key={`${c.liga}-${c.anio}`} className={encendida ? "" : "apagada"}>
-              <span className="datos-origen">
-                {c.archivos.map((archivo) => <LogoPlataforma key={archivo} plataforma={proveedorDe(archivo)} alto={14} />)}
-              </span>
-              <span className="datos-competicion">
-                {/* Las de archivo se pueden nombrar: un Excel de Wyscout se
-                    llama "Search results (3)", y eso es lo que salía como liga. */}
-                <b>{onRenombrar && c.archivos.every((archivo) => proveedorDe(archivo) === "wyscout") && datasets.some((d) => d.fileName === c.archivos[0])
-                  ? <EditorDeNombreDeBase actual={nombreActual(datasets.find((d) => d.fileName === c.archivos[0])!)} onGuardar={(nombre) => onRenombrar(c.archivos, nombre)}>{c.liga}</EditorDeNombreDeBase>
-                  : c.liga}</b>
-                <small>{[c.anio || null, [...new Set(c.archivos.map((archivo) => METRIC_SOURCE_COLORS[proveedorDe(archivo)].label))].join(" + ")].filter(Boolean).join(" · ")}</small>
-              </span>
-              {onAlternarCompeticion && <Interruptor
-                activo={encendida}
-                onCambio={(on) => onAlternarCompeticion(c.archivos, on)}
-                titulo={tf("Usar {liga} en los cálculos", { liga: c.liga })}
-              />}
-              {onQuitarCompeticion && competiciones.length > 1 && <MenuFlotante
-                className="datos-mas"
-                etiqueta={tf("Más opciones de {liga}", { liga: c.liga })}
-                icono={<MoreHorizontal size={16} />}>
-                <FilaDeMenu peligro onClick={() => onQuitarCompeticion(c.archivos)}>
-                  <Trash size={14} /><span>{t("Quitar de la base")}</span>
-                </FilaDeMenu>
-              </MenuFlotante>}
-            </li>;
-          })}
-        </ul>
-        <p className="datos-lista-ayuda">{t("El interruptor deja una liga fuera de los cálculos sin perderla: se vuelve a encender sin descargarla otra vez. Quitar la saca del todo.")}</p>
+        {/* Una fila por liga y sus temporadas como botones: la misma liga salía
+            en dos filas (2025 y 2026), con 29 interruptores rojos en fila. */}
+        {(() => {
+          const normal = (texto: string) => texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+          const porLiga = new Map<string, typeof competiciones>();
+          for (const c of competiciones) porLiga.set(c.liga, [...(porLiga.get(c.liga) ?? []), c]);
+          const ligas = [...porLiga.entries()].filter(([liga]) => !filtro.trim() || normal(liga).includes(normal(filtro.trim())));
+          return <>
+            {porLiga.size > 8 && <label className="datos-buscar">
+              <Search size={14} aria-hidden="true" />
+              <input type="search" value={filtro} onChange={(evento) => setFiltro(evento.target.value)} placeholder={t("Buscar liga…")} aria-label={t("Buscar liga")} />
+              <small>{tf("{n} ligas · {t} temporadas", { n: porLiga.size, t: competiciones.length })}</small>
+            </label>}
+            <ul className="datos-competiciones">
+              {ligas.map(([liga, temporadas]) => {
+                const archivos = temporadas.flatMap((c) => c.archivos);
+                const algunaEncendida = temporadas.some((c) => !c.archivos.every((archivo) => apagadas.includes(archivo)));
+                const fuentes = [...new Set(archivos.map((archivo) => METRIC_SOURCE_COLORS[proveedorDe(archivo)].label))].join(" + ");
+                const unaDeArchivo = temporadas.length === 1 && onRenombrar && temporadas[0].archivos.every((archivo) => proveedorDe(archivo) === "wyscout") && datasets.some((d) => d.fileName === temporadas[0].archivos[0]);
+                return <li key={liga} className={algunaEncendida ? "" : "apagada"}>
+                  <span className="datos-origen">
+                    {[...new Set(archivos.map(proveedorDe))].map((p) => <LogoPlataforma key={p} plataforma={p} alto={14} />)}
+                  </span>
+                  <span className="datos-competicion">
+                    {/* Las de archivo se pueden nombrar: un Excel de Wyscout se
+                        llama "Search results (3)", y eso es lo que salía como liga. */}
+                    <b>{unaDeArchivo
+                      ? <EditorDeNombreDeBase actual={nombreActual(datasets.find((d) => d.fileName === temporadas[0].archivos[0])!)} onGuardar={(nombre) => onRenombrar!(temporadas[0].archivos, nombre)}>{liga}</EditorDeNombreDeBase>
+                      : liga}</b>
+                    <small>{fuentes}</small>
+                  </span>
+                  <span className="datos-temporadas" role="group" aria-label={tf("Temporadas de {liga}", { liga })}>
+                    {temporadas.map((c) => {
+                      const encendida = !c.archivos.every((archivo) => apagadas.includes(archivo));
+                      const etiqueta = c.anio ? String(c.anio) : t("Sin año");
+                      return <button key={`${c.liga}-${c.anio}`} type="button" className={encendida ? "datos-temporada on" : "datos-temporada"}
+                        aria-pressed={encendida} disabled={!onAlternarCompeticion}
+                        title={encendida ? tf("Dejar {liga} {anio} fuera de los cálculos", { liga, anio: etiqueta }) : tf("Usar {liga} {anio} en los cálculos", { liga, anio: etiqueta })}
+                        onClick={() => onAlternarCompeticion?.(c.archivos, !encendida)}>
+                        {encendida && <Check size={12} aria-hidden="true" />}{etiqueta}
+                      </button>;
+                    })}
+                  </span>
+                  {onQuitarCompeticion && competiciones.length > 1 && <MenuFlotante
+                    className="datos-mas"
+                    etiqueta={tf("Más opciones de {liga}", { liga })}
+                    icono={<MoreHorizontal size={16} />}>
+                    {temporadas.map((c) => <FilaDeMenu key={`${c.liga}-${c.anio}`} peligro onClick={() => onQuitarCompeticion(c.archivos)}>
+                      <Trash size={14} /><span>{temporadas.length > 1 ? tf("Quitar {anio} de la base", { anio: c.anio || t("Sin año") }) : t("Quitar de la base")}</span>
+                    </FilaDeMenu>)}
+                    {temporadas.length > 1 && <FilaDeMenu peligro onClick={() => onQuitarCompeticion(archivos)}>
+                      <Trash size={14} /><span>{t("Quitar todas sus temporadas")}</span>
+                    </FilaDeMenu>}
+                  </MenuFlotante>}
+                </li>;
+              })}
+            </ul>
+            {!ligas.length && <p className="datos-lista-ayuda">{tf("Ninguna liga cargada se llama «{q}».", { q: filtro.trim() })}</p>}
+          </>;
+        })()}
+        <p className="datos-lista-ayuda">{t("Pulsar una temporada la deja fuera de los cálculos sin perderla: se vuelve a usar sin descargarla otra vez. Quitar (en «⋯») la saca del todo.")}</p>
       </section>
     </> : <p className="datos-vacio">{t("No hay nada cargado todavía. Elige una de las tres opciones de abajo.")}</p>}
 

@@ -478,6 +478,17 @@ export function RankingPage({ onSelectPlayer, destinatario = "", logoDestinatari
         él, y el índice se lee grande a la derecha, que es donde se busca un
         número. */}
     {vista === "indice" && listados.length > 0 && <>
+      {/* Qué es cada columna: antes había que deducir que el número grande es
+          el índice y el pequeño otro índice, y que la cifra de la izquierda
+          era el encaje con el equipo. */}
+      <div className={encajeEquipo.activo ? "rank-list-cabecera con-encaje con-encaje-equipo" : "rank-list-cabecera con-encaje"} aria-hidden="true">
+        <span>#</span>
+        <span>{t("Jugador")}</span>
+        <span title={tf("Cuánto se parece el estilo de su club al de {equipo}", { equipo: EQUIPO_PROPIO })}>{t("Encaje")}</span>
+        {encajeEquipo.activo && <span>{equipoEncaje}</span>}
+        <span>{ordenaANivel && referencia ? tf("Índice ({liga})", { liga: referencia.corto }) : t("Índice")}</span>
+        <span />
+      </div>
       <ol className={encajeEquipo.activo ? "rank-list con-encaje con-encaje-equipo" : "rank-list con-encaje"}>
         {listados.slice(0, 40).map((fila, posicion) => {
           const suMercado = mercadoActivo ? mercadoDe(fila.indice) : null;
@@ -512,7 +523,11 @@ export function RankingPage({ onSelectPlayer, destinatario = "", logoDestinatari
               </span>
               <i className="rank-progreso" aria-hidden="true"><em style={{ width: `${Math.max(2, (fila.puntuacion / maximo) * 100)}%` }} /></i>
               {fila.destacadas.length > 0 && <span className="rank-flags">
-                {fila.destacadas.map((metrica) => <em key={metrica.label}>{t(metrica.label)} <u>P{metrica.percentile}</u></em>)}
+                {fila.destacadas.map((metrica) => {
+                  // La fuente («SB», «SC») va aparte y en pequeño: es contexto, no parte del nombre.
+                  const [, nombre, fuente] = t(metrica.label).match(/^(.*?)\s*\((SB|SC|WY|Opta)\)$/) ?? [null, t(metrica.label), ""];
+                  return <em key={metrica.label}>{nombre}{fuente && <i>{fuente}</i>} <u>P{metrica.percentile}</u></em>;
+                })}
               </span>}
             </span>
             <CeldaEncaje encaje={encaje(fila.equipo)} cargando={estilos.cargando} />
@@ -521,7 +536,8 @@ export function RankingPage({ onSelectPlayer, destinatario = "", logoDestinatari
               ? (fila.aNivel !== null
                 ? tf("En su liga: {c} · a nivel {liga}: {n} · calculado con {m} métricas", { c: fila.puntuacionCruda, liga: referencia.corto, n: fila.aNivel, m: fila.metricas })
                 : tf("En su liga: {c} · su liga no tiene nivel de Opta y no se lleva a la {liga} · calculado con {m} métricas", { c: fila.puntuacionCruda, liga: referencia.corto, m: fila.metricas }))
-              : tf("Índice sin corregir: {c} · calculado con {m} métricas", { c: fila.puntuacionCruda, m: fila.metricas })}>{fila.puntuacionCruda}</u></b>
+              : tf("Índice sin corregir: {c} · calculado con {m} métricas", { c: fila.puntuacionCruda, m: fila.metricas })}>
+              {fila.puntuacionCruda !== fila.puntuacion ? (ordenaANivel && referencia ? tf("su liga {c}", { c: fila.puntuacionCruda }) : tf("bruto {c}", { c: fila.puntuacionCruda })) : ""}</u></b>
             {onSelectPlayer ? <ChevronRight size={14} className="rank-chevron" /> : <span />}
           </li>;
         })}

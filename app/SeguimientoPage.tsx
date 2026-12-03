@@ -5,7 +5,8 @@ import { numberLocale, t, tf } from "@/lib/i18n";
 import { LISTA_POR_DEFECTO, anotar, type EntradaDeSeguimiento, borrarLista, crearLista, dejarDeSeguir, juntar, leerEstado, mover, renombrarLista } from "@/lib/seguimiento";
 import { cambiarSeguimiento, sincronizarSeguimiento, useSeguimiento, useSincronizacionDeSeguimiento, type Sincronizacion } from "./useSeguimiento";
 import { BotonExportar } from "./BotonExportar";
-import { ArrowDownToLine, ChevronRight, Plus, Printer, Trash, Upload, X } from "./Icons";
+import { ArrowDownToLine, ChevronRight, MoreHorizontal, Plus, Printer, Trash, Upload, X } from "./Icons";
+import { FilaDeMenu, MenuFlotante } from "./MenuFlotante";
 import { Escudo } from "./Escudo";
 
 /** Jugadores por hoja Legal: con notas de tres o cuatro líneas, caben sin encoger la letra. */
@@ -90,7 +91,6 @@ export function SeguimientoPage({ estaEnLaBase, onAbrir, onComparar, onImprimir,
   <section className="seguimiento-page" data-hoja-vacia={estado.entradas.length ? undefined : ""}>
     <header>
       <div>
-        <span>{t("LISTAS DE SEGUIMIENTO")}</span>
         <h2>{t("Los jugadores que sigues")}</h2>
         <p>{t("Márcalos con la estrella de la barra del jugador o del Ranking. Aquí se ordenan en listas, se anotan y se abren.")}</p>
         <EstadoDeSincronizacion sincro={sincro} />
@@ -118,18 +118,22 @@ export function SeguimientoPage({ estaEnLaBase, onAbrir, onComparar, onImprimir,
             <button type="submit" className="button secondary compact">{t("Guardar")}</button>
             <button type="button" className="button secondary compact" onClick={() => setRenombrando(null)} aria-label={t("Cancelar")}><X size={13} /></button>
           </form>)}
-        <button type="button" className="button secondary compact" disabled={!entradas.length && lista === LISTA_POR_DEFECTO}
-          onClick={() => {
+        <BotonExportar nombre={[t("seguimiento"), lista]} cuantas={entradas.length}
+          columnas={[t("Lista"), t("Jugador"), t("Equipo"), t("Posición"), t("Edad"), t("Ligas"), t("Período"), t("Índice"), t("Nota"), t("Añadido")]}
+          filas={() => entradas.map((e) => [e.lista, e.nombre, e.equipo, e.posicion, e.edad, e.ligas.join(" · "), e.periodo, e.indice, e.nota, fecha(e.anadido)])} />
+        {/* Lo de cada día a la vista (renombrar, exportar a CSV); copiar, importar
+            y vaciar, que se usan poco y uno borra, en «Más». */}
+        <MenuFlotante className="seguimiento-mas" etiqueta={t("Más opciones de la lista")} icono={<><MoreHorizontal size={15} /><span>{t("Más")}</span></>}>
+          <FilaDeMenu onClick={exportarCopia}><ArrowDownToLine size={14} /><span>{t("Exportar copia")}</span></FilaDeMenu>
+          <FilaDeMenu onClick={() => archivo.current?.click()}><Upload size={14} /><span>{t("Importar copia")}</span></FilaDeMenu>
+          <FilaDeMenu peligro onClick={() => {
+            if (!entradas.length && lista === LISTA_POR_DEFECTO) return;
             const pregunta = lista === LISTA_POR_DEFECTO
               ? tf("¿Vaciar «{l}»? Se quitan sus {n} jugadores.", { l: t(LISTA_POR_DEFECTO), n: entradas.length })
               : tf("¿Borrar la lista «{l}» y sus {n} jugadores?", { l: lista, n: entradas.length });
             if (window.confirm(pregunta)) { cambiarSeguimiento((actual) => borrarLista(actual, lista)); setElegida(LISTA_POR_DEFECTO); }
-          }}><Trash size={13} />{lista === LISTA_POR_DEFECTO ? t("Vaciar") : t("Borrar lista")}</button>
-        <BotonExportar nombre={[t("seguimiento"), lista]} cuantas={entradas.length}
-          columnas={[t("Lista"), t("Jugador"), t("Equipo"), t("Posición"), t("Edad"), t("Ligas"), t("Período"), t("Índice"), t("Nota"), t("Añadido")]}
-          filas={() => entradas.map((e) => [e.lista, e.nombre, e.equipo, e.posicion, e.edad, e.ligas.join(" · "), e.periodo, e.indice, e.nota, fecha(e.anadido)])} />
-        <button type="button" className="button secondary compact" onClick={exportarCopia} disabled={!estado.entradas.length}><ArrowDownToLine size={13} />{t("Exportar copia")}</button>
-        <button type="button" className="button secondary compact" onClick={() => archivo.current?.click()}><Upload size={13} />{t("Importar copia")}</button>
+          }}><Trash size={14} /><span>{lista === LISTA_POR_DEFECTO ? t("Vaciar la lista") : t("Borrar la lista")}</span></FilaDeMenu>
+        </MenuFlotante>
         <input ref={archivo} type="file" accept="application/json,.json" hidden onChange={(evento) => { void importarCopia(evento.target.files?.[0]); evento.target.value = ""; }} />
       </div>
       {onImprimir && <div className="seguimiento-imprimir">
@@ -150,9 +154,10 @@ export function SeguimientoPage({ estaEnLaBase, onAbrir, onComparar, onImprimir,
         const enLaBase = estaEnLaBase(e.clave);
         return <li key={`${e.lista}|${e.clave}`}>
           <div className="seguimiento-quien">
-            <b>{e.nombre}</b>
+            <b><Escudo equipo={e.equipo} liga={e.ligas[0] ?? ""} tamano={18} respaldo />{e.nombre}
+              {e.indice !== null && <span className="seguimiento-indice" title={tf("Índice al marcarlo ({p})", { p: e.periodo })}>{e.indice}</span>}</b>
             <small>{[e.equipo, e.posicion, e.edad ? tf("{n} años", { n: e.edad }) : "", e.ligas.join(" · ")].filter(Boolean).join(" · ")}</small>
-            <small>{[e.periodo, e.indice !== null ? tf("índice {n}", { n: e.indice }) : "", tf("añadido {f}", { f: fecha(e.anadido) })].filter(Boolean).join(" · ")}</small>
+            <small>{[e.periodo, tf("añadido {f}", { f: fecha(e.anadido) })].filter(Boolean).join(" · ")}</small>
           </div>
           <textarea value={e.nota} rows={2} placeholder={t("Tu nota: por qué, qué ver en vídeo, siguiente paso…")} aria-label={tf("Nota sobre {p}", { p: e.nombre })}
             onChange={(evento) => cambiarSeguimiento((actual) => anotar(actual, e.clave, e.lista, evento.target.value))} />
