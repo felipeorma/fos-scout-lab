@@ -1,20 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BarChart3, Cancha, Check, Pincel, ChevronDown, ChevronRight, Database, FileSpreadsheet, ImageIcon, LockKeyhole, Menu, MoreHorizontal, Plus, Printer, RadarChart, RotateCcw, Route, Search, Sparkles, Trophy, Upload, X, ShieldCheck, LayoutDashboard, Wind, Estrella, Palette } from "./Icons";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { BarChart3, Check, ChevronDown, ChevronRight, Database, FileSpreadsheet, ImageIcon, LockKeyhole, Menu, MoreHorizontal, Plus, Printer, RadarChart, RotateCcw, Route, Search, Sparkles, Trophy, Upload, X, ShieldCheck, LayoutDashboard, Estrella, Palette } from "./Icons";
 import { PizzaRadar } from "./PizzaRadar";
 import { ScoutingBoard } from "./ScoutingBoard";
 import { RunsPage } from "./RunsPage";
 import { RankingPage } from "./RankingPage";
-import { VisualesPage } from "./VisualesPage";
 import { AparienciaPanel } from "./AparienciaPanel";
 import { RETRATOS, RETRATO_PREDETERMINADO, TIPOGRAFIA_PREDETERMINADA, TIPOGRAFIAS, variablesDeTipografia } from "@/lib/tipografias";
 import { EstiloPage } from "./EstiloPage";
-import { BlueprintsPage } from "./BlueprintsPage";
 import { SnapshotPage } from "./SnapshotPage";
 import { SimilarityStudio } from "./SimilarityStudio";
-import { EstudioTactico } from "./EstudioTactico";
-import { PintadoAcciones } from "./PintadoAcciones";
 import { CLIENT_THEMES, DEFAULT_REPORT_THEME, REPORT_THEMES, reportThemeStyle, type ReportTheme } from "./reportTheme";
 import { LogoPlataforma } from "./LogosPlataforma";
 import { ligasDeBases, origenPorFila, basesDelRadar, ligaYAnioDe } from "@/lib/procedencia";
@@ -78,9 +74,6 @@ import { blobToDataUrl, cohortLabel, firstPlayerSelection, horaActual, inicioDe,
 import { FECHA_NIVEL_RESPALDO, LIGA_DE_REFERENCIA, PUNTOS_POR_RATING, indiceANivel, nivelDeLiga, ratingDeTramos, type EntradaOpta, LIGAS_CON_NIVEL } from "@/lib/nivelDeLiga";
 import { METRIC_SOURCE_COLORS, SIMILARITY_METRIC_GROUPS, similarityMetricGroup } from "@/lib/similarityMetricGroups";
 import { numberLocale, setActiveLang, t, tDefault, tf, type Lang } from "@/lib/i18n";
-import { PREFIJO, jugadaDeHash } from "@/lib/enlace";
-import type { Jugada } from "@/lib/abp";
-import { ContextoAbrirEnPizarra, type Entrante } from "./abp/AbrirEnPizarra";
 
 // Página 1 = ficha del jugador · Página 2 = comparación de similitud.
 type ReportPage = number;
@@ -105,7 +98,6 @@ const RUNS_PAGE = 92;
 // Ranking de la base por posición: quién es el mejor de cada puesto.
 const RANK_PAGE = 94;
 // Visuales: Overlap, barras, dispersión y mapa de calor sobre los mejores de un puesto.
-const VISUALES_PAGE = 103;
 // 95 era "Entre ligas": su lista vive ahora en Similitud, que usa el mismo
 // motor. El número no se reutiliza.
 // La base activa: qué hay cargado y cómo cambiarlo. Cargar ligas estaba
@@ -117,16 +109,12 @@ const STYLE_PAGE = 97;
 // Ficha ampliada del jugador: la página 2 del dossier con eventos de StatsBomb.
 const SNAPSHOT_PAGE = 98;
 // Football Blueprints: la liga entera como mapa conceptual y el reel para LinkedIn.
-const BLUEPRINTS_PAGE = 99;
 // El estudio táctico en 3D (empezó como cuaderno de balón parado). No necesita
 // base cargada: se abre también desde la portada.
-const ABP_PAGE = 100;
 // El pintado de acciones: dibujar sobre una imagen o un vídeo. Tampoco necesita base.
-const PINTADO_PAGE = 101;
 // Listas de seguimiento: a quién se sigue y por qué. Página de trabajo, no hoja del informe.
 const SEGUIMIENTO_PAGE = 102;
 /** Las hojas de la pizarra: se abren sin datos y no son páginas del informe. */
-const esPizarra = (pagina: number) => pagina === ABP_PAGE || pagina === PINTADO_PAGE;
 
 /**
  * Cómo se llama cada sección, en un solo sitio.
@@ -141,13 +129,9 @@ const NOMBRE_DE_SECCION: Record<number, string> = {
   [BOARD_PAGE]: "Mesa de detección",
   [RUNS_PAGE]: "Carreras",
   [RANK_PAGE]: "Ranking",
-  [VISUALES_PAGE]: "Visuales",
   [DATA_PAGE]: "Base activa",
   [STYLE_PAGE]: "Estilo de juego",
-  [BLUEPRINTS_PAGE]: "Football Blueprints",
   [SNAPSHOT_PAGE]: "Ficha ampliada",
-  [ABP_PAGE]: "Estudio táctico",
-  [PINTADO_PAGE]: "Pintado de acciones",
   [SEGUIMIENTO_PAGE]: "Seguimiento",
 };
 
@@ -198,24 +182,6 @@ export default function ScoutStudio() {
    * sentido. Por eso se van sumando según se visitan.
    */
   const [paginasAbiertas, setPaginasAbiertas] = useState<ReportPage[]>([CARD_PAGE]);
-  // Un sistema que llega al estudio táctico: de un enlace que se reproduce o de El partido.
-  const [sistemaEntrante, setSistemaEntrante] = useState<Entrante | null>(null);
-  const abrirEnPizarra = useCallback((jugada: Jugada, origen: "partido" | "fotograma" = "partido") => {
-    setSistemaEntrante({ jugada, soloVer: false, origen });
-    setReportPage(ABP_PAGE);
-  }, []);
-  // Un enlace que se reproduce: el sistema viene en el #, se abre en el estudio y el # se limpia.
-  useEffect(() => {
-    if (!window.location.hash.startsWith(PREFIJO)) return;
-    let vivo = true;
-    void jugadaDeHash(window.location.hash).then((jugada) => {
-      if (!vivo) return;
-      window.history.replaceState(null, "", window.location.pathname + window.location.search);
-      setSistemaEntrante({ jugada, soloVer: true, origen: "enlace" });
-      setReportPage(ABP_PAGE);
-    });
-    return () => { vivo = false; };
-  }, []);
   useEffect(() => {
     setPaginasAbiertas((abiertas) => (abiertas.includes(reportPage) ? abiertas : [...abiertas, reportPage]));
   }, [reportPage]);
@@ -396,7 +362,7 @@ export default function ScoutStudio() {
     datasets: sourceDatasets,
     activas: basesActivas,
     // Las listas (Ranking, Pizarra) se miden con su período: solo se cruza si están abiertas.
-    conVista: paginaMontada(RANK_PAGE) || paginaMontada(VISUALES_PAGE) || paginaMontada(BOARD_PAGE),
+    conVista: paginaMontada(RANK_PAGE) || paginaMontada(BOARD_PAGE),
     nombre: reportFileName,
     minutosMin: minimumMinutes,
     onMinutosMin: setMinimumMinutes,
@@ -2355,7 +2321,6 @@ export default function ScoutStudio() {
     <ProveedorDeBase valor={base}>
     <MomentoDeImpresion.Provider value={impresoEl}>
     <ContextoDeFirma.Provider value={firmaDelInforme}>
-    <ContextoAbrirEnPizarra.Provider value={abrirEnPizarra}>
     <div className="app-shell no-sidebar" data-paleta={paleta} data-tema={tema} data-informe={reportTheme.oscuro ? "oscuro" : "claro"}>
       <main className="main-area">
         {/* La barra de navegación, al modo de iOS: una guía a la izquierda,
@@ -2404,7 +2369,7 @@ export default function ScoutStudio() {
           </div>
 
           <h1 className="nav-titulo">
-            {dataReady || esPizarra(reportPage) ? t(NOMBRE_DE_SECCION[reportPage] ?? "Ficha y radar") : t("Reportes de scouting")}
+            {dataReady ? t(NOMBRE_DE_SECCION[reportPage] ?? "Ficha y radar") : t("Reportes de scouting")}
           </h1>
 
           <div className="top-actions">
@@ -2455,7 +2420,7 @@ export default function ScoutStudio() {
           <span>{avisoDeGuardado}</span>
           <button type="button" onClick={() => setAvisoDeGuardado("")} aria-label={t("Ocultar aviso")}>×</button>
         </div>}
-        {dataReady && !esPizarra(reportPage) && reportPage !== DATA_PAGE && <BarraDelJugador
+        {dataReady && reportPage !== DATA_PAGE && <BarraDelJugador
           jugadores={jugadoresDeLaBarra}
           elegido={jugadorPorIndice.get(selectedPlayer) ?? null}
           base={{
@@ -2484,7 +2449,7 @@ export default function ScoutStudio() {
             se usa a diario. Baja al contenido y solo mientras hace falta: en
             cuanto hay datos y jugador ya no dice nada que la propia pantalla
             no diga. */}
-        {espacio === "cavalry" && !report && !esPizarra(reportPage) && <ol className="studio-flow" aria-label={t("Flujo del reporte")}>
+        {espacio === "cavalry" && !report && <ol className="studio-flow" aria-label={t("Flujo del reporte")}>
           <li className={dataReady ? "done" : "current"}><span>{dataReady ? <Check size={13} /> : "1"}</span><div><b>{t("Cargar datos")}</b><small>{dataReady ? tDefault(reportFileName) : t("Excel o CSV")}</small></div></li>
           <li className={dataReady ? "current" : ""}><span>2</span><div><b>{t("Elegir jugador")}</b><small>{t("Equipo y jugador")}</small></div></li>
           <li><span>3</span><div><b>{t("Construir reporte")}</b><small>{t("Ficha, similitud y carreras")}</small></div></li>
@@ -2546,7 +2511,7 @@ export default function ScoutStudio() {
                 </div>
               </div>}
 
-            {!dataReady ? (esPizarra(reportPage) ? null :
+            {!dataReady ? (
               <section className="portada">
                 {/* La portada, como la primera pantalla de una app de Apple.
 
@@ -2612,25 +2577,6 @@ export default function ScoutStudio() {
                       <ChevronRight size={16} className="portada-opcion-galon" />
                     </button>
                   </div>
-                  <h2 className="portada-pizarra-titulo">{t("Pizarra")}</h2>
-                  <div className="portada-opciones">
-                    <button type="button" className="portada-opcion" onClick={() => setReportPage(ABP_PAGE)}>
-                      <span className="portada-opcion-icono"><Cancha size={18} /></span>
-                      <span className="portada-opcion-texto">
-                        <b>{t("Estudio táctico")}</b>
-                        <small>{t("Salida, presión, ataque, balón parado y ejercicios por fases, en un estadio 3D. No hace falta cargar datos.")}</small>
-                      </span>
-                      <ChevronRight size={16} className="portada-opcion-galon" />
-                    </button>
-                    <button type="button" className="portada-opcion" onClick={() => setReportPage(PINTADO_PAGE)}>
-                      <span className="portada-opcion-icono"><Pincel size={18} /></span>
-                      <span className="portada-opcion-texto">
-                        <b>{t("Pintado de acciones")}</b>
-                        <small>{t("Flechas, focos y zonas encima de una imagen o un vídeo, también de YouTube.")}</small>
-                      </span>
-                      <ChevronRight size={16} className="portada-opcion-galon" />
-                    </button>
-                  </div>
                   {cargaTotal && <div className="carga-total" aria-live="polite">{cargaTotal}</div>}
                   {reportError && <div className="inline-error">{reportError}</div>}
                   <p className="portada-pie">{t("Lo habitual es trabajar con todo lo contratado a la vez. Las ligas de Wyscout que no están en la API —las de Maldonado, por ejemplo— siguen entrando por archivo.")}</p>
@@ -2680,8 +2626,6 @@ export default function ScoutStudio() {
                   <div className="seccion-lista">
                     <FilaSeccion activa={reportPage === RANK_PAGE} onClick={() => setReportPage(RANK_PAGE)}
                       icono={<Trophy size={16} />} titulo={t("Ranking")} detalle={t("Los mejores por puesto")} />
-                    <FilaSeccion activa={reportPage === VISUALES_PAGE} onClick={() => setReportPage(VISUALES_PAGE)}
-                      icono={<BarChart3 size={16} />} titulo={t("Visuales")} detalle={t("Overlap, barras, dispersión y mapa de calor")} />
                     <FilaSeccion activa={reportPage === SEGUIMIENTO_PAGE} onClick={() => setReportPage(SEGUIMIENTO_PAGE)}
                       icono={<Estrella size={16} />} titulo={t("Seguimiento")} detalle={(() => {
                         const cuantos = new Set(seguimiento.entradas.map((e) => e.clave)).size;
@@ -2689,8 +2633,6 @@ export default function ScoutStudio() {
                       })()} />
                     <FilaSeccion activa={reportPage === STYLE_PAGE} onClick={() => setReportPage(STYLE_PAGE)}
                       icono={<ShieldCheck size={16} />} titulo={t("Estilo de juego")} detalle={t("Cómo juega, el partido y el flujo")} api />
-                    <FilaSeccion activa={reportPage === BLUEPRINTS_PAGE} onClick={() => setReportPage(BLUEPRINTS_PAGE)}
-                      icono={<Wind size={16} />} titulo={t("Football Blueprints")} detalle={t("La liga como mapa y reel")} api />
                   </div>
                 </section>
 
@@ -2708,15 +2650,6 @@ export default function ScoutStudio() {
                   </div>
                 </section>
 
-                <section className="seccion-grupo" data-tono="pizarra">
-                  <h3 className="seccion-grupo-titulo">{t("Pizarra")}</h3>
-                  <div className="seccion-lista">
-                    <FilaSeccion activa={reportPage === ABP_PAGE} onClick={() => setReportPage(ABP_PAGE)}
-                      icono={<Cancha size={16} />} titulo={t("Estudio táctico")} detalle={t("Sistemas, balón parado y estadio 3D")} />
-                    <FilaSeccion activa={reportPage === PINTADO_PAGE} onClick={() => setReportPage(PINTADO_PAGE)}
-                      icono={<Pincel size={16} />} titulo={t("Pintado de acciones")} detalle={t("Dibujar sobre vídeo e imagen")} />
-                  </div>
-                </section>
               </nav>}
 
               {(printRun ? printRun.includes(1) : reportPage === 1) ? <div className="report-workspace">
@@ -2994,18 +2927,12 @@ export default function ScoutStudio() {
                   encaje de equipo— son de Cavalry: en el espacio Maldonado no
                   se montan aunque la página quede recordada o llegue por un
                   enlace. Allí se trabaja con la mesa y nada más. */}
-              {espacio === "cavalry" && report && paginaMontada(VISUALES_PAGE) && (
-                <div className={claseHoja(VISUALES_PAGE)}><VisualesPage onSelectPlayer={(indice) => { const enBase = base.vista.alBase(indice); if (enBase >= 0) { selectPlayer(enBase); setReportPage(CARD_PAGE); } }} /></div>
-              )}
               {espacio === "cavalry" && report && paginaMontada(RANK_PAGE) && (
                 <div className={claseHoja(RANK_PAGE)}><RankingPage onSelectPlayer={(indice) => { const enBase = base.vista.alBase(indice); if (enBase >= 0) { selectPlayer(enBase); setReportPage(CARD_PAGE); } }} fuerzaDe={fuerzaDeClubes.fuerzaDe} cargandoFuerza={fuerzaDeClubes.cargando} destinatario={reportRecipientName} logoDestinatario={reportRecipientLogoUrl}
                   medirEnSuLiga={medirContra === "liga"} nivel={nivelDelRanking} /></div>
               )}
               {espacio === "cavalry" && paginaMontada(STYLE_PAGE) && (
                 <EstiloPage claseHoja={claseHoja(STYLE_PAGE)} destinatario={reportRecipientName} logoDestinatario={reportRecipientLogoUrl} />
-              )}
-              {espacio === "cavalry" && paginaMontada(BLUEPRINTS_PAGE) && (
-                <div className={claseHoja(BLUEPRINTS_PAGE)}><BlueprintsPage destinatario={reportRecipientName} logoDestinatario={reportRecipientLogoUrl} /></div>
               )}
               {report && paginaMontada(BOARD_PAGE) && (
                 <div className={claseHoja(BOARD_PAGE)}><ScoutingBoard rows={base.vista.rows} minimumMinutes={minimumMinutes} onSelectPlayer={(indice) => { const enBase = base.vista.alBase(indice); if (enBase >= 0) { selectPlayer(enBase); setBoardPreviewOpen(true); } }} destinatario={reportRecipientName} logoDestinatario={reportRecipientLogoUrl} /></div>
@@ -3114,15 +3041,9 @@ export default function ScoutStudio() {
                 </div>
               </div>}
             </>}
-            {/* La pizarra vive fuera de la base: el cuaderno de balón parado
-                y el pintado se dibujan igual con datos cargados o sin ellos. */}
-            {(paginaMontada(ABP_PAGE) || sistemaEntrante) && <EstudioTactico claseHoja={claseHoja(ABP_PAGE)} idioma={lang} paleta={paleta} onVolver={dataReady ? undefined : () => setReportPage(CARD_PAGE)}
-              entrante={sistemaEntrante} onEntrante={() => setSistemaEntrante(null)} />}
-            {paginaMontada(PINTADO_PAGE) && <PintadoAcciones claseHoja={claseHoja(PINTADO_PAGE)} onVolver={dataReady ? undefined : () => setReportPage(CARD_PAGE)} />}
           </div>
       </main>
     </div>
-    </ContextoAbrirEnPizarra.Provider>
     </ContextoDeFirma.Provider>
     </MomentoDeImpresion.Provider>
     </ProveedorDeBase>
