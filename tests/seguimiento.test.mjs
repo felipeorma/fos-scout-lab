@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ESTADO_VACIO, LISTA_POR_DEFECTO, anotar, borrarLista, crearLista, dejarDeSeguir, juntar, leerEstado, mismoSeguimiento, mover, renombrarLista, seguir, sigue, sincronizar } from "../lib/seguimiento.ts";
+import { ESTADO_VACIO, LISTA_POR_DEFECTO, anotar, borrarLista, crearLista, dejarDeSeguir, devolver, juntar, leerEstado, mismoSeguimiento, mover, renombrarLista, seguir, sigue, sincronizar } from "../lib/seguimiento.ts";
 
 const jugador = (nombre, extra = {}) => ({
   clave: `${nombre}|2005-04-05`, nombre, equipo: "Cavalry FC", posicion: "Lateral", edad: "21", ligas: ["CPL"],
@@ -95,4 +95,22 @@ test("sincronizar listas: borrar, renombrar y mover viajan; una lista tocada des
   assert.deepEqual(sincronizar(base, movido).entradas.filter((e) => e.nombre === "A").map((e) => e.lista), [LISTA_POR_DEFECTO]);
   // Las marcas se leen de vuelta desde el archivo.
   assert.deepEqual(leerEstado(JSON.parse(JSON.stringify(junto))).borrados, junto.borrados);
+});
+
+test("deshacer un quitar devuelve al jugador con su nota, también al sincronizar con el otro computador", () => {
+  let estado = seguir(ESTADO_VACIO, { ...jugador("D"), lista: "Para enero" }, 100);
+  estado = anotar(estado, "D|2005-04-05", "Para enero", "ver los duelos", 150);
+  const otro = estado;
+  const sinEl = dejarDeSeguir(estado, "D|2005-04-05", "Para enero", 200);
+  const quitado = estado.entradas.filter((e) => e.clave === "D|2005-04-05");
+  // Mientras tanto se borró la lista: vuelve con él.
+  const devuelto = devolver(borrarLista(sinEl, "Para enero", 210), quitado, 220);
+  assert.equal(devuelto.entradas.length, 1);
+  assert.equal(devuelto.entradas[0].nota, "ver los duelos");
+  assert.equal(devuelto.entradas[0].anadido, 100);
+  assert.ok(devuelto.listas.includes("Para enero"));
+  // El otro computador aún lo tenía y vio el borrado: al juntar, gana el deshacer.
+  assert.ok(sigue(sincronizar(devuelto, dejarDeSeguir(otro, "D|2005-04-05", "Para enero", 200)), "D|2005-04-05"));
+  // Si ya estaba otra vez en esa lista, no se duplica.
+  assert.equal(devolver(devuelto, quitado, 300).entradas.length, 1);
 });

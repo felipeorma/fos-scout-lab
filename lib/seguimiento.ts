@@ -77,6 +77,22 @@ export function dejarDeSeguir(estado: EstadoDeSeguimiento, clave: string, lista?
 
 export const sigue = (estado: EstadoDeSeguimiento, clave: string) => estado.entradas.some((e) => e.clave === clave);
 
+/**
+ * Deshace un quitar: vuelve a poner a esos jugadores en su lista, con su nota
+ * y su fecha de alta. Cuentan como cambiados ahora, después de la marca de
+ * borrado, así que al sincronizar vuelven también en los otros computadores.
+ * Si alguno ya volvió a esa lista entre medio, se queda el que hay.
+ */
+export function devolver(estado: EstadoDeSeguimiento, quitadas: EntradaDeSeguimiento[], ahora = Date.now()): EstadoDeSeguimiento {
+  let siguiente = estado;
+  for (const entrada of quitadas) {
+    if (siguiente.entradas.some((e) => e.clave === entrada.clave && e.lista === entrada.lista)) continue;
+    const conElla = conLista(siguiente, entrada.lista, ahora);
+    siguiente = { ...conElla, entradas: [...conElla.entradas, { ...entrada, modificado: ahora }] };
+  }
+  return siguiente;
+}
+
 export function anotar(estado: EstadoDeSeguimiento, clave: string, lista: string, nota: string, ahora = Date.now()): EstadoDeSeguimiento {
   return { ...estado, entradas: estado.entradas.map((e) => (e.clave === clave && e.lista === lista ? { ...e, nota, modificado: ahora } : e)) };
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { t, tf } from "@/lib/i18n";
+import { numberLocale, t, tf } from "@/lib/i18n";
 import { METRIC_SOURCE_COLORS } from "@/lib/similarityMetricGroups";
 import { LOGOS_PLATAFORMA, LogoPlataforma } from "./LogosPlataforma";
 import { useBaseActiva } from "./BaseActiva";
@@ -67,7 +67,7 @@ export function DatosPage({
           un botón, y no son algo que se pulse. */}
       <div className="datos-resumen">
         <div className="datos-cifras">
-          <div className="datos-cifra"><b>{rows.length.toLocaleString("es")}</b><span>{t("jugadores")}</span></div>
+          <div className="datos-cifra"><b>{rows.length.toLocaleString(numberLocale())}</b><span>{t("jugadores")}</span></div>
           <div className="datos-cifra"><b>{competiciones.length || datasets.length}</b><span>{t("competiciones")}</span></div>
           <div className="datos-cifra"><b>{datasets.length}</b><span>{t("bases cruzadas")}</span></div>
         </div>
@@ -92,7 +92,7 @@ export function DatosPage({
               className={encendido ? "datos-anio on" : "datos-anio"}
               aria-pressed={encendido}
               disabled={!onAlternarCompeticion}
-              title={tf("Usar las competiciones de {anio}", { anio })}
+              title={encendido ? tf("Dejar fuera las competiciones de {anio}", { anio }) : tf("Usar las competiciones de {anio}", { anio })}
               onClick={() => onAlternarCompeticion?.(suyas.flatMap((c) => c.archivos), !encendido)}>
               {anio}<small>{suyas.length === 1 ? tf("{n} liga", { n: suyas.length }) : tf("{n} ligas", { n: suyas.length })}</small>
             </button>;
@@ -120,11 +120,16 @@ export function DatosPage({
           const normal = (texto: string) => texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
           const porLiga = new Map<string, typeof competiciones>();
           for (const c of competiciones) porLiga.set(c.liga, [...(porLiga.get(c.liga) ?? []), c]);
-          const ligas = [...porLiga.entries()].filter(([liga]) => !filtro.trim() || normal(liga).includes(normal(filtro.trim())));
+          /* La búsqueda solo cuenta mientras se ve el buscador. Si quitabas
+             ligas hasta quedar ocho o menos, el buscador se iba pero la
+             búsqueda seguía puesta: ligas ocultas sin forma de volver a verlas. */
+          const conBuscador = porLiga.size > 8;
+          const buscado = conBuscador ? filtro.trim() : "";
+          const ligas = [...porLiga.entries()].filter(([liga]) => !buscado || normal(liga).includes(normal(buscado)));
           return <>
-            {porLiga.size > 8 && <label className="datos-buscar">
+            {conBuscador && <label className="datos-buscar">
               <Search size={14} aria-hidden="true" />
-              <input type="search" value={filtro} onChange={(evento) => setFiltro(evento.target.value)} placeholder={t("Buscar liga…")} aria-label={t("Buscar liga")} />
+              <input type="search" name="buscar-liga" autoComplete="off" spellCheck={false} value={filtro} onChange={(evento) => setFiltro(evento.target.value)} placeholder={t("Buscar liga…")} aria-label={t("Buscar liga")} />
               <small>{tf("{n} ligas · {t} temporadas", { n: porLiga.size, t: competiciones.length })}</small>
             </label>}
             <ul className="datos-competiciones">
@@ -161,17 +166,24 @@ export function DatosPage({
                     className="datos-mas"
                     etiqueta={tf("Más opciones de {liga}", { liga })}
                     icono={<MoreHorizontal size={16} />}>
-                    {temporadas.map((c) => <FilaDeMenu key={`${c.liga}-${c.anio}`} peligro onClick={() => onQuitarCompeticion(c.archivos)}>
+                    {/* Quitar saca la liga del todo y volver a usarla obliga a
+                        descargarla otra vez: se pregunta antes, como al vaciar
+                        una lista de seguimiento. */}
+                    {temporadas.map((c) => <FilaDeMenu key={`${c.liga}-${c.anio}`} peligro onClick={() => {
+                      if (window.confirm(tf("¿Quitar {liga} {anio} de la base? Para volver a usarla habrá que descargarla otra vez.", { liga, anio: c.anio ? String(c.anio) : t("Sin año") }))) onQuitarCompeticion(c.archivos);
+                    }}>
                       <Trash size={14} /><span>{temporadas.length > 1 ? tf("Quitar {anio} de la base", { anio: c.anio || t("Sin año") }) : t("Quitar de la base")}</span>
                     </FilaDeMenu>)}
-                    {temporadas.length > 1 && <FilaDeMenu peligro onClick={() => onQuitarCompeticion(archivos)}>
+                    {temporadas.length > 1 && <FilaDeMenu peligro onClick={() => {
+                      if (window.confirm(tf("¿Quitar las {n} temporadas de {liga} de la base? Para volver a usarlas habrá que descargarlas otra vez.", { liga, n: temporadas.length }))) onQuitarCompeticion(archivos);
+                    }}>
                       <Trash size={14} /><span>{t("Quitar todas sus temporadas")}</span>
                     </FilaDeMenu>}
                   </MenuFlotante>}
                 </li>;
               })}
             </ul>
-            {!ligas.length && <p className="datos-lista-ayuda">{tf("Ninguna liga cargada se llama «{q}».", { q: filtro.trim() })}</p>}
+            {!ligas.length && <p className="datos-lista-ayuda">{tf("Ninguna liga cargada se llama «{q}».", { q: buscado })}</p>}
           </>;
         })()}
         <p className="datos-lista-ayuda">{t("Pulsar una temporada la deja fuera de los cálculos sin perderla: se vuelve a usar sin descargarla otra vez. Quitar (en «⋯») la saca del todo.")}</p>

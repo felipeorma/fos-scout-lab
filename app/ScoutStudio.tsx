@@ -30,8 +30,9 @@ import { enlaceDeTransfermarkt } from "@/lib/transfermarkt";
 import { conSigno, fuerzaDelJugador } from "@/lib/fuerzaDelClub";
 import { SeguimientoPage } from "./SeguimientoPage";
 import { FormaReciente } from "./FormaReciente";
-import { cambiarSeguimiento, useSeguimiento } from "./useSeguimiento";
-import { dejarDeSeguir, seguir, sigue } from "@/lib/seguimiento";
+import { cambiarSeguimiento, leerSeguimiento, quitarDelSeguimiento, useJugadoresSeguidos, useSiguiendo } from "./useSeguimiento";
+import { AvisoDeQuitado } from "./AvisoDeQuitado";
+import { seguir } from "@/lib/seguimiento";
 import { TemporadaDesdeWyscout, TemporadaEscrita } from "./TemporadaAMano";
 import { CLAVE_TEMPORADAS_A_MANO, delMismoAnioAMano, nuevaTemporadaAMano, type DatosDeTemporada, type TemporadaAMano } from "@/lib/temporadasAMano";
 import { temporadasDeFicha, type TemporadaEnFicha } from "@/lib/temporadasDeFicha";
@@ -479,7 +480,10 @@ export default function ScoutStudio() {
   const jugadorPorIndice = useMemo(() => new Map(players.map((jugador) => [jugador.index, jugador])), [players]);
   // Para "Explorar por liga" en la barra: la liga de cada jugador.
   const jugadoresDeLaBarra = useMemo(() => players.map((jugador) => ({ ...jugador, ligas: base.procedencia?.[jugador.index]?.ligas ?? [] })), [players, base.procedencia]);
-  const seguimiento = useSeguimiento();
+  // Lo justo de las listas: si se sigue a este jugador y cuántos hay. Con el
+  // estado entero, cada tecla en una nota repintaba toda la app.
+  const siguiendoAlElegido = useSiguiendo(claveDelJugador);
+  const jugadoresSeguidos = useJugadoresSeguidos();
   const [recientes, setRecientes] = useState<string[]>([]);
   useEffect(() => {
     if (!filaElegida?.Player) return;
@@ -2303,7 +2307,7 @@ export default function ScoutStudio() {
         || Boolean(document.querySelector(`.hoja-${page} [data-hoja-vacia]`))
       )),
       // Sin jugadores en las listas no hay hoja que sacar.
-      ...(seguimiento.entradas.length ? [] : [SEGUIMIENTO_PAGE]),
+      ...(leerSeguimiento().entradas.length ? [] : [SEGUIMIENTO_PAGE]),
     ]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [printDialogOpen]);
@@ -2322,6 +2326,7 @@ export default function ScoutStudio() {
     <MomentoDeImpresion.Provider value={impresoEl}>
     <ContextoDeFirma.Provider value={firmaDelInforme}>
     <div className="app-shell no-sidebar" data-paleta={paleta} data-tema={tema} data-informe={reportTheme.oscuro ? "oscuro" : "claro"}>
+      <AvisoDeQuitado />
       <main className="main-area">
         {/* La barra de navegación, al modo de iOS: una guía a la izquierda,
             el título de la sección, y UNA acción principal a la derecha.
@@ -2435,10 +2440,8 @@ export default function ScoutStudio() {
           recientes={recientes.slice(1).map((clave) => indicePorClave.get(clave)).filter((indice): indice is number => indice !== undefined).map((indice) => jugadorPorIndice.get(indice)).filter((jugador): jugador is (typeof players)[number] => Boolean(jugador))}
           onElegir={selectPlayer}
           historial={historial}
-          siguiendo={sigue(seguimiento, claveDelJugador)}
-          onSeguir={() => cambiarSeguimiento((actual) => sigue(actual, claveDelJugador)
-            ? dejarDeSeguir(actual, claveDelJugador)
-            : seguir(actual, {
+          siguiendo={siguiendoAlElegido}
+          onSeguir={() => siguiendoAlElegido ? quitarDelSeguimiento(claveDelJugador) : cambiarSeguimiento((actual) => seguir(actual, {
               clave: claveDelJugador, nombre: String(filaElegida?.Player ?? ""), equipo: temporadaDeReferencia?.equipo ?? String(filaElegida?.Team ?? ""),
               posicion: report?.position ?? "", edad: report?.age ? String(report.age) : "", ligas: temporadaDeReferencia?.ligas ?? [],
               periodo: medirTodasLasTemporadas ? t("Todas las temporadas cargadas") : periodoDelJugador.anios.length > 1 ? tf("Media de {t}", { t: textoDelPeriodoDelJugador }) : tf("Temporada {t}", { t: textoDelPeriodoDelJugador }),
@@ -2628,7 +2631,7 @@ export default function ScoutStudio() {
                       icono={<Trophy size={16} />} titulo={t("Ranking")} detalle={t("Los mejores por puesto")} />
                     <FilaSeccion activa={reportPage === SEGUIMIENTO_PAGE} onClick={() => setReportPage(SEGUIMIENTO_PAGE)}
                       icono={<Estrella size={16} />} titulo={t("Seguimiento")} detalle={(() => {
-                        const cuantos = new Set(seguimiento.entradas.map((e) => e.clave)).size;
+                        const cuantos = jugadoresSeguidos;
                         return cuantos === 0 ? t("Tus listas de jugadores") : cuantos === 1 ? t("1 jugador en tus listas") : tf("{n} jugadores en tus listas", { n: cuantos });
                       })()} />
                     <FilaSeccion activa={reportPage === STYLE_PAGE} onClick={() => setReportPage(STYLE_PAGE)}

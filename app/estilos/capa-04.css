@@ -574,7 +574,12 @@ table,
   --pl-dim: #6b6f76;
   color: var(--ink);
   background: var(--canvas);
+  /* Los controles del sistema (desplegables nativos, barras de scroll,
+     casillas) seguían en oscuro: body pide color-scheme: dark para la noche. */
+  color-scheme: light;
 }
+/* La barra de scroll de la ventana es la del documento, no la de .app-shell. */
+html:has(.app-shell[data-tema="claro"]), html:has(.app-shell[data-tema="claro"]) body { color-scheme: light; }
 .app-shell[data-tema="claro"] .interruptor-pista { background: rgba(0,0,0,.18); }
 
 /* Los diálogos y los desplegables, que nacieron oscuros.

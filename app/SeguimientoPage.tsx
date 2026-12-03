@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { numberLocale, t, tf } from "@/lib/i18n";
-import { LISTA_POR_DEFECTO, anotar, type EntradaDeSeguimiento, borrarLista, crearLista, dejarDeSeguir, juntar, leerEstado, mover, renombrarLista } from "@/lib/seguimiento";
-import { cambiarSeguimiento, sincronizarSeguimiento, useSeguimiento, useSincronizacionDeSeguimiento, type Sincronizacion } from "./useSeguimiento";
+import { LISTA_POR_DEFECTO, anotar, type EntradaDeSeguimiento, borrarLista, crearLista, juntar, leerEstado, mover, renombrarLista } from "@/lib/seguimiento";
+import { cambiarSeguimiento, quitarDelSeguimiento, sincronizarSeguimiento, useSeguimiento, useSincronizacionDeSeguimiento, type Sincronizacion } from "./useSeguimiento";
 import { BotonExportar } from "./BotonExportar";
 import { ArrowDownToLine, ChevronRight, MoreHorizontal, Plus, Printer, Trash, Upload, X } from "./Icons";
 import { FilaDeMenu, MenuFlotante } from "./MenuFlotante";
@@ -42,6 +42,12 @@ export function SeguimientoPage({ estaEnLaBase, onAbrir, onComparar, onImprimir,
   const [nueva, setNueva] = useState("");
   const [renombrando, setRenombrando] = useState<string | null>(null);
   const [aviso, setAviso] = useState("");
+  // El aviso de importar se va solo: antes se quedaba puesto hasta recargar.
+  useEffect(() => {
+    if (!aviso) return;
+    const reloj = window.setTimeout(() => setAviso(""), 8000);
+    return () => window.clearTimeout(reloj);
+  }, [aviso]);
   const archivo = useRef<HTMLInputElement>(null);
   const [queImprimir, setQueImprimir] = useState<"todas" | "esta">("todas");
   const lista = estado.listas.includes(elegida) ? elegida : LISTA_POR_DEFECTO;
@@ -73,7 +79,8 @@ export function SeguimientoPage({ estaEnLaBase, onAbrir, onComparar, onImprimir,
     enlace.href = URL.createObjectURL(new Blob([JSON.stringify(estado, null, 2)], { type: "application/json" }));
     enlace.download = `seguimiento-${new Date().toISOString().slice(0, 10)}.json`;
     enlace.click();
-    URL.revokeObjectURL(enlace.href);
+    // Soltarlo en el acto puede cortar la descarga en Safari: se suelta después.
+    window.setTimeout(() => URL.revokeObjectURL(enlace.href), 10_000);
   };
   const importarCopia = async (fichero: File | undefined) => {
     if (!fichero) return;
@@ -98,23 +105,26 @@ export function SeguimientoPage({ estaEnLaBase, onAbrir, onComparar, onImprimir,
     </header>
 
     <div className="seguimiento-barra">
-      <div className="rank-tabs seguimiento-listas" role="tablist" aria-label={t("Listas")}>
+      {/* Botones con aria-pressed, como los del Ranking. Eran «pestañas»
+          (role=tab) sin panel y sin flechas: el lector de pantalla prometía
+          un manejo que el teclado no tenía. */}
+      <div className="rank-tabs seguimiento-listas" role="group" aria-label={t("Listas")}>
         {estado.listas.map((nombre) => {
           const cuantos = estado.entradas.filter((e) => e.lista === nombre).length;
-          return <button key={nombre} type="button" role="tab" aria-selected={nombre === lista} className={nombre === lista ? "on" : undefined} onClick={() => setElegida(nombre)}>
+          return <button key={nombre} type="button" aria-pressed={nombre === lista} className={nombre === lista ? "on" : undefined} onClick={() => setElegida(nombre)}>
             {nombre === LISTA_POR_DEFECTO ? t(LISTA_POR_DEFECTO) : nombre}<small>{cuantos}</small>
           </button>;
         })}
       </div>
       <form className="seguimiento-nueva" onSubmit={crear}>
-        <input value={nueva} onChange={(evento) => setNueva(evento.target.value)} placeholder={t("Nueva lista…")} aria-label={t("Nombre de la nueva lista")} />
+        <input name="nueva-lista" autoComplete="off" value={nueva} onChange={(evento) => setNueva(evento.target.value)} placeholder={t("Nueva lista…")} aria-label={t("Nombre de la nueva lista")} />
         <button type="submit" className="button secondary compact" disabled={!nueva.trim()}><Plus size={13} />{t("Crear")}</button>
       </form>
       <div className="seguimiento-acciones">
         {lista !== LISTA_POR_DEFECTO && (renombrando === null
           ? <button type="button" className="button secondary compact" onClick={() => setRenombrando(lista)}>{t("Renombrar")}</button>
           : <form className="seguimiento-nueva" onSubmit={(evento) => { evento.preventDefault(); cambiarSeguimiento((actual) => renombrarLista(actual, lista, renombrando)); setElegida(renombrando.trim().replace(/\s+/g, " ") || lista); setRenombrando(null); }}>
-            <input autoFocus value={renombrando} onChange={(evento) => setRenombrando(evento.target.value)} aria-label={t("Nuevo nombre de la lista")} />
+            <input name="nombre-de-la-lista" autoComplete="off" autoFocus value={renombrando} onChange={(evento) => setRenombrando(evento.target.value)} aria-label={t("Nuevo nombre de la lista")} />
             <button type="submit" className="button secondary compact">{t("Guardar")}</button>
             <button type="button" className="button secondary compact" onClick={() => setRenombrando(null)} aria-label={t("Cancelar")}><X size={13} /></button>
           </form>)}
@@ -138,9 +148,9 @@ export function SeguimientoPage({ estaEnLaBase, onAbrir, onComparar, onImprimir,
       </div>
       {onImprimir && <div className="seguimiento-imprimir">
         <span>{t("Hoja para el staff")}</span>
-        <div className="rank-tabs" role="radiogroup" aria-label={t("Qué listas imprimir")}>
+        <div className="rank-tabs" role="group" aria-label={t("Qué listas imprimir")}>
           {([["todas", t("Todas las listas")], ["esta", t("Solo esta lista")]] as const).map(([valor, texto]) => (
-            <button key={valor} type="button" role="radio" aria-checked={queImprimir === valor} className={queImprimir === valor ? "on" : undefined} onClick={() => setQueImprimir(valor)}>{texto}</button>
+            <button key={valor} type="button" aria-pressed={queImprimir === valor} className={queImprimir === valor ? "on" : undefined} onClick={() => setQueImprimir(valor)}>{texto}</button>
           ))}
         </div>
         <button type="button" className="button secondary compact" disabled={!hojas.length} onClick={onImprimir}><Printer size={13} />{t("Imprimir / PDF")}</button>
@@ -159,8 +169,7 @@ export function SeguimientoPage({ estaEnLaBase, onAbrir, onComparar, onImprimir,
             <small>{[e.equipo, e.posicion, e.edad ? tf("{n} años", { n: e.edad }) : "", e.ligas.join(" · ")].filter(Boolean).join(" · ")}</small>
             <small>{[e.periodo, tf("añadido {f}", { f: fecha(e.anadido) })].filter(Boolean).join(" · ")}</small>
           </div>
-          <textarea value={e.nota} rows={2} placeholder={t("Tu nota: por qué, qué ver en vídeo, siguiente paso…")} aria-label={tf("Nota sobre {p}", { p: e.nombre })}
-            onChange={(evento) => cambiarSeguimiento((actual) => anotar(actual, e.clave, e.lista, evento.target.value))} />
+          <NotaDelJugador entrada={e} />
           <div className="seguimiento-fila-acciones">
             <button type="button" className="button secondary compact" disabled={!enLaBase} title={enLaBase ? undefined : t("No está en las bases cargadas: carga su liga para abrirle.")} onClick={() => onAbrir(e.clave)}>{t("Abrir ficha")}<ChevronRight size={13} /></button>
             <button type="button" className="button secondary compact" disabled={!enLaBase} onClick={() => onComparar(e.clave)}>{t("Buscar parecidos")}</button>
@@ -169,7 +178,7 @@ export function SeguimientoPage({ estaEnLaBase, onAbrir, onComparar, onImprimir,
               {estado.listas.filter((l) => l !== e.lista).map((l) => <option key={l} value={l}>{l === LISTA_POR_DEFECTO ? t(LISTA_POR_DEFECTO) : l}</option>)}
             </select>}
             <button type="button" className="seguimiento-quitar" aria-label={tf("Quitar a {p} de la lista", { p: e.nombre })} title={t("Quitar de la lista")}
-              onClick={() => cambiarSeguimiento((actual) => dejarDeSeguir(actual, e.clave, e.lista))}><X size={14} /></button>
+              onClick={() => quitarDelSeguimiento(e.clave, e.lista)}><X size={14} /></button>
           </div>
         </li>;
       })}
@@ -211,6 +220,44 @@ export function SeguimientoPage({ estaEnLaBase, onAbrir, onComparar, onImprimir,
   </>;
 }
 
+/**
+ * La nota de un jugador. Se escribe en un borrador de este campo y se guarda
+ * al dejar de teclear un momento o al salir de él: guardarla en cada tecla
+ * escribía la lista entera en el navegador y avisaba a toda la app (49 ms por
+ * tecla, con retraso visible al escribir rápido).
+ */
+function NotaDelJugador({ entrada }: { entrada: EntradaDeSeguimiento }) {
+  const { clave, lista, nota, nombre } = entrada;
+  const [borrador, setBorrador] = useState<string | null>(null);
+  const reloj = useRef<number | undefined>(undefined);
+  const ultimo = useRef<string | null>(null);
+  const guardar = (texto: string) => {
+    window.clearTimeout(reloj.current);
+    reloj.current = undefined;
+    ultimo.current = null;
+    cambiarSeguimiento((actual) => (actual.entradas.some((x) => x.clave === clave && x.lista === lista && x.nota !== texto) ? anotar(actual, clave, lista, texto) : actual));
+  };
+  // Si el campo desaparece con algo sin guardar (otra página, otra lista), se guarda.
+  useEffect(() => {
+    const pendiente = ultimo;
+    const temporizador = reloj;
+    return () => {
+      window.clearTimeout(temporizador.current);
+      const texto = pendiente.current;
+      if (texto !== null) cambiarSeguimiento((actual) => (actual.entradas.some((x) => x.clave === clave && x.lista === lista && x.nota !== texto) ? anotar(actual, clave, lista, texto) : actual));
+    };
+  }, [clave, lista]);
+  return <textarea name={`nota-${clave}`} value={borrador ?? nota} rows={2} placeholder={t("Tu nota: por qué, qué ver en vídeo, siguiente paso…")} aria-label={tf("Nota sobre {p}", { p: nombre })}
+    onChange={(evento) => {
+      const texto = evento.target.value;
+      setBorrador(texto);
+      ultimo.current = texto;
+      window.clearTimeout(reloj.current);
+      reloj.current = window.setTimeout(() => guardar(texto), 700);
+    }}
+    onBlur={() => { if (ultimo.current !== null) guardar(ultimo.current); setBorrador(null); }} />;
+}
+
 /** Dónde están las listas y si están al día con los otros computadores. */
 function EstadoDeSincronizacion({ sincro }: { sincro: Sincronizacion }) {
   // El reloj avanza cada medio minuto; hasta el primer tic, "ahora mismo".
@@ -221,7 +268,9 @@ function EstadoDeSincronizacion({ sincro }: { sincro: Sincronizacion }) {
   }, []);
   const hace = (ms: number) => {
     const minutos = ahora > ms ? Math.round((ahora - ms) / 60_000) : 0;
-    return minutos < 1 ? t("ahora mismo") : minutos === 1 ? t("hace 1 minuto") : tf("hace {n} minutos", { n: minutos });
+    if (minutos < 1) return t("ahora mismo");
+    const relativo = new Intl.RelativeTimeFormat(numberLocale(), { numeric: "auto" });
+    return minutos < 60 ? relativo.format(-minutos, "minute") : relativo.format(-Math.round(minutos / 60), "hour");
   };
   const texto = sincro.fase === "sin-puente"
     ? t("Sin el servidor local se guardan solo en este navegador. Con él encendido se comparten por iCloud Drive con tus otros computadores; mientras tanto, exporta una copia.")
@@ -232,9 +281,20 @@ function EstadoDeSincronizacion({ sincro }: { sincro: Sincronizacion }) {
         : sincro.compartida
           ? tf("Sincronizadas con tus otros computadores por {d}{c}.", { d: sincro.donde, c: sincro.fase === "sincronizando" ? ` · ${t("sincronizando…")}` : sincro.ultima ? ` · ${hace(sincro.ultima)}` : "" })
           : tf("Guardadas en este navegador y en {d}. Sin iCloud Drive no viajan a otros computadores: exporta una copia.", { d: sincro.donde });
-  return <div className={`seguimiento-sincro ${sincro.fase}`} role="status">
+  /* Lo que se anuncia es solo el cambio de estado, y aparte. Antes toda la
+     línea era la región anunciada: con «hace N minutos» dentro se volvía a
+     leer sola cada minuto, y con el botón dentro se leía también el botón. */
+  /* Mientras sincroniza se mantiene lo último dicho: la vuelta de cada minuto
+     no cambia el texto y no se vuelve a leer. Solo se oye un cambio de verdad. */
+  const asentado = sincro.fase === "error" ? tf("No se pudieron sincronizar: {e}", { e: sincro.error })
+    : sincro.fase === "al-dia" ? t("Listas al día.")
+      : sincro.fase === "sin-puente" ? t("Listas guardadas solo en este navegador.") : null;
+  const [anuncio, setAnuncio] = useState("");
+  if (asentado !== null && asentado !== anuncio) setAnuncio(asentado);
+  return <div className={`seguimiento-sincro ${sincro.fase}`}>
     <i aria-hidden="true" className="seguimiento-sincro-punto" />
     {texto}{" "}
     {sincro.fase !== "sincronizando" && sincro.fase !== "esperando" && <button type="button" className="seguimiento-sincro-boton" onClick={() => void sincronizarSeguimiento()}>{t("Sincronizar ahora")}</button>}
+    <span className="solo-lector" role="status">{anuncio}</span>
   </div>;
 }
