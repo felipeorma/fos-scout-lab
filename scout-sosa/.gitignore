@@ -1,0 +1,8 @@
+data/
+assets/
+charts/
+png/
+*.pdf
+*.html
+*.zip
+__pycache__/
