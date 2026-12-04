@@ -1,6 +1,7 @@
 "use client";
 
-import { useDeferredValue, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { useDeferredValue, useMemo, useState, type MouseEvent } from "react";
+import { useCajonLateral } from "./useFoco";
 import { candidatosParaEquipo, frenteDePareto, nivelDeFila, rankingDeCohorte, type Candidato, type FilaRanking, type OpcionesDeRanking } from "@/lib/ranking";
 import { PUNTOS_POR_RATING_INDICE, nivelDeLiga, type EntradaOpta } from "@/lib/nivelDeLiga";
 import { MINUTOS_FIABLES, margenDelIndice } from "@/lib/fiabilidad";
@@ -166,23 +167,8 @@ export function RankingPage({ onSelectPlayer, destinatario = "", logoDestinatari
   });
   // El panel "Más filtros" (equipo, pasaporte, mercado, encaje).
   const [masFiltrosAbierto, setMasFiltrosAbierto] = useState(false);
-  const cajonMasFiltros = useRef<HTMLElement>(null);
-  const botonMasFiltros = useRef<HTMLButtonElement>(null);
-  /* Al abrirlo, el foco entra en el panel; al cerrarlo, vuelve al botón.
-     Antes se quedaba fuera y con el teclado había que recorrer toda la página
-     para llegar a lo que acababa de abrirse. */
-  const cerrarMasFiltros = () => { setMasFiltrosAbierto(false); botonMasFiltros.current?.focus({ preventScroll: true }); };
-  useEffect(() => {
-    if (!masFiltrosAbierto) return;
-    cajonMasFiltros.current?.querySelector<HTMLElement>("button, select, input")?.focus({ preventScroll: true });
-    const alPulsar = (evento: globalThis.KeyboardEvent) => {
-      if (evento.key !== "Escape") return;
-      setMasFiltrosAbierto(false);
-      botonMasFiltros.current?.focus({ preventScroll: true });
-    };
-    window.addEventListener("keydown", alPulsar);
-    return () => window.removeEventListener("keydown", alPulsar);
-  }, [masFiltrosAbierto]);
+  // Al abrirlo, el foco entra; Escape lo cierra y el foco vuelve al botón.
+  const cajonMasFiltros = useCajonLateral(masFiltrosAbierto, () => setMasFiltrosAbierto(false));
   const cambiarAjusteDeClub = (activo: boolean) => {
     setAjustarPorClub(activo);
     try { window.localStorage.setItem(CLAVE_AJUSTE_CLUB, activo ? "si" : "no"); } catch { /* preferencia opcional */ }
@@ -415,7 +401,7 @@ export function RankingPage({ onSelectPlayer, destinatario = "", logoDestinatari
       aria-label={t("Más filtros")} aria-hidden={!masFiltrosAbierto} inert={!masFiltrosAbierto}>
       <header className="cajon-cabecera">
         <h2>{t("Más filtros")}</h2>
-        <button type="button" className="menu-cerrar" aria-label={t("Cerrar")} onClick={cerrarMasFiltros}><X size={15} /></button>
+        <button type="button" className="menu-cerrar" aria-label={t("Cerrar")} onClick={() => setMasFiltrosAbierto(false)}><X size={15} /></button>
       </header>
       <div className="panel-seccion">
         <span className="panel-seccion-titulo">{t("Quiénes")}</span>
@@ -460,7 +446,7 @@ export function RankingPage({ onSelectPlayer, destinatario = "", logoDestinatari
         como "baja estos N". La lista de pantalla se corta en cuarenta; el CSV
         lleva todas las que pasan los filtros, con sus métricas destacadas. */}
     <BarraDeFiltros campos={["liga", "minutos", "edad"]} resultado={listados.length} extra={
-      <button ref={botonMasFiltros} type="button" className={masFiltrosActivos ? "filtro-chip activo rank-mas-filtros" : "filtro-chip rank-mas-filtros"}
+      <button type="button" className={masFiltrosActivos ? "filtro-chip activo rank-mas-filtros" : "filtro-chip rank-mas-filtros"}
         onClick={() => setMasFiltrosAbierto(true)} aria-controls="mas-filtros-del-ranking" aria-expanded={masFiltrosAbierto}>
         <span>{t("Más filtros")}</span>{masFiltrosActivos > 0 && <b>{masFiltrosActivos}</b>}
       </button>

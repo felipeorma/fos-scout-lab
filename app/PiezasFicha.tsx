@@ -669,7 +669,8 @@ export function PiezaFicha({ pieza, datos, opcion, onOpcion }: {
           {top.map(({ i, z }, posicion) => (
             <li key={i} className={i === indice ? "activo" : undefined} onClick={() => onAbrirJugador?.(i)}>
               <span>{posicion + 1}</span>
-              <b>{nombres(i)}<small>{[String(rows[i]?.Team ?? ""), ...(contexto.ligasExtra?.length ? [datos.ligaEnLaLista(i)] : [])].filter(Boolean).join(" · ")}</small><BarraDegradada valor={(z / Math.max(top[0]?.z ?? 1, 0.01)) * 100} tonos={tonosDeColor(conjuntoDeFamilia(familia.id).color)} /></b>
+              {/* El nombre es el botón (teclado y lector de pantalla); el clic sube a la fila, que sigue abriendo con el ratón. */}
+              <b>{onAbrirJugador ? <button type="button" className="boton-texto" aria-current={i === indice ? "true" : undefined}>{nombres(i)}</button> : nombres(i)}<small>{[String(rows[i]?.Team ?? ""), ...(contexto.ligasExtra?.length ? [datos.ligaEnLaLista(i)] : [])].filter(Boolean).join(" · ")}</small><BarraDegradada valor={(z / Math.max(top[0]?.z ?? 1, 0.01)) * 100} tonos={tonosDeColor(conjuntoDeFamilia(familia.id).color)} /></b>
               <em>{conSigno(z)}</em>
             </li>
           ))}
@@ -709,7 +710,7 @@ export function PiezaFicha({ pieza, datos, opcion, onOpcion }: {
           {lista.map((p, posicion) => (
             <li key={p.index} onClick={() => onAbrirJugador?.(p.index)}>
               <span>{posicion + 1}</span>
-              <b>{p.name}</b>
+              <b>{onAbrirJugador ? <button type="button" className="boton-texto">{p.name}</button> : p.name}</b>
               <small>{[p.team, ...(contexto.ligasExtra?.length ? [datos.ligaEnLaLista(p.index)] : [])].filter(Boolean).join(" · ")}</small>
               <em>{`${num(p.similarity, 1)}%`}</em>
               <BarraDegradada valor={p.similarity} tonos={TONOS_ACENTO} />

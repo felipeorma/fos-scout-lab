@@ -1,6 +1,7 @@
 "use client";
 
 import { numberLocale, t, tf } from "@/lib/i18n";
+import { moverEnRadios, tabDeRadio } from "./useFoco";
 
 /** Cómo se mide a un jugador con varias temporadas: una sola, o la media de varias. */
 export type ModoDePeriodo = "una" | "media";
@@ -93,9 +94,9 @@ export function PeriodoDelJugador({ jugador, temporadas, periodo, respondido, on
     </div>}
     <div className="periodo-control">
       <span className="periodo-titulo">{t("Temporadas")}</span>
-      <div className="rank-tabs periodo-modo" role="radiogroup" aria-label={t("Cómo se mide")}>
-        <button type="button" role="radio" aria-checked={periodo.modo === "una"} className={periodo.modo === "una" ? "on" : undefined} disabled={deshabilitado} onClick={() => elegirModo("una")}>{t("Una temporada")}</button>
-        <button type="button" role="radio" aria-checked={periodo.modo === "media"} className={periodo.modo === "media" ? "on" : undefined} disabled={deshabilitado} onClick={() => elegirModo("media")}>{t("Media de varias")}</button>
+      <div className="rank-tabs periodo-modo" role="radiogroup" aria-label={t("Cómo se mide")} onKeyDown={moverEnRadios}>
+        <button type="button" role="radio" aria-checked={periodo.modo === "una"} tabIndex={tabDeRadio(periodo.modo === "una", true, true)} className={periodo.modo === "una" ? "on" : undefined} disabled={deshabilitado} onClick={() => elegirModo("una")}>{t("Una temporada")}</button>
+        <button type="button" role="radio" aria-checked={periodo.modo === "media"} tabIndex={tabDeRadio(periodo.modo === "media", false, true)} className={periodo.modo === "media" ? "on" : undefined} disabled={deshabilitado} onClick={() => elegirModo("media")}>{t("Media de varias")}</button>
       </div>
       <div className="periodo-fichas">
         {conMetricas.map((temporada) => {

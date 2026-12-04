@@ -106,11 +106,8 @@
   box-shadow: var(--elev-2);
   animation: portada-entra .42s var(--curva) both;
 }
-.app-shell .espacio-switch > button { display: inline-flex; align-items: center; gap: var(--sp-2); }
-.app-shell .espacio-switch img { display: block; object-fit: contain; }
 /* Apagado mientras no es el espacio activo: el escudo encendido es el que
    dice para quién se está trabajando. */
-.app-shell .espacio-switch > button:not(.active) img { filter: grayscale(1); opacity: .55; }
 @media (prefers-reduced-motion: reduce) { .app-shell .portada-retrato { animation: none; } }
 
 /* =====================================================================
@@ -449,8 +446,7 @@ button.menu-fila:active { transform: scale(.985); }
    una por línea: mucha tinta para poca información y difícil de barrer con la
    vista. Se acercan al control y bajan de peso, que es como se leen las de
    Ajustes: primero el dato, la etiqueta sirviéndolo. */
-.app-shell .control-panel .field-label,
-.app-shell .control-panel .selection-step-title {
+.app-shell .control-panel .field-label {
   color: var(--muted);
   font-size: 11px;
   letter-spacing: .05em;

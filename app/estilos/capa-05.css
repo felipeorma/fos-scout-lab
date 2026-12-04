@@ -7,25 +7,17 @@
 .app-shell[data-tema="claro"] .button.primary,
 .app-shell[data-tema="claro"] .button.primary *,
 .app-shell[data-tema="claro"] .studio-flow li.current > span,
-.app-shell[data-tema="claro"] .studio-flow li.done > span,
-.app-shell[data-tema="claro"] .espacio-switch button.active,
-.app-shell[data-tema="claro"] .studio-brand-mark,
-.app-shell[data-tema="claro"] .report-page-tabs button.active > b { color: #fff; }
-.app-shell[data-tema="claro"] .report-page-tabs button.active > b { color: var(--ink); }
+.app-shell[data-tema="claro"] .studio-flow li.done > span { color: #fff; }
 
 /* Los contenedores tienen que declarar su color para que heredar signifique
    algo; varios solo lo tenían en el tema oscuro. */
 .app-shell[data-tema="claro"] .topbar,
 .app-shell[data-tema="claro"] .control-panel,
-.app-shell[data-tema="claro"] .report-page-tabs,
 .app-shell[data-tema="claro"] .datos-page,
 .app-shell[data-tema="claro"] .rank-page,
 .app-shell[data-tema="claro"] .pool-page,
-.app-shell[data-tema="claro"] .similarity-studio,
 .app-shell[data-tema="claro"] .runs-page,
-.app-shell[data-tema="claro"] .filtros-barra,
-.app-shell[data-tema="claro"] .datos-barra,
-.app-shell[data-tema="claro"] .landing-hero { color: var(--ink); }
+.app-shell[data-tema="claro"] .filtros-barra { color: var(--ink); }
 
 /* Lo secundario se distingue por tono, no por opacidad sobre negro. */
 .app-shell[data-tema="claro"] :is(.filtros-barra, .datos-page, .rank-page, .pool-page, .similarity-studio, .control-panel, .datos-barra, .landing-hero)
@@ -41,16 +33,9 @@
 .app-shell .interruptor.on > .interruptor-lado:last-of-type { color: var(--ink); font-weight: 800; }
 .app-shell .interruptor.on > .interruptor-lado:first-of-type,
 .app-shell .interruptor:not(.on) > .interruptor-lado:last-of-type { color: var(--muted); font-weight: 600; }
-
-.app-shell[data-tema="claro"] .report-page-tabs button > b { color: var(--ink); }
-.app-shell[data-tema="claro"] .report-page-tabs button > small,
-.app-shell[data-tema="claro"] .tab-grupo-nombre { color: var(--muted); }
 .app-shell[data-tema="claro"] .datos-cifra > b { color: var(--acento, var(--ink)); }
 .app-shell[data-tema="claro"] .filtros-barra-cola > b { color: var(--acento, var(--ink)); }
-.app-shell[data-tema="claro"] .button.secondary,
-.app-shell[data-tema="claro"] .datos-conectar,
-.app-shell[data-tema="claro"] .api-connect-button { color: var(--ink); border-color: var(--line); }
-.app-shell[data-tema="claro"] .privacy-pill { color: var(--muted); }
+.app-shell[data-tema="claro"] .button.secondary { color: var(--ink); border-color: var(--line); }
 .app-shell[data-tema="claro"] .rank-list > li > b { color: var(--ink); }
 .app-shell[data-tema="claro"] .rank-list > li > b > u,
 .app-shell[data-tema="claro"] .rank-nombre small { color: var(--muted); }
@@ -61,9 +46,9 @@
 
 /* Los pasos de la similitud: la página tenía cuatro bloques del mismo peso y
    no decía en qué orden se usan. Un rótulo por paso basta para ordenarla. */
-.app-shell .paso-rotulo, .app-shell .similarity-paso { display: flex; align-items: baseline; gap: var(--sp-2); margin: var(--sp-6) 0 var(--sp-3); color: var(--muted); font-size: var(--ui-label); }
-.app-shell .paso-rotulo:first-of-type, .app-shell .similarity-paso:first-of-type { margin-top: 0; }
-.app-shell .paso-rotulo > b, .app-shell .similarity-paso > b { display: inline-grid; place-items: center; min-width: 54px; min-height: 22px; padding: 0 var(--sp-2); border-radius: var(--radio-pill); background: var(--acento-suave, rgba(255,255,255,.08)); color: var(--acento-claro, var(--ink)); font-size: var(--ui-micro); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.app-shell .paso-rotulo { display: flex; align-items: baseline; gap: var(--sp-2); margin: var(--sp-6) 0 var(--sp-3); color: var(--muted); font-size: var(--ui-label); }
+.app-shell .paso-rotulo:first-of-type { margin-top: 0; }
+.app-shell .paso-rotulo > b { display: inline-grid; place-items: center; min-width: 54px; min-height: 22px; padding: 0 var(--sp-2); border-radius: var(--radio-pill); background: var(--acento-suave, rgba(255,255,255,.08)); color: var(--acento-claro, var(--ink)); font-size: var(--ui-micro); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .app-shell .similarity-weight-panel { margin-top: var(--sp-6); }
 .app-shell .similarity-weight-panel.plegado { opacity: .75; }
 .app-shell .similarity-weight-panel.plegado:hover { opacity: 1; }
@@ -83,10 +68,8 @@
    negras con texto blanco encima. Se pasan a papel con línea, como el resto
    del chrome. */
 .app-shell[data-tema="claro"] .similarity-target-bar,
-.app-shell[data-tema="claro"] .similarity-filter-panel,
 .app-shell[data-tema="claro"] .similarity-ranking-card,
-.app-shell[data-tema="claro"] .similarity-weight-panel,
-.app-shell[data-tema="claro"] .similarity-comparison-card {
+.app-shell[data-tema="claro"] .similarity-weight-panel {
   border-color: var(--line);
   background: var(--paper);
   color: var(--ink);
@@ -95,18 +78,15 @@
 .app-shell[data-tema="claro"] .similarity-target-copy,
 .app-shell[data-tema="claro"] .similarity-target-copy b,
 .app-shell[data-tema="claro"] .similarity-results-head b,
-.app-shell[data-tema="claro"] .similarity-panel-title b,
 .app-shell[data-tema="claro"] .similarity-table td { color: var(--ink); }
 .app-shell[data-tema="claro"] .similarity-target-copy > span,
 .app-shell[data-tema="claro"] .similarity-target-copy small,
 .app-shell[data-tema="claro"] .similarity-results-head span,
-.app-shell[data-tema="claro"] .similarity-panel-title small,
 .app-shell[data-tema="claro"] .similarity-table th { color: var(--muted); }
 .app-shell[data-tema="claro"] .similarity-table tr { border-color: var(--line); }
 .app-shell[data-tema="claro"] .similarity-table tbody tr:hover { background: rgba(0,0,0,.035); }
-.app-shell[data-tema="claro"] .similarity-model-badge { border-color: var(--line); background: var(--canvas); color: var(--muted); }
 .app-shell[data-tema="claro"] .similarity-weight-grid label { border-color: var(--line); background: var(--canvas); }
-.app-shell[data-tema="claro"] .paso-rotulo > b, .app-shell[data-tema="claro"] .similarity-paso > b { background: var(--acento-suave, rgba(0,0,0,.06)); }
+.app-shell[data-tema="claro"] .paso-rotulo > b { background: var(--acento-suave, rgba(0,0,0,.06)); }
 .app-shell[data-tema="claro"] .similarity-results-head,
 .app-shell[data-tema="claro"] .similarity-results-head h2,
 .app-shell[data-tema="claro"] .similarity-results-head b { color: var(--ink); background: var(--paper); }
@@ -140,21 +120,10 @@
 .app-shell[data-tema="claro"] .pool-page h2,
 .app-shell[data-tema="claro"] .pool-page h3,
 .app-shell[data-tema="claro"] .runs-page h2 { color: var(--ink); }
-.app-shell[data-tema="claro"] .rank-filters select,
-.app-shell[data-tema="claro"] .runs-controls select,
-.app-shell[data-tema="claro"] .runs-controls input { border-color: var(--line); background: var(--canvas); color: var(--ink); }
 .app-shell[data-tema="claro"] .rank-tabs button { border-color: var(--line); color: var(--muted); }
 .app-shell[data-tema="claro"] .rank-tabs button.on { color: var(--ink); background: var(--acento-suave, rgba(0,0,0,.06)); }
 .app-shell .similarity-efecto-modo { margin: var(--sp-3) 0 0; padding: var(--sp-3) var(--sp-4); border: 1px solid var(--acento-borde, rgba(255,255,255,.16)); border-radius: var(--radio-sm); background: var(--acento-suave, rgba(255,255,255,.04)); color: var(--acento-claro, inherit); font-size: var(--ui-body); line-height: 1.55; }
 .app-shell[data-tema="claro"] .similarity-efecto-modo { border-color: var(--line); background: var(--canvas); color: var(--ink); }
-
-/* Recordatorio de la base activa en la barra lateral. Sustituye al panel que
-   repetía, con otro aspecto, lo que ya hace la etapa "1 · Datos". */
-.app-shell .base-recordatorio { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); width: 100%; min-height: var(--toque); margin-bottom: var(--sp-3); padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); border-radius: var(--radio-sm); background: none; color: inherit; font-family: inherit; text-align: left; cursor: pointer; transition: border-color var(--transicion), background var(--transicion); }
-.app-shell .base-recordatorio:hover { border-color: var(--acento-borde, rgba(255,255,255,.3)); background: var(--acento-suave, rgba(255,255,255,.04)); }
-.app-shell .base-recordatorio b { display: block; font-size: var(--ui-label); }
-.app-shell .base-recordatorio small { display: block; color: var(--muted); font-size: var(--ui-micro); }
-.app-shell .base-recordatorio em { flex: none; color: var(--acento-claro, inherit); font-size: var(--ui-micro); font-style: normal; font-weight: 700; }
 
 /* =====================================================================
    Sistema de superficies · una sola escala para toda la interfaz
@@ -280,19 +249,6 @@
   line-height: 1.55;
 }
 
-/* La navegación: pestañas que se apoyan en el material, no botones con
-   caja. El activo se distingue por fondo, no por borde. */
-.app-shell .report-page-tabs {
-  padding: var(--sp-2);
-  border-radius: var(--r-tarjeta);
-  border: 1px solid var(--linea);
-  background: var(--material);
-  box-shadow: var(--elev-1);
-}
-.app-shell .report-page-tabs button { border: 0; background: none; }
-.app-shell .report-page-tabs button.active { background: var(--material-alto); box-shadow: var(--elev-1); }
-.app-shell[data-tema="claro"] .report-page-tabs button.active { background: rgba(0,0,0,.055); box-shadow: none; }
-
 /* La barra superior: material, no un bloque opaco. */
 .app-shell .topbar {
   border-bottom: 1px solid var(--linea);
@@ -308,8 +264,7 @@
    lugar de confiar en la cadena. */
 .app-shell :is(.datos-lista, .pool-resultado, .similarity-table, .rank-list) :is(td, li) { color: var(--ink); }
 .app-shell :is(.datos-lista, .pool-resultado, .similarity-table) th { color: var(--muted); }
-.app-shell .datos-lista td:first-child,
-.app-shell .pool-name { font-weight: 600; }
+.app-shell .datos-lista td:first-child { font-weight: 600; }
 .app-shell :is(.datos-lista, .pool-resultado, .similarity-table) :is(td, th) { border-color: var(--linea); }
 
 /* =====================================================================
@@ -428,11 +383,6 @@
    entrada larga se convierte en una espera. Bajo prefers-reduced-motion no
    se mueve nada. */
 .app-shell .portada-marca { max-width: 62ch; margin: 0 auto var(--sp-7); text-align: center; }
-.app-shell .portada-firma {
-  display: block; margin-bottom: var(--sp-2);
-  color: var(--acento-claro, var(--muted));
-  font-size: var(--ui-label); font-weight: 700; letter-spacing: .28em; text-transform: uppercase;
-}
 .app-shell .portada-marca h1 {
   margin: 0 0 var(--sp-3);
   font-size: clamp(34px, 5vw, 52px); font-weight: 600; letter-spacing: -.03em; line-height: 1.04;
@@ -440,20 +390,6 @@
 .app-shell .portada-lema {
   margin: 0 auto var(--sp-5); max-width: 54ch;
   color: var(--muted); font-size: var(--ui-lead); line-height: 1.5;
-}
-.app-shell .portada-clientes { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); margin-bottom: var(--sp-4); }
-.app-shell .portada-cliente {
-  display: inline-flex; align-items: center; gap: var(--sp-2);
-  min-height: var(--toque); padding: 0 var(--sp-4) 0 var(--sp-2);
-  border: 1px solid color-mix(in srgb, var(--club) 40%, transparent);
-  border-radius: var(--radio-pill);
-  background: color-mix(in srgb, var(--club) 10%, transparent);
-  font-size: var(--ui-body); font-weight: 600;
-}
-.app-shell .portada-cliente > i {
-  display: grid; place-items: center; width: 24px; height: 24px;
-  border-radius: 50%; background: var(--club); color: #fff;
-  font-style: normal; font-size: var(--ui-micro); font-weight: 800;
 }
 .app-shell .portada-plataformas {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--sp-3);
@@ -463,29 +399,17 @@
 .app-shell .portada-plataformas .logo-plataforma { border-radius: var(--radio-sm); opacity: .9; }
 
 @keyframes portada-entra { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-.app-shell .portada-firma,
 .app-shell .portada-marca h1,
 .app-shell .portada-lema,
-.app-shell .portada-clientes,
-.app-shell .portada-plataformas,
-.app-shell .database-gate > h2,
-.app-shell .database-gate > p,
-.app-shell .database-choice-grid {
+.app-shell .portada-plataformas {
   animation: portada-entra .42s var(--curva) both;
 }
 .app-shell .portada-marca h1 { animation-delay: .06s; }
 .app-shell .portada-lema { animation-delay: .12s; }
-.app-shell .portada-clientes { animation-delay: .18s; }
 .app-shell .portada-plataformas { animation-delay: .24s; }
-.app-shell .database-gate > h2 { animation-delay: .3s; }
-.app-shell .database-gate > p { animation-delay: .34s; }
-.app-shell .database-choice-grid { animation-delay: .38s; }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-shell .portada-firma, .app-shell .portada-marca h1, .app-shell .portada-lema,
-  .app-shell .portada-clientes, .app-shell .portada-plataformas,
-  .app-shell .database-gate > h2, .app-shell .database-gate > p,
-  .app-shell .database-choice-grid { animation: none; }
+  .app-shell .portada-marca h1, .app-shell .portada-lema, .app-shell .portada-plataformas { animation: none; }
 }
 
 /* La portada pintaba su propio degradado oscuro por encima del fondo del
@@ -498,14 +422,11 @@
 }
 .app-shell[data-tema="claro"] :is(.database-gate > h2, .portada-marca h1) { color: var(--ink); }
 .app-shell[data-tema="claro"] :is(.database-gate > p, .portada-lema) { color: var(--muted); }
-.app-shell[data-tema="claro"] .portada-cliente { color: var(--ink); }
 .app-shell[data-tema="claro"] .portada-plataformas { border-color: var(--linea); }
 
 /* Y en oscuro, que el título y las pastillas usen la tinta del tema en vez
    de heredar de donde caiga. */
 .app-shell .portada-marca h1 { color: var(--ink); }
-.app-shell .portada-cliente { color: var(--ink); }
-.app-shell .database-gate > h2 { color: var(--ink); }
 
 /* El logotipo de Wyscout se guardó en blanco sobre transparente, que es lo
    que necesita el tema oscuro. Sobre papel desaparece, así que en claro se
@@ -649,9 +570,6 @@
    después y con más peso que aquella regla. */
 .app-shell :is(.espacio-switch, .rank-tabs, .board-once-tabs) > button:is(.on, .active), .app-shell[data-tema="claro"] :is(.espacio-switch, .rank-tabs, .board-once-tabs) > button:is(.on, .active) {
   color: var(--ink);
-}
-.app-shell .espacio-switch > button:is(.on, .active) {
-  box-shadow: var(--elev-1), inset 0 0 0 1px color-mix(in srgb, var(--acento, var(--ink)) 30%, transparent);
 }
 
 /* Los desplegables y campos: el texto tiene que ser tinta, no el gris de la

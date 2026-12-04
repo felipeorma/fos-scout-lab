@@ -67,54 +67,6 @@
 .app-shell[data-tema] .rank-arq-card li:focus-visible { outline: 2px solid var(--acento-borde); outline-offset: -2px; }
 
 /* ---- Entre ligas ---- */
-.app-shell[data-tema] .pool-buscar { margin-top: 12px; padding: 0; border: 0; background: none; }
-.app-shell[data-tema] .pool-buscar .campo-busqueda { min-height: 40px; }
-.app-shell[data-tema] .pool-buscar .campo-busqueda > input { height: 38px; font-size: 15px; }
-.app-shell[data-tema] .pool-sugerencias {
-  margin: 8px 0 0; padding: 0; list-style: none;
-  display: block; max-height: 360px; overflow-y: auto;
-  border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--line);
-}
-.app-shell[data-tema] .pool-sugerencias > li + li > button { box-shadow: inset 0 1px 0 var(--line); }
-.app-shell[data-tema] .pool-sugerencias button {
-  width: 100%; min-height: 48px; padding: 8px 14px;
-  display: flex; align-items: center; gap: 10px;
-  border: 0; border-radius: 0;
-  color: var(--ink); background: none;
-  font: inherit; text-align: left; cursor: pointer;
-}
-.app-shell[data-tema] .pool-sugerencias button:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
-.app-shell[data-tema] .pool-sugerencias button > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.app-shell[data-tema] .pool-sugerencias b { color: var(--ink); font-size: 13.5px; font-weight: 600; }
-.app-shell[data-tema] .pool-sugerencias small { color: var(--muted); font-size: 11px; }
-.app-shell[data-tema] .pool-sugerencias .ui-icon { flex: none; color: var(--muted); opacity: .6; }
-.app-shell[data-tema] .pool-sin-resultados { margin: 10px 4px 0; color: var(--muted); font-size: 12px; }
-
-.pool-referencia { margin-top: 12px; overflow: hidden; border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
-.pool-referencia-fila {
-  position: relative; min-height: 54px; padding: 10px 14px;
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-}
-.pool-referencia-fila + .pool-referencia-fila::before { content: ""; position: absolute; top: 0; right: 0; left: 14px; height: 1px; background: var(--line); }
-.pool-referencia-fila > span { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.app-shell[data-tema] .pool-referencia small { color: var(--muted); font-size: 11px; }
-.app-shell[data-tema] .pool-referencia-fila:first-child b { color: var(--ink); font-size: 16px; font-weight: 650; letter-spacing: -0.015em; }
-.app-shell[data-tema] .pool-referencia-fila > span > span { color: var(--muted); font-size: 11.5px; }
-.app-shell[data-tema] .pool-flanco b { color: var(--ink); font-size: 13px; font-weight: 500; }
-.app-shell[data-tema] .pool-flanco small { font-size: 11.5px; line-height: 1.45; }
-.pool-cambiar {
-  flex: none; padding: 4px 2px;
-  border: 0; background: none;
-  color: var(--acento-claro); font: inherit; font-size: 13px; font-weight: 600;
-  cursor: pointer;
-}
-
-.app-shell[data-tema] .pool-resultado { margin-top: 16px; }
-.app-shell[data-tema] .pool-resultado > h3 {
-  margin: 0 4px 8px;
-  display: block;
-  color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
-}
 .pool-cuerpo { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .app-shell[data-tema] .pool-cuerpo > b { overflow: hidden; color: var(--ink); font-size: 13.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .app-shell[data-tema] .pool-cuerpo > small { overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
@@ -123,16 +75,13 @@
 .app-shell[data-tema] .pool-cifras > small { color: var(--muted); font-size: 11px; white-space: nowrap; }
 /* La cobertura baja avisa de que el parecido vale menos: en color, legible
    en los dos temas. */
-.app-shell[data-tema] .pool-cifras .pool-baja { color: #ff8a80; font-weight: 600; }
-.app-shell[data-tema="claro"] .pool-cifras .pool-baja { color: #b3261e; }
-.app-shell[data-tema] .pool-aviso { margin: 10px 4px 0; padding: 0; border: 0; background: none; color: var(--muted); font-size: 11px; line-height: 1.5; }
 
 @media screen and (max-width: 640px) {
   body:not(.print-layout-check) .app-shell[data-tema] :is(.rank-list, .pool-lista) > li { grid-template-columns: 24px minmax(0, 1fr) auto; }
   body:not(.print-layout-check) .app-shell[data-tema] :is(.rank-list, .pool-lista) > li > .rank-chevron, body:not(.print-layout-check) .app-shell[data-tema] :is(.rank-list, .pool-lista) > li > span:last-child:empty { display: none; }
 }
 @media print {
-  .como-se-calcula, .pool-cambiar, .pool-flanco, .rank-chevron { display: none !important; }
+  .como-se-calcula, .rank-chevron { display: none !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   .como-se-calcula > summary > .ui-icon { transition: none; }
@@ -159,8 +108,6 @@
 .app-shell[data-tema] p.rank-pie { color: var(--muted); }
 .app-shell[data-tema] small.rank-arq-metricas { color: var(--muted); }
 .app-shell[data-tema] .rank-arq-card > h3 { color: var(--acento-claro); }
-.app-shell[data-tema] p.pool-sin-resultados { color: var(--muted); }
-.app-shell[data-tema] p.pool-aviso { color: var(--muted); }
 .app-shell[data-tema] span.panel-seccion-titulo { color: var(--muted); }
 .app-shell[data-tema] .control-panel :is(.field-label, .selection-step-title) { color: var(--muted); }
 .app-shell[data-tema] span.menu-grupo-titulo { color: var(--muted); }
@@ -225,24 +172,8 @@
 
 /* Los KPI: una rejilla de cifras en una sola tarjeta, con separadores finos,
    en vez de seis cajitas con su borde y su etiqueta en versalitas de 7,5 px. */
-.app-shell[data-tema] .runs-side > .runs-kpis {
-  padding: 0; overflow: hidden;
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0;
-}
-.app-shell[data-tema] .runs-kpis > div { padding: 12px 14px; border: 0; border-radius: 0; background: none; box-shadow: none; }
-.app-shell[data-tema] .runs-kpis > div:is(:nth-child(2), :nth-child(3)) { box-shadow: inset 1px 0 0 var(--line); }
-.app-shell[data-tema] .runs-kpis > div:nth-child(4) { box-shadow: inset 0 1px 0 var(--line); }
-.app-shell[data-tema] .runs-kpis > div:is(:nth-child(5), :nth-child(6)) { box-shadow: inset 1px 0 0 var(--line), inset 0 1px 0 var(--line); }
-.app-shell[data-tema] .runs-kpis b { color: var(--ink); font-family: inherit; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.app-shell[data-tema] .runs-kpis span { margin-top: 2px; color: var(--muted); font-size: 11px; letter-spacing: normal; text-transform: none; }
 
 .app-shell[data-tema] .runs-reparto h4 { margin: 0 0 10px; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
-.app-shell[data-tema] .run-mix-row { grid-template-columns: minmax(0, 128px) minmax(0, 1fr) 62px; gap: 10px; margin-bottom: 7px; }
-.app-shell[data-tema] .run-mix-row > span { overflow: hidden; color: var(--ink); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
-.app-shell[data-tema] .run-mix-row > i { height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 9%, transparent); }
-.app-shell[data-tema] .run-mix-row > i > em { border-radius: inherit; background: var(--acento-claro); }
-.app-shell[data-tema] .run-mix-row > b { color: var(--ink); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.app-shell[data-tema] .run-mix-row > b > small { margin-left: 4px; color: var(--muted); font-size: 10.5px; font-weight: 400; }
 
 /* El plantel, con la misma lista que el ranking. */
 .app-shell[data-tema] .runs-squad { margin-top: 18px; }
@@ -262,22 +193,6 @@
 /* =====================================================================
    Rediseño 7 · Base activa y la línea de estado de los datos
    ===================================================================== */
-/* La línea de estado encima de cada página: sin tarjeta, en una línea. */
-.app-shell[data-tema] .datos-barra {
-  margin: 12px 0 0; padding: 0 4px; min-height: 30px;
-  gap: 8px;
-  border: 0; border-radius: 0; background: none; box-shadow: none;
-}
-.app-shell[data-tema] .datos-barra .datos-chip { min-height: 0; padding: 0; border: 0; background: none; opacity: 1; }
-.app-shell[data-tema] span.datos-barra-base { color: var(--ink); font-size: 12px; font-weight: 600; }
-.app-shell[data-tema] small.datos-barra-cuenta { margin: 0; color: var(--muted); font-size: 11.5px; }
-.app-shell[data-tema] .datos-barra .datos-conectar {
-  margin-left: auto; padding: 4px 2px;
-  display: inline-flex; align-items: center; gap: 3px;
-  border: 0; background: none;
-  color: var(--acento-claro); font-size: 12px; font-weight: 600;
-}
-.app-shell[data-tema] .datos-barra .datos-conectar:hover { opacity: .75; }
 
 /* El resumen: tres cifras con separadores y las plataformas al pie. */
 .app-shell[data-tema] .datos-resumen {

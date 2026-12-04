@@ -1686,6 +1686,8 @@ const EN: Record<string, string> = {
   "Cómo elegir": "How to choose",
   "Buscar": "Search",
   "Explorar por liga": "Browse by league",
+  "Ahora en otra liga": "Now in another league",
+  "Jugaron en esta liga en alguna de las temporadas cargadas y su club actual es de otra": "They played in this league in one of the loaded seasons and their current club is in another",
   "Dónde estás": "Where you are",
   "Clubes": "Clubs",
   "Las bases cargadas no dicen de qué liga es cada jugador: usa Buscar.": "The loaded data doesn't say each player's league: use Search.",

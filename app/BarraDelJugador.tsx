@@ -11,6 +11,8 @@ export const ABRIR_BUSCADOR = "fos-abrir-buscador";
 
 const normal = (texto: string) => texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const MAXIMO_RESULTADOS = 40;
+/** El grupo de «Ahora en otra liga» en Explorar; no choca con un nombre de club. */
+const EN_OTRA_LIGA = "\u0000en-otra-liga";
 const ordenar = new Intl.Collator("es", { sensitivity: "base", numeric: true }).compare;
 
 /**
@@ -51,6 +53,18 @@ export function BarraDelJugador({ jugadores, elegido, club, periodo, recientes, 
   const [equipo, setEquipo] = useState<string | null>(null);
   const raiz = useRef<HTMLDivElement>(null);
   const entrada = useRef<HTMLInputElement>(null);
+  /*
+   * Explorar por liga se hacía solo con el ratón: ligas, clubes y jugadores
+   * eran filas sin botón. Ahora son botones, y al bajar un nivel el foco pasa
+   * al primero de la lista nueva (el pulsado desaparece con la lista vieja).
+   */
+  const listaExplorar = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    if (modo !== "explorar") return;
+    const activo = document.activeElement;
+    if (activo && activo !== document.body && activo.isConnected) return;
+    listaExplorar.current?.querySelector<HTMLElement>("button")?.focus();
+  }, [modo, liga, equipo]);
   const idLista = useId();
 
   const resultados = useMemo(() => {
@@ -71,15 +85,43 @@ export function BarraDelJugador({ jugadores, elegido, club, periodo, recientes, 
     for (const jugador of jugadores) for (const l of jugador.ligas ?? []) cuenta.set(l, (cuenta.get(l) ?? 0) + 1);
     return [...cuenta].sort((a, b) => ordenar(a[0], b[0]));
   }, [abierto, modo, jugadores]);
+  /*
+   * Los clubes de una liga. Con varias temporadas cargadas, el registro de un
+   * jugador lleva su club más reciente: el que pasó de la Allsvenskan a un
+   * club neerlandés salía en la Allsvenskan bajo «ADO Den Haag · 1 jugador»,
+   * mezclado por orden alfabético con los dieciséis clubes de la liga. Ahora
+   * cada club tiene su liga (la de la mayoría de su plantilla) y los que
+   * siguen su carrera en otra se agrupan aparte, al final (ordenados por su
+   * club de ahora). Ahí caen también los clubes que bajaron o subieron.
+   */
   const equipos = useMemo(() => {
-    if (!liga) return [];
+    if (!liga) return { propios: [] as Array<[string, number]>, fuera: [] as JugadorDeLaBarra[] };
+    const ligasDelClub = new Map<string, Map<string, number>>();
+    for (const jugador of jugadores) {
+      if (!jugador.team) continue;
+      const cuentas = ligasDelClub.get(jugador.team) ?? new Map<string, number>();
+      for (const l of jugador.ligas ?? []) cuentas.set(l, (cuentas.get(l) ?? 0) + 1);
+      ligasDelClub.set(jugador.team, cuentas);
+    }
+    const esDeLaLiga = (club: string) => {
+      const cuentas = ligasDelClub.get(club);
+      if (!cuentas) return true;
+      const mayor = Math.max(...cuentas.values());
+      return cuentas.get(liga) === mayor;
+    };
     const cuenta = new Map<string, number>();
-    for (const jugador of jugadores) if (jugador.ligas?.includes(liga) && jugador.team) cuenta.set(jugador.team, (cuenta.get(jugador.team) ?? 0) + 1);
-    return [...cuenta].sort((a, b) => ordenar(a[0], b[0]));
+    const fuera: JugadorDeLaBarra[] = [];
+    for (const jugador of jugadores) {
+      if (!jugador.ligas?.includes(liga) || !jugador.team) continue;
+      if (esDeLaLiga(jugador.team)) cuenta.set(jugador.team, (cuenta.get(jugador.team) ?? 0) + 1);
+      else fuera.push(jugador);
+    }
+    return { propios: [...cuenta].sort((a, b) => ordenar(a[0], b[0])), fuera: fuera.sort((a, b) => ordenar(a.team, b.team) || ordenar(a.player, b.player)) };
   }, [liga, jugadores]);
   const delEquipo = useMemo(
-    () => (liga && equipo ? jugadores.filter((j) => j.team === equipo && j.ligas?.includes(liga)).sort((a, b) => ordenar(a.player, b.player)) : []),
-    [liga, equipo, jugadores],
+    () => (!liga || !equipo ? [] : equipo === EN_OTRA_LIGA ? equipos.fuera
+      : jugadores.filter((j) => j.team === equipo && j.ligas?.includes(liga)).sort((a, b) => ordenar(a.player, b.player))),
+    [liga, equipo, jugadores, equipos],
   );
 
   // Fuera del buscador, se cierra.
@@ -147,9 +189,9 @@ export function BarraDelJugador({ jugadores, elegido, club, periodo, recientes, 
       </button>
       {abierto && <div className="barra-jugador-panel" role="dialog" aria-label={t("Elegir jugador")}
         onKeyDown={(evento) => { if (evento.key === "Escape") setAbierto(false); }}>
-        <div className="rank-tabs barra-jugador-modos" role="tablist" aria-label={t("Cómo elegir")}>
-          <button type="button" role="tab" aria-selected={modo === "buscar"} className={modo === "buscar" ? "on" : undefined} onClick={() => abrir("buscar")}>{t("Buscar")}</button>
-          <button type="button" role="tab" aria-selected={modo === "explorar"} className={modo === "explorar" ? "on" : undefined} onClick={() => { setModo("explorar"); setLiga(null); setEquipo(null); }}>{t("Explorar por liga")}</button>
+        <div className="rank-tabs barra-jugador-modos" role="group" aria-label={t("Cómo elegir")}>
+          <button type="button" aria-pressed={modo === "buscar"} className={modo === "buscar" ? "on" : undefined} onClick={() => abrir("buscar")}>{t("Buscar")}</button>
+          <button type="button" aria-pressed={modo === "explorar"} className={modo === "explorar" ? "on" : undefined} onClick={() => { setModo("explorar"); setLiga(null); setEquipo(null); }}>{t("Explorar por liga")}</button>
         </div>
         {modo === "buscar" ? <>
           <label className="barra-jugador-campo">
@@ -172,12 +214,15 @@ export function BarraDelJugador({ jugadores, elegido, club, periodo, recientes, 
           <nav className="barra-jugador-ruta" aria-label={t("Dónde estás")}>
             <button type="button" onClick={() => { setLiga(null); setEquipo(null); }} aria-current={!liga ? "step" : undefined}>{t("Ligas")}</button>
             {liga && <><ChevronRight size={12} aria-hidden="true" /><button type="button" onClick={() => setEquipo(null)} aria-current={!equipo ? "step" : undefined}>{liga}</button></>}
-            {equipo && <><ChevronRight size={12} aria-hidden="true" /><span aria-current="step">{equipo}</span></>}
+            {equipo && <><ChevronRight size={12} aria-hidden="true" /><span aria-current="step">{equipo === EN_OTRA_LIGA ? t("Ahora en otra liga") : equipo}</span></>}
           </nav>
-          <ul aria-label={!liga ? t("Ligas") : !equipo ? t("Clubes") : t("Jugadores")}>
-            {!liga && ligas.map(([nombre, n]) => <li key={nombre} onClick={() => setLiga(nombre)}><b>{nombre}</b><small>{tf("{n} jugadores", { n: cuenta(n) })}</small></li>)}
-            {liga && !equipo && equipos.map(([nombre, n]) => <li key={nombre} onClick={() => setEquipo(nombre)}><b>{nombre}</b><small>{tf("{n} jugadores", { n: cuenta(n) })}</small></li>)}
-            {liga && equipo && delEquipo.map((jugador) => <li key={jugador.index} onClick={() => elegir(jugador)}><b>{jugador.player}</b></li>)}
+          <ul ref={listaExplorar} className="barra-jugador-explorar" aria-label={!liga ? t("Ligas") : !equipo ? t("Clubes") : t("Jugadores")}>
+            {!liga && ligas.map(([nombre, n]) => <li key={nombre}><button type="button" className="barra-jugador-opcion" onClick={() => setLiga(nombre)}><b>{nombre}</b><small>{tf("{n} jugadores", { n: cuenta(n) })}</small></button></li>)}
+            {liga && !equipo && equipos.propios.map(([nombre, n]) => <li key={nombre}><button type="button" className="barra-jugador-opcion" onClick={() => setEquipo(nombre)}><b>{nombre}</b><small>{tf("{n} jugadores", { n: cuenta(n) })}</small></button></li>)}
+            {liga && !equipo && equipos.fuera.length > 0 && <li className="aparte"><button type="button" className="barra-jugador-opcion" onClick={() => setEquipo(EN_OTRA_LIGA)}
+              title={t("Jugaron en esta liga en alguna de las temporadas cargadas y su club actual es de otra")}>
+              <b>{t("Ahora en otra liga")}</b><small>{tf("{n} jugadores", { n: cuenta(equipos.fuera.length) })}</small></button></li>}
+            {liga && equipo && delEquipo.map((jugador) => <li key={jugador.index}><button type="button" className="barra-jugador-opcion" onClick={() => elegir(jugador)}><b>{jugador.player}</b>{equipo === EN_OTRA_LIGA && <small>{jugador.team}</small>}</button></li>)}
           </ul>
           {!liga && !ligas.length && <p className="barra-jugador-vacio">{t("Las bases cargadas no dicen de qué liga es cada jugador: usa Buscar.")}</p>}
         </>}

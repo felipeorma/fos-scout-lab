@@ -10,6 +10,7 @@ import type { ApiCompetition } from "@/lib/remoteData";
 import { similarityMetricGroup } from "@/lib/similarityMetricGroups";
 import { ChipDeCambio, FilaDeMetrica, FranjaDeCifras, tonosDeColor } from "./KitNight";
 import { useFormaDelJugador } from "./useFormaDelJugador";
+import { moverEnRadios, tabDeRadio } from "./useFoco";
 import { Escudo } from "./Escudo";
 
 const VENTANAS = [3, 5, 10] as const;
@@ -96,8 +97,8 @@ export function FormaReciente({ informe, filas, indice, minutosMin, elegidas, po
           <h2>{fuente.jugador}</h2>
           <p>{tf("Sus últimos {n} partidos con {e}", { n: ventana, e: fuente.equipo })}</p>
         </div>
-        <div className="rank-tabs forma-ventanas" role="radiogroup" aria-label={t("Cuántos partidos")}>
-          {VENTANAS.map((n) => <button key={n} type="button" role="radio" aria-checked={ventana === n} className={ventana === n ? "on" : undefined} onClick={() => setVentana(n)}>{tf("Últimos {n}", { n })}</button>)}
+        <div className="rank-tabs forma-ventanas" role="radiogroup" aria-label={t("Cuántos partidos")} onKeyDown={moverEnRadios}>
+          {VENTANAS.map((n, i) => <button key={n} type="button" role="radio" aria-checked={ventana === n} tabIndex={tabDeRadio(ventana === n, i === 0, VENTANAS.some((v) => v === ventana))} className={ventana === n ? "on" : undefined} onClick={() => setVentana(n)}>{tf("Últimos {n}", { n })}</button>)}
         </div>
       </header>
 

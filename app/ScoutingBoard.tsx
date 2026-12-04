@@ -668,7 +668,7 @@ export function ScoutingBoard({ rows, minimumMinutes, onSelectPlayer, destinatar
                     <small>{[
                       ficha.equipo,
                       Number.isFinite(ficha.edad) ? tf("{n} años", { n: ficha.edad }) : "",
-                      ficha.minutos ? tf("{n} min", { n: Math.round(ficha.minutos) }) : "",
+                      ficha.minutos ? tf("{n} min", { n: Math.round(ficha.minutos).toLocaleString(numberLocale()) }) : "",
                     ].filter(Boolean).join(" · ")}</small>
                     {ficha.destacadas.length > 0 && <span className="board-flags">
                       {ficha.destacadas.map((m) => <em key={m.label}>{t(m.label)} <u>P{m.percentile}</u></em>)}

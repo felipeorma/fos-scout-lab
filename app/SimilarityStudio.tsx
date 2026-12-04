@@ -1,5 +1,6 @@
 "use client";
 import { Interruptor } from "./Interruptor";
+import { useCajonLateral } from "./useFoco";
 import { Paso } from "./Paso";
 import { Desplegable } from "./BarraDeFiltros";
 import { MenuDeLigas } from "./MenuDesplegable";
@@ -343,12 +344,8 @@ export function SimilarityStudio({ rows, selectedIndex, sourceName, lang = "es",
   // "Más filtros" (pasaporte, rol secundario, lado, encaje): el mismo cajón
   // de la derecha que en el Ranking y en "Personalizar" de la ficha.
   const [masFiltrosAbierto, setMasFiltrosAbierto] = useState(false);
-  useEffect(() => {
-    if (!masFiltrosAbierto) return;
-    const alPulsar = (evento: KeyboardEvent) => { if (evento.key === "Escape") setMasFiltrosAbierto(false); };
-    window.addEventListener("keydown", alPulsar);
-    return () => window.removeEventListener("keydown", alPulsar);
-  }, [masFiltrosAbierto]);
+  // Al abrirlo, el foco entra; Escape lo cierra y el foco vuelve al botón.
+  const cajonMasFiltros = useCajonLateral(masFiltrosAbierto, () => setMasFiltrosAbierto(false));
   const barraDeLaHojaRef = useRef<HTMLDivElement | null>(null);
   const rankingRef = useRef<HTMLElement | null>(null);
   /** La pestaña abierta de "Personalizar la hoja". */
@@ -1289,7 +1286,7 @@ export function SimilarityStudio({ rows, selectedIndex, sourceName, lang = "es",
             {/* Lo que estrecha la lista y se usa menos, en el cajón de la
                 derecha: la fila de arriba queda para nombre, liga, año, edad,
                 minutos y rol. */}
-            <aside id="mas-filtros-de-similitud" className={masFiltrosAbierto ? "control-panel cajon-ajustes abierto" : "control-panel cajon-ajustes"}
+            <aside ref={cajonMasFiltros} id="mas-filtros-de-similitud" className={masFiltrosAbierto ? "control-panel cajon-ajustes abierto" : "control-panel cajon-ajustes"}
               aria-label={t("Más filtros")} aria-hidden={!masFiltrosAbierto} inert={!masFiltrosAbierto}>
               <header className="cajon-cabecera">
                 <h2>{t("Más filtros")}</h2>

@@ -32,6 +32,7 @@ import { SeguimientoPage } from "./SeguimientoPage";
 import { FormaReciente } from "./FormaReciente";
 import { cambiarSeguimiento, leerSeguimiento, quitarDelSeguimiento, useJugadoresSeguidos, useSiguiendo } from "./useSeguimiento";
 import { AvisoDeQuitado } from "./AvisoDeQuitado";
+import { enfocablesDe, moverEnRadios, tabDeRadio, useCajonLateral, useDialogo } from "./useFoco";
 import { seguir } from "@/lib/seguimiento";
 import { TemporadaDesdeWyscout, TemporadaEscrita } from "./TemporadaAMano";
 import { CLAVE_TEMPORADAS_A_MANO, delMismoAnioAMano, nuevaTemporadaAMano, type DatosDeTemporada, type TemporadaAMano } from "@/lib/temporadasAMano";
@@ -279,16 +280,17 @@ export default function ScoutStudio() {
   const [menuAbierto, setMenuAbierto] = useState(false);
   // El panel "Personalizar" de la ficha (antes la columna izquierda).
   const [ajustesAbiertos, setAjustesAbiertos] = useState(false);
+  // Al abrirlo, el foco entra; Escape lo cierra y el foco vuelve al botón que lo abrió.
+  const cajonDeAjustes = useCajonLateral(ajustesAbiertos, () => setAjustesAbiertos(false));
   function abrirAjustes(seccion?: string) {
     setAjustesAbiertos(true);
-    if (seccion) requestAnimationFrame(() => document.getElementById(seccion)?.scrollIntoView({ block: "start" }));
+    // Abierto desde «Métricas»: va a esa sección, y el foco con ella.
+    if (seccion) requestAnimationFrame(() => {
+      const destino = document.getElementById(seccion);
+      destino?.scrollIntoView({ block: "start" });
+      if (destino) enfocablesDe(destino)[0]?.focus({ preventScroll: true });
+    });
   }
-  useEffect(() => {
-    if (!ajustesAbiertos) return;
-    const alPulsar = (evento: KeyboardEvent) => { if (evento.key === "Escape") setAjustesAbiertos(false); };
-    window.addEventListener("keydown", alPulsar);
-    return () => window.removeEventListener("keydown", alPulsar);
-  }, [ajustesAbiertos]);
   useEffect(() => {
     try {
       const guardado = window.localStorage.getItem("fos-scout-tema");
@@ -304,6 +306,13 @@ export default function ScoutStudio() {
   const [reportTheme, setReportTheme] = useState<ReportTheme>(DEFAULT_REPORT_THEME);
   const [reportThemeLoaded, setReportThemeLoaded] = useState(false);
   const [aparienciaAbierta, setAparienciaAbierta] = useState(false);
+  /* Los diálogos: el foco entra al abrir, Tab no se sale por detrás del velo,
+     Escape cierra y el foco vuelve a donde estaba (lib en useFoco). El de
+     SkillCorner no se cierra mientras enlaza, igual que con el clic fuera. */
+  const dialogoApi = useDialogo(apiDialogOpen, () => setApiDialogOpen(false));
+  const dialogoSkillcorner = useDialogo(Boolean(scLink), () => setScLink(null), scLink?.stage !== "loading");
+  const dialogoVistaRapida = useDialogo(boardPreviewOpen, () => setBoardPreviewOpen(false));
+  const dialogoImprimir = useDialogo(printDialogOpen, () => setPrintDialogOpen(false));
   const [tipografia, setTipografia] = useState(TIPOGRAFIA_PREDETERMINADA);
   const [retrato, setRetrato] = useState<string>(RETRATO_PREDETERMINADO);
   // El estilo del recuadro del jugador cuelga de <body data-retrato> y se recuerda entre sesiones.
@@ -2463,7 +2472,7 @@ export default function ScoutStudio() {
 
             {aparienciaAbierta && <AparienciaPanel tema={tema} onTema={cambiarTema} reportTheme={reportTheme} onReportTheme={setReportTheme}
               radarColorMode={radarColorMode} onRadarColorMode={setRadarColorMode} tipografia={tipografia} onTipografia={setTipografia} retrato={retrato} onRetrato={setRetrato} onCerrar={() => setAparienciaAbierta(false)} />}
-            {apiDialogOpen && <div className="print-dialog-overlay" role="dialog" aria-modal="true" aria-label={t("Conectar plataformas de datos")} onClick={() => setApiDialogOpen(false)}>
+            {apiDialogOpen && <div ref={dialogoApi} className="print-dialog-overlay" role="dialog" aria-modal="true" aria-label={t("Conectar plataformas de datos")} onClick={() => setApiDialogOpen(false)}>
                 <div className="print-dialog api-dialog" onClick={(event) => event.stopPropagation()}>
                   <h3>{t("Conectar plataformas de datos")}</h3>
                   {apiStatus === null && <p>{t("Comprobando el servidor local…")}</p>}
@@ -2485,7 +2494,7 @@ export default function ScoutStudio() {
                 </div>
               </div>}
 
-            {scLink && <div className="print-dialog-overlay" role="dialog" aria-modal="true" aria-label={t("¿Enlazar datos físicos de SkillCorner?")} onClick={() => { if (scLink.stage !== "loading") setScLink(null); }}>
+            {scLink && <div ref={dialogoSkillcorner} className="print-dialog-overlay" role="dialog" aria-modal="true" aria-label={t("¿Enlazar datos físicos de SkillCorner?")} onClick={() => { if (scLink.stage !== "loading") setScLink(null); }}>
                 <div className="print-dialog api-dialog sc-link-dialog" onClick={(event) => event.stopPropagation()}>
                   {scLink.stage === "done" ? <>
                     <h3>{scLink.linked ? t("Datos físicos enlazados") : t("No coincidió ningún jugador")}</h3>
@@ -2663,7 +2672,7 @@ export default function ScoutStudio() {
                     hoja; ahora la hoja ocupa todo el ancho, lo que decide la
                     medición está en la barra de encima y esto se abre cuando
                     hace falta. El jugador se elige en la barra de arriba. */}
-                <aside id="ajustes-de-la-ficha" className={ajustesAbiertos ? "control-panel enrichment-controls cajon-ajustes abierto" : "control-panel enrichment-controls cajon-ajustes"}
+                <aside ref={cajonDeAjustes} id="ajustes-de-la-ficha" className={ajustesAbiertos ? "control-panel enrichment-controls cajon-ajustes abierto" : "control-panel enrichment-controls cajon-ajustes"}
                   aria-label={t("Personalizar la ficha")} aria-hidden={!ajustesAbiertos} inert={!ajustesAbiertos}>
                   <header className="cajon-cabecera">
                     <h2>{t("Personalizar la ficha")}</h2>
@@ -2967,7 +2976,7 @@ export default function ScoutStudio() {
                 /></div>
               )}
               {boardPreviewOpen && (
-                <div className="board-preview-overlay" role="dialog" aria-modal="true" aria-label={t("Vista rápida del reporte")} onClick={() => setBoardPreviewOpen(false)}>
+                <div ref={dialogoVistaRapida} className="board-preview-overlay" role="dialog" aria-modal="true" aria-label={t("Vista rápida del reporte")} onClick={() => setBoardPreviewOpen(false)}>
                   <div className="board-preview-dialog" onClick={(event) => event.stopPropagation()}>
                     <div className="board-preview-bar">
                       <span>{t("Vista rápida · vuelve a la mesa sin perder el filtro")}</span>
@@ -2983,7 +2992,7 @@ export default function ScoutStudio() {
                 </div>
               )}
 
-              {printDialogOpen && <div className="print-dialog-overlay" role="dialog" aria-modal="true" aria-label={t("¿Qué páginas quieres incluir en el PDF?")} onClick={() => setPrintDialogOpen(false)}>
+              {printDialogOpen && <div ref={dialogoImprimir} className="print-dialog-overlay" role="dialog" aria-modal="true" aria-label={t("¿Qué páginas quieres incluir en el PDF?")} onClick={() => setPrintDialogOpen(false)}>
                 {/* La hoja de imprimir, como una de iOS.
 
                     Eran casillas con borde propio, una debajo de otra, y los
@@ -3025,9 +3034,10 @@ export default function ScoutStudio() {
                   <div className="impresion-seccion impresion-aspecto">
                     <h4>{t("Aspecto")}</h4>
                   </div>
-                  <div className="impresion-temas" role="radiogroup" aria-label={t("Aspecto del informe")}>
-                    {REPORT_THEMES.map((opcion) => (
+                  <div className="impresion-temas" role="radiogroup" aria-label={t("Aspecto del informe")} onKeyDown={moverEnRadios}>
+                    {REPORT_THEMES.map((opcion, i) => (
                       <button key={opcion.name} type="button" role="radio" aria-checked={reportTheme.name === opcion.name}
+                        tabIndex={tabDeRadio(reportTheme.name === opcion.name, i === 0, REPORT_THEMES.some((otra) => otra.name === reportTheme.name))}
                         className={reportTheme.name === opcion.name ? "activo" : undefined} onClick={() => setReportTheme(opcion)}>
                         <i style={{ background: opcion.oscuro ? opcion.surface : opcion.paper }} aria-hidden="true"><b style={{ background: opcion.accent }} /></i>
                         <span>{opcion.name}</span>

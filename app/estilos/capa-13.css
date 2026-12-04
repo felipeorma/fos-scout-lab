@@ -65,7 +65,7 @@
 /* Tipografía de datos (guía de Huashu): cifras de ancho fijo para que las columnas no tiemblen,
    y nada de negrita o cursiva falsa: si la familia no trae el peso, no se inventa. */
 body { font-synthesis: none; }
-table, .metric-row b, .dossier-stat strong, .average-percentile strong, .rank-page td, .similarity-studio td { font-variant-numeric: tabular-nums; }
+table, .metric-row b, .dossier-stat strong, .average-percentile strong, .rank-page td { font-variant-numeric: tabular-nums; }
 
 /* ---- Recuadro del jugador: estilos elegibles en Apariencia (body[data-retrato]) ----
    Valen para los tres recuadros de la plataforma: la ficha (.dossier-portrait), la Ficha ampliada
@@ -217,16 +217,12 @@ body[data-retrato="neon"] .duel-header-photo .duel-header-glow { display: none; 
 }
 .app-shell .forma-hoja .forma-ventanas.rank-tabs > button:focus-visible { outline: 2px solid var(--report-accent); outline-offset: 1px; }
 
-
 /* Ficha: avisos de la cabecera y la fuerza del club alineada con el resto. */
 .jordhy-report .identity-line .identity-tm { color: var(--report-muted); font-size: 10px; font-weight: 500; }
 .jordhy-report .dossier-meta-grid .dossier-meta-lugar b { display: -webkit-box; overflow: hidden; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.3; }
 .jordhy-report { --report-aviso: #f5a524; }
 .jordhy-report:not([data-oscuro]) { --report-aviso: #a15c00; }
-.jordhy-report .dossier-contrato-aviso, .jordhy-report .dossier-stat-aviso { display: flex; align-items: center; gap: 4px; margin-top: 4px; color: var(--report-aviso); font-size: 9px; font-style: normal; font-weight: 700; letter-spacing: .02em; line-height: 1.25; }
-.jordhy-report .dossier-stat-aviso { justify-content: center; }
 .jordhy-report :is(.dossier-contrato-aviso, .dossier-stat-aviso)::before { content: "!"; display: inline-grid; flex: none; place-items: center; width: 11px; height: 11px; border-radius: 50%; background: var(--report-aviso); color: var(--report-paper); font-size: 8px; font-weight: 900; line-height: 1; }
-.jordhy-report .dossier-stat-aviso { text-transform: none; }
 .jordhy-report > .dossier-club { margin: 0; padding: 8px 22px; border-top: 1px solid var(--report-line); color: color-mix(in srgb, var(--report-ink) 62%, transparent); font-size: 10.5px; line-height: 1.45; }
 
 /* La foto recortada acaba en línea recta abajo (y a veces a un lado, donde
@@ -237,7 +233,6 @@ body[data-retrato="neon"] .duel-header-photo .duel-header-glow { display: none; 
   -webkit-mask-image: linear-gradient(to top, transparent 0, #000 7%);
   mask-image: linear-gradient(to top, transparent 0, #000 7%);
 }
-
 
 /* El logo de Transfermarkt abre su perfil (o le busca) en otra pestaña. */
 .transfermarkt-enlace { display: block; border-radius: 4px; color: inherit; text-decoration: none; transition: transform .15s ease, box-shadow .15s ease; }
@@ -270,7 +265,6 @@ body[data-retrato="cristal"] :is(.jordhy-report .shirt-number, .snap-retrato .sn
   color: rgba(255,255,255,.9); -webkit-text-stroke: .75px rgba(255,255,255,.55);
   font-size: calc(48px * var(--rt-k)); line-height: 1; text-shadow: 0 2px 12px rgba(0,0,0,.35); filter: none; opacity: 1;
 }
-
 
 /* Ficha: el índice es la cifra protagonista, junto al nombre (el anillo sale
    de la franja); al lado, el ajustado por club y la tendencia de sus últimos
@@ -319,7 +313,6 @@ body[data-retrato="cristal"] :is(.jordhy-report .shirt-number, .snap-retrato .sn
 .app-shell[data-tema] .area-parado-pct { font-size: 3.2px; }
 .app-shell[data-tema] .area-parado-zona { font-size: 2.8px; }
 
-
 /* Ficha ampliada: la tarjeta del jugador como la de Ficha y radar, en
    columna (la columna mide lo mismo que el recuadro de la ficha). Antes iba
    retrato e información lado a lado en 270 px y, con la letra a 11 px, los
@@ -345,7 +338,6 @@ body[data-retrato="cristal"] :is(.jordhy-report .shirt-number, .snap-retrato .sn
 .snap-retrato-franja { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .snap-retrato-franja span { letter-spacing: .02em; text-transform: none; }
 .snap-retrato-franja > div:is(.goles, .asistencias) b { color: var(--ink); }
-
 
 /* Ficha (4): Transfermarkt como fuente, no como protagonista. Su marca va
    pequeña y en gris junto al valor (y abre el perfil); sin valor, queda solo
@@ -378,7 +370,6 @@ body[data-retrato="cristal"] :is(.jordhy-report .shirt-number, .snap-retrato .sn
    una recta que partía el recuadro en dos —en el PDF, más marcada—. Ahora
    acaba en el mismo color con que empieza: sin costura (arriba, en las tres
    reglas ::before de Carta). */
-
 
 /* ---- Auditoría de diciembre de 2026: contrastes bajo 4,5:1, móvil ---- */
 /* Chips de cambio dentro de una hoja oscura con la app en tema claro: el
@@ -523,3 +514,21 @@ body[data-retrato="cristal"] :is(.jordhy-report .shirt-number, .snap-retrato .sn
 /* Títulos sin palabra huérfana y párrafos de cabecera sin viudas. */
 :is(.rank-page, .seguimiento-page, .datos-page) > header h2 { text-wrap: balance; }
 :is(.rank-page, .seguimiento-page, .datos-page) > header p { text-wrap: pretty; }
+
+/* Un botón que se lee como el texto que lleva: nombres que abren una ficha
+   dentro de listas de la hoja. Conserva el anillo de foco de todos los botones. */
+.boton-texto { display: inline; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; line-height: inherit; text-align: inherit; cursor: pointer; }
+.boton-texto:hover { text-decoration: underline; text-underline-offset: 2px; }
+@media print { .boton-texto:hover { text-decoration: none; } }
+
+/* Explorar por liga: cada fila es un botón a lo ancho, con la misma pinta
+   que tenía la fila. */
+.barra-jugador-panel .barra-jugador-explorar li { padding: 0; }
+/* «Ahora en otra liga»: va al final y aparte de los clubes de la liga. */
+.barra-jugador-panel .barra-jugador-explorar li.aparte { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+.barra-jugador-explorar li.aparte .barra-jugador-opcion > b { color: var(--muted); font-weight: 500; }
+.barra-jugador-opcion { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; min-width: 0; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.barra-jugador-opcion:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.app-shell .barra-jugador-opcion:focus-visible { outline: 2px solid var(--acento-claro, var(--acento)); outline-offset: -2px; background: color-mix(in srgb, var(--acento, #4f7cff) 12%, transparent); }
+.barra-jugador-opcion > b { overflow: hidden; color: var(--ink); font-size: 13.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.barra-jugador-opcion > small { flex: none; color: var(--muted); font-size: 12px; }

@@ -1,6 +1,5 @@
 .rank-flags em { padding: 2px 6px; border-radius: 999px; background: rgba(18,196,139,.1); color: #7fd9bd; font-size: 11px; font-style: normal; }
 .rank-flags em > u { color: var(--rk-green); text-decoration: none; }
-.rank-sin { color: var(--rk-dim); font-size: 11px; }
 .rank-empty { margin: 18px 0; color: var(--rk-dim); font-size: 11px; }
 .rank-arq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
 .rank-arq-card { padding: 12px 13px; border: 1px solid rgba(255,255,255,.08); border-radius: 9px; background: rgba(255,255,255,.025); }
@@ -10,7 +9,6 @@
 .rank-arq-card li { display: grid; grid-template-columns: 16px minmax(0, 1fr) 48px 24px; align-items: center; gap: 6px; padding: 3px 3px; border-radius: 5px; cursor: pointer; }
 .rank-arq-card li:hover { background: rgba(255,255,255,.045); }
 .rank-arq-metricas { display: block; margin-top: 8px; color: var(--rk-dim); font-size: 7.5px; line-height: 1.45; }
-@media print { .rank-filters { display: none !important; } }
 
 /* ==========================================================================
    Paletas por encargo.
@@ -71,21 +69,9 @@
 }
 
 /* Piezas que llevaban el degradado azul/violeta escrito a mano. */
-.app-shell[data-paleta] .espacio-switch button.active,
-.app-shell[data-paleta] .studio-brand-mark { background: var(--acento-degradado); }
-.app-shell[data-paleta] .report-page-tabs button.active {
-  border-color: var(--acento-borde);
-  background: var(--acento-suave);
-  color: var(--acento-claro);
-}
-.app-shell[data-paleta] .report-page-tabs button.active .tab-api { color: var(--acento-claro); background: var(--acento-suave); }
 .app-shell[data-paleta] .studio-flow li.current > span,
 .app-shell[data-paleta] .studio-flow li.done > span { background: var(--acento-degradado); }
-.app-shell[data-paleta] .kicker,
-.app-shell[data-paleta] .datos-conectar:hover { color: var(--acento-claro); }
-.app-shell[data-paleta] .datos-conectar:hover { border-color: var(--acento-borde); }
 .app-shell[data-paleta] .button.primary { background: var(--acento-degradado); border-color: var(--acento-borde); }
-.app-shell[data-paleta] .privacy-pill { border-color: var(--acento-borde); color: var(--acento-claro); background: var(--acento-suave); }
 
 /* La firma vive en el pie del informe: se edita como el resto de textos. */
 .firma-nota { margin: 0 0 9px; color: var(--muted); font-size: 8.5px; line-height: 1.45; }
@@ -127,23 +113,13 @@ table,
    ancho con su propio scroll. */
 @media (max-width: 900px) {
   .studio-topbar { height: auto; flex-wrap: wrap; gap: 10px; padding: 10px 14px; }
-  .studio-brand { flex: 1 1 100%; }
-  .espacio-switch, .studio-flow { flex: 1 1 auto; }
+  .studio-flow { flex: 1 1 auto; }
   .top-actions { flex: 1 1 100%; justify-content: flex-start; flex-wrap: wrap; gap: 6px; }
   .studio-flow { overflow-x: auto; scrollbar-width: none; }
   .studio-flow::-webkit-scrollbar { display: none; }
-  .report-page-tabs { overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
-  .report-page-tabs::-webkit-scrollbar { display: none; }
-  .report-page-tabs button { scroll-snap-align: start; }
   .report-workspace { grid-template-columns: 1fr; }
   .control-panel { position: static; }
   .page-content { padding: 20px 14px 40px; }
-  .datos-barra { flex-wrap: wrap; gap: 8px; }
-}
-
-@media (max-width: 900px) {
-  .report-page-tabs:not(.abierto) .tab-grupo-nombre { display: none; }
-  .report-page-tabs > em { display: none; }
 }
 
 /* Las páginas de análisis también salen en el PDF: sin esto el navegador les
@@ -155,73 +131,21 @@ table,
   }
 }
 
-
 /* ---- Buscador entre ligas ---- */
 .pool-page { --pl-ink: #eaf2f0; --pl-dim: #8fa3a0; width: 100%; max-width: 990px; margin: 18px auto 24px; padding: 24px 28px; box-sizing: border-box; color: var(--pl-ink); background: linear-gradient(168deg, #0d1a1f 0%, #10242a 62%, #0b1519 100%); font-family: var(--font-barlow), Arial, sans-serif; }
 .pool-page > header { padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,.09); }
 .pool-page > header h2 { margin: 0 0 5px; font-family: var(--font-space-grotesk), sans-serif; font-size: 24px; }
 .pool-page > header p { margin: 0; max-width: 74ch; color: var(--pl-dim); font-size: 10px; line-height: 1.55; }
-.pool-setup, .pool-buscar { margin-top: 14px; padding: 12px 13px; border: 1px solid rgba(255,255,255,.07); border-radius: 9px; background: rgba(255,255,255,.028); }
-.pool-row, .pool-filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; }
 .pool-page label { display: flex; flex-direction: column; gap: 3px; }
 .pool-page label > span { color: var(--pl-dim); font-size: 7.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
-.pool-page select, .pool-page input[type="number"], .pool-page input[type="text"], .pool-buscar input { width: 190px; padding: 4px 7px; border: 1px solid rgba(255,255,255,.16); border-radius: 6px; background: rgba(255,255,255,.05); color: var(--pl-ink); font-family: inherit; font-size: 10px; }
-.pool-load { padding: 6px 14px; border: 1px solid var(--acento-borde, rgba(255,255,255,.2)); border-radius: 999px; background: var(--acento-suave, rgba(255,255,255,.06)); color: var(--acento-claro, var(--pl-ink)); font-family: inherit; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
-.pool-load:disabled { opacity: .45; cursor: default; }
-.pool-ligas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
-.pool-ligas button { display: flex; align-items: baseline; gap: 5px; padding: 4px 10px; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; background: none; color: var(--pl-dim); font-family: inherit; font-size: 11px; cursor: pointer; }
-.pool-ligas button.on { border-color: var(--acento-borde, rgba(255,255,255,.35)); background: var(--acento-suave, rgba(255,255,255,.08)); color: var(--acento-claro, var(--pl-ink)); }
-.pool-ligas button > small { opacity: .6; font-size: 11px; }
-.pool-incluir { flex-direction: row !important; align-items: flex-start; gap: 8px; margin-top: 11px; cursor: pointer; }
-.pool-incluir input { width: 14px; height: 14px; margin-top: 1px; flex: none; }
-.pool-incluir > span { color: var(--pl-dim); font-size: 11px; line-height: 1.45; }
-.pool-estado { margin: 10px 0 0; color: var(--pl-dim); font-size: 11px; }
-.pool-fallos { margin: 8px 0 0; padding-left: 16px; color: #d79280; font-size: 11px; line-height: 1.5; }
-.pool-sugerencias { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
-.pool-sugerencias button { display: flex; align-items: baseline; gap: 6px; padding: 4px 10px; border: 1px solid rgba(255,255,255,.14); border-radius: 7px; background: none; color: var(--pl-ink); font-family: inherit; font-size: 11px; cursor: pointer; }
-.pool-sugerencias button.on { border-color: var(--acento-borde, rgba(255,255,255,.4)); background: var(--acento-suave, rgba(255,255,255,.08)); }
-.pool-sugerencias button > small { color: var(--pl-dim); font-size: 11px; }
-.pool-filtros { margin-top: 11px; }
-.pool-resultado { margin-top: 18px; }
-.pool-resultado h3 { display: flex; align-items: center; gap: 7px; margin: 0 0 5px; color: var(--acento-claro, var(--pl-ink)); font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
-.pool-resultado h3 > i { padding: 1px 7px; border-radius: 999px; background: rgba(255,255,255,.08); color: var(--pl-dim); font-size: 11px; font-style: normal; }
-.pool-resultado > p { margin: 0 0 10px; max-width: 78ch; color: var(--pl-dim); font-size: 11px; line-height: 1.55; }
-.pool-resultado table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.pool-resultado th { padding: 4px 6px; border-bottom: 1px solid rgba(255,255,255,.12); color: var(--pl-dim); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-align: left; text-transform: uppercase; }
-.pool-resultado td { padding: 5px 6px; border-bottom: 1px solid rgba(255,255,255,.05); font-size: 11px; }
-.pool-resultado tr.clicable { cursor: pointer; }
-.pool-resultado tr.clicable:hover td { background: rgba(255,255,255,.04); }
-.pool-name { font-weight: 600; }
-.pool-resultado td b { color: var(--acento-claro, var(--pl-ink)); }
-.pool-crudo { color: var(--pl-dim); }
-.pool-cobertura.baja { color: #d79280; }
-.pool-aviso { margin: 12px 0 0; padding: 9px 11px; border: 1px solid rgba(215,146,128,.28); border-radius: 7px; background: rgba(215,146,128,.07); color: #e0b3a5; font-size: 9px; line-height: 1.5; }
-@media print { .pool-setup, .pool-buscar { display: none !important; } .pool-page { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+.pool-page select, .pool-page input[type="number"], .pool-page input[type="text"] { width: 190px; padding: 4px 7px; border: 1px solid rgba(255,255,255,.16); border-radius: 6px; background: rgba(255,255,255,.05); color: var(--pl-ink); font-family: inherit; font-size: 10px; }
+@media print { .pool-page { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
 
 /* Aviso de muestra pequeña: el número sigue ahí, pero dice lo que vale. */
 .rank-muestra { margin: 0 0 12px; padding: 9px 11px; border: 1px solid rgba(231,180,90,.28); border-radius: 7px; background: rgba(231,180,90,.07); color: #e0c48a; font-size: 11px; line-height: 1.55; }
 .rank-muestra.grave { border-color: rgba(215,146,128,.34); background: rgba(215,146,128,.08); color: #e0b3a5; }
-.rank-filters select:disabled { opacity: .55; cursor: not-allowed; }
-.pool-ligas button > i { font-style: normal; opacity: .7; }
-.pool-aviso-anios { margin: 11px 0 0; padding: 9px 11px; border: 1px solid rgba(231,180,90,.3); border-radius: 7px; background: rgba(231,180,90,.07); color: #e0c48a; font-size: 9px; line-height: 1.55; }
-.pool-descartados { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 11px; }
-.pool-descartados > span { color: var(--pl-dim); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
-.pool-descartados > button { display: flex; align-items: center; gap: 5px; padding: 3px 9px; border: 1px solid rgba(228,112,94,.4); border-radius: 999px; background: rgba(228,112,94,.08); color: #e4a99e; font-family: inherit; font-size: 11px; cursor: pointer; }
-.pool-descartados > button:hover { background: rgba(228,112,94,.16); }
-.pool-descartados > button > i { font-style: normal; opacity: .8; }
 .carga-total { margin-top: 14px; padding: 9px 12px; border: 1px solid var(--acento-borde, rgba(255,255,255,.16)); border-radius: 7px; background: var(--acento-suave, rgba(255,255,255,.05)); color: var(--acento-claro, inherit); font-size: 11px; }
 .legal-page-shell.is-hidden { display: none !important; }
-
-/* Buscador entre ligas: atajos del menú, marca de solape y columna de liga. */
-.pool-atajos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
-.pool-atajos > button { padding: 4px 10px; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; background: none; color: var(--pl-dim); font-family: inherit; font-size: 11px; cursor: pointer; }
-.pool-atajos > button:hover:not(:disabled) { border-color: var(--acento-borde, rgba(255,255,255,.3)); color: var(--acento-claro, var(--pl-ink)); }
-.pool-atajos > button:disabled { opacity: .4; cursor: not-allowed; }
-.pool-atajos > span { color: var(--pl-dim); font-size: 11px; }
-.pool-ligas button > em { padding: 1px 5px; border-radius: 999px; background: var(--acento-suave, rgba(255,255,255,.12)); color: var(--acento-claro, var(--pl-ink)); font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .06em; }
-.pool-liga { color: var(--pl-dim); font-size: 11px; }
-.pool-incluir.apagada > span { opacity: .5; }
-.pool-incluir.apagada { cursor: default; }
 
 /* Marcas de plataforma: saber qué trae cada liga antes de cargarla. */
 .logo-plataforma { display: block; flex: none; object-fit: contain; }
@@ -231,20 +155,10 @@ table,
 .datos-chip .logo-plataforma { filter: grayscale(1); opacity: .5; }
 .datos-chip.on .logo-plataforma { filter: none; opacity: 1; }
 .api-platform-head .logo-plataforma { border-radius: 4px; }
-.pool-marcas { display: inline-flex; align-items: center; gap: 3px; margin-left: 1px; }
-.pool-marcas .logo-plataforma { border-radius: 3px; }
 
 /* Índice corregido por cobertura, con el crudo al lado en pequeño. */
 .rank-list > li > b { display: flex; align-items: baseline; justify-content: flex-end; gap: 3px; }
 .rank-list > li > b > u { color: var(--pl-dim); font-size: 11px; font-weight: 600; text-decoration: none; cursor: help; }
-.rank-cobertura { margin: 0 0 12px; padding: 9px 11px; border: 1px solid rgba(255,255,255,.1); border-radius: 7px; background: rgba(255,255,255,.03); color: var(--pl-dim); font-size: 11px; line-height: 1.55; }
-@media print { .rank-cobertura { display: none !important; } }
-
-/* Acotar por liga y año antes de elegir club, en la ficha. */
-.player-scope { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 11px; }
-.player-scope:has(> label:only-of-type) { grid-template-columns: 1fr; }
-.player-scope > small { grid-column: 1 / -1; color: var(--pl-dim); font-size: 11px; }
-.player-scope-vacio { color: #e0c48a !important; line-height: 1.5; }
 
 /* Similitud: contra qué se miden los percentiles. */
 .similarity-base-modo { display: flex; flex-direction: column; gap: 4px; min-width: 168px; }
@@ -267,14 +181,14 @@ table,
 /* Exportar a CSV: va pegado a la barra de filtros, porque lo que baja es
    exactamente lo que la barra ha dejado pasar. En la misma fila y no dentro
    de la barra para que no se lea como un filtro más. */
-.rank-barra, .pool-barra { display: flex; align-items: flex-start; gap: 10px; }
-.rank-barra > .filtros-barra, .pool-barra > .filtros-barra { flex: 1 1 auto; min-width: 0; }
+.rank-barra { display: flex; align-items: flex-start; gap: 10px; }
+.rank-barra > .filtros-barra { flex: 1 1 auto; min-width: 0; }
 .boton-exportar { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; margin-bottom: 16px; padding: 0 12px; min-height: 42px; border: 1px solid var(--acento-borde, rgba(255,255,255,.18)); border-radius: 12px; background: var(--acento-suave, rgba(255,255,255,.045)); color: var(--acento-claro, inherit); font-family: inherit; font-size: 11px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: border-color .15s, background .15s, transform .12s; }
 .boton-exportar:hover:not(:disabled) { border-color: var(--acento-borde, rgba(255,255,255,.34)); transform: translateY(-1px); }
 .boton-exportar:active:not(:disabled) { transform: none; }
 .boton-exportar:disabled { opacity: .4; cursor: not-allowed; }
 .boton-exportar > span { font-size: 12px; line-height: 1; }
-@media screen and (max-width: 760px) { body:not(.print-layout-check) .rank-barra, body:not(.print-layout-check) .pool-barra { flex-direction: column; } body:not(.print-layout-check) .boton-exportar { margin: -6px 0 16px; } }
+@media screen and (max-width: 760px) { body:not(.print-layout-check) .rank-barra { flex-direction: column; } body:not(.print-layout-check) .boton-exportar { margin: -6px 0 16px; } }
 @media print { .boton-exportar { display: none !important; } }
 
 /* Carreras: los del plantel que se caen por no tener ficha en la base. No es
@@ -363,8 +277,7 @@ table,
 .app-shell .filtros-barra > label > span,
 .app-shell .datos-cifra > span,
 .app-shell .datos-lista-titulo,
-.app-shell .datos-lista th,
-.app-shell .tab-grupo-nombre { font-size: var(--ui-micro); letter-spacing: .08em; }
+.app-shell .datos-lista th { font-size: var(--ui-micro); letter-spacing: .08em; }
 
 .app-shell .filtros-barra select,
 .app-shell .filtros-barra input,
@@ -379,9 +292,7 @@ table,
 /* ---- Altura de lo que se pincha ---- */
 .app-shell .filtros-barra select,
 .app-shell .filtros-barra input { min-height: var(--toque); border-radius: var(--radio-sm); }
-.app-shell .filtros-barra-cola > button,
-.app-shell .datos-conectar,
-.app-shell .api-connect-button { min-height: var(--toque); border-radius: var(--radio-pill); padding: 0 var(--sp-4); }
+.app-shell .filtros-barra-cola > button { min-height: var(--toque); border-radius: var(--radio-pill); padding: 0 var(--sp-4); }
 
 /* ---- Ritmo y profundidad ---- */
 .app-shell .filtros-barra { gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-5); border-radius: var(--radio-md); }
@@ -408,46 +319,21 @@ table,
    pestañas, portada y paneles laterales. Se suben por selector y no con una
    regla general, para no arrastrar al informe impreso, que comparte algunos
    nombres de clase. */
-.app-shell .tab-api,
-.app-shell .database-choice-tag,
-.app-shell .landing-stats,
 .app-shell .asset-source-heading,
 .app-shell .asset-source-name,
 .app-shell .season-source,
-.app-shell .theme-swatches,
-.app-shell .add-block-buttons,
-.app-shell .recipient-editor-head,
 .app-shell .recipient-link-status,
 .app-shell .profile-field-grid > label > span,
 .app-shell .studio-flow li small,
 .app-shell .panel-title p { font-size: var(--ui-micro); }
 
-.app-shell .report-page-tabs button > small,
 .app-shell .datos-chip,
-.app-shell .upload-box small,
 .app-shell .studio-flow li b { font-size: var(--ui-label); }
 
-.app-shell .report-page-tabs button > b,
-.app-shell .panel-title h2,
-.app-shell .database-choice > small { font-size: var(--ui-body); }
-
-.app-shell .database-choice > b { font-size: var(--ui-lead); }
-
-/* Las pestañas son lo más pinchado de la interfaz: merecen sitio. */
-.app-shell .report-page-tabs button { min-height: var(--toque); padding: var(--sp-2) var(--sp-3); border-radius: var(--radio-sm); transition: background var(--transicion), color var(--transicion); }
-.app-shell .tab-grupo { gap: var(--sp-1); }
-
-/* Portada: una sola acción primaria y aire alrededor, que es lo que pedía
-   el sistema. Las tres tarjetas ya no compiten en peso. */
-.app-shell .database-choice { padding: var(--sp-5); border-radius: var(--radio-lg); gap: var(--sp-2); transition: border-color var(--transicion), background var(--transicion), transform var(--transicion); }
-.app-shell .database-choice:hover:not(:disabled) { transform: translateY(-2px); }
-.app-shell .database-choice.featured { border-color: var(--acento-borde, rgba(255,255,255,.3)); }
+.app-shell .panel-title h2 { font-size: var(--ui-body); }
 
 /* Panel lateral: mismo ritmo que el resto. */
 .app-shell .control-panel { padding: var(--sp-4); border-radius: var(--radio-md); }
-.app-shell .upload-box { min-height: var(--toque); border-radius: var(--radio-sm); }
-.app-shell .field-group > .select-wrap > select,
-.app-shell .field-group > .select-wrap > input,
 .app-shell .field-group input[type="number"],
 .app-shell .field-group input[type="text"] { min-height: var(--toque); font-size: var(--ui-body); border-radius: var(--radio-sm); }
 
@@ -456,75 +342,38 @@ table,
    suelto abajo, y las tres pesaban igual. Ahora la recomendada ocupa el
    ancho y va delante; las otras dos van debajo, a la mitad, como lo que
    son: los casos particulares. */
-.app-shell .database-choice-grid { max-width: 760px; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
-.app-shell .database-choice.featured { grid-column: 1 / -1; min-height: 0; }
-.app-shell .database-choice.featured > b { font-size: var(--ui-title); letter-spacing: -.01em; }
-.app-shell .database-choice.featured > small { max-width: 58ch; }
-.app-shell .database-choice:not(.featured) { min-height: 0; }
-.app-shell .database-choice > em { min-height: var(--toque); display: inline-flex; align-items: center; gap: var(--sp-1); font-size: var(--ui-label); font-style: normal; }
-@media (max-width: 760px) {
-  .app-shell .database-choice-grid { grid-template-columns: 1fr; }
-}
 
 /* ---- Similitud, ranking y carreras: los controles ---------------------
    Solo lo que NO se imprime. La hoja de similitud comparte prefijo con su
    panel de trabajo —.similarity-comparison-card y .similarity-metric-head
    van dentro del PDF— así que la subida va selector a selector y no por
    prefijo, que se habría llevado la maquetación del informe por delante. */
-.app-shell .similarity-filter-panel label > span,
-.app-shell .similarity-panel-title small,
 .app-shell .similarity-target-bar label > span,
-.app-shell .similarity-base-modo > span,
-.app-shell .rank-filters label > span,
-.app-shell .runs-controls label > span { font-size: var(--ui-micro); }
+.app-shell .similarity-base-modo > span { font-size: var(--ui-micro); }
 
-.app-shell .similarity-filter-panel input,
-.app-shell .similarity-filter-panel select,
 .app-shell .similarity-target-bar select,
-.app-shell .rank-filters select,
-.app-shell .rank-filters input,
-.app-shell .runs-controls select,
-.app-shell .runs-controls input,
 .app-shell .rank-list > li,
 .app-shell .runs-estado { font-size: var(--ui-body); }
 
-.app-shell .similarity-panel-title b,
 .app-shell .rank-page header h2,
 .app-shell .pool-page header h2 { font-size: var(--ui-title); letter-spacing: -.01em; }
 
 /* Altura de lo que se pincha, también aquí. */
-.app-shell .similarity-filter-panel input,
-.app-shell .similarity-filter-panel select,
-.app-shell .similarity-target-bar select,
-.app-shell .rank-filters select,
-.app-shell .rank-filters input,
-.app-shell .runs-controls select,
-.app-shell .runs-controls input { min-height: var(--toque); border-radius: var(--radio-sm); }
+.app-shell .similarity-target-bar select { min-height: var(--toque); border-radius: var(--radio-sm); }
 .app-shell .rank-tabs button { min-height: 30px; border-radius: var(--radio-pill); padding: 0 var(--sp-3); }
 
 /* Las filas del ranking respiran: eran 5px de alto útil por fila. */
 .app-shell .rank-list > li { padding: var(--sp-2) var(--sp-2); gap: var(--sp-3); }
-.app-shell .pool-resultado td,
-.app-shell .pool-resultado th { padding: var(--sp-2) var(--sp-3); font-size: var(--ui-body); }
 
 /* ---- Barra superior y panel lateral: cierre del chrome ----------------
    Lo último que quedaba con la escala vieja. Con esto la interfaz entera
    —portada, navegación, filtros, las siete pantallas y estos dos— usa los
    mismos tamaños, el mismo ritmo y la misma altura de control. */
-.app-shell .studio-brand small,
-.app-shell .studio-flow li small,
-.app-shell .privacy-pill,
-.app-shell .datos-barra-titulo,
-.app-shell .datos-enlace,
-.app-shell .datos-barra small { font-size: var(--ui-micro); }
-.app-shell .studio-brand b,
+.app-shell .studio-flow li small { font-size: var(--ui-micro); }
 .app-shell .studio-flow li b { font-size: var(--ui-label); }
 
 .app-shell .topbar { gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); }
-.app-shell .topbar button,
-.app-shell .espacio-switch button,
-.app-shell .privacy-pill { min-height: var(--toque); border-radius: var(--radio-pill); padding: 0 var(--sp-3); }
-.app-shell .datos-barra { gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); border-radius: var(--radio-md); }
+.app-shell .topbar button { min-height: var(--toque); border-radius: var(--radio-pill); padding: 0 var(--sp-3); }
 .app-shell .datos-chip { min-height: 26px; padding: 0 var(--sp-2); border-radius: var(--radio-pill); }
 
 /* Los pasos de arriba son navegación, no decoración: se pinchan. */
@@ -593,8 +442,7 @@ html:has(.app-shell[data-tema="claro"]), html:has(.app-shell[data-tema="claro"])
 .app-shell[data-tema="claro"] :is(.print-dialog, .api-dialog) :is(h3, b, strong) { color: var(--ink); }
 .app-shell[data-tema="claro"] .print-dialog > p,
 .app-shell[data-tema="claro"] .print-dialog small,
-.app-shell[data-tema="claro"] .print-dialog label small,
-.app-shell[data-tema="claro"] .print-dialog-file-name span { color: var(--muted); }
+.app-shell[data-tema="claro"] .print-dialog label small { color: var(--muted); }
 .app-shell[data-tema="claro"] select option { color: var(--ink); background: var(--paper); }
 /* La nota de aviso era un rosa claro pensado para fondo oscuro. */
 .app-shell[data-tema="claro"] .print-dialog-note { color: #a83226; }   /* 6,67:1 sobre papel; el rosa anterior daba 1,71 */
@@ -618,9 +466,7 @@ html:has(.app-shell[data-tema="claro"]), html:has(.app-shell[data-tema="claro"])
 .app-shell[data-tema="claro"] .filtros-barra,
 .app-shell[data-tema="claro"] .datos-resumen,
 .app-shell[data-tema="claro"] .control-panel,
-.app-shell[data-tema="claro"] .datos-accion,
-.app-shell[data-tema="claro"] .database-choice,
-.app-shell[data-tema="claro"] .datos-barra {
+.app-shell[data-tema="claro"] .datos-accion {
   border-color: var(--line);
   background: var(--paper);
   box-shadow: var(--shadow);
@@ -637,15 +483,7 @@ html:has(.app-shell[data-tema="claro"]), html:has(.app-shell[data-tema="claro"])
 .app-shell[data-tema="claro"] .datos-lista td { border-color: var(--line); }
 .app-shell[data-tema="claro"] .rank-list > li { border-color: var(--line); }
 .app-shell[data-tema="claro"] .rank-list > li.clicable:hover { background: rgba(0,0,0,.035); }
-.app-shell[data-tema="claro"] .report-page-tabs button { color: var(--muted); }
-.app-shell[data-tema="claro"] .report-page-tabs button.active { color: var(--ink); background: rgba(0,0,0,.05); }
-.app-shell[data-tema="claro"] .datos-accion:hover:not(:disabled),
-.app-shell[data-tema="claro"] .database-choice:hover:not(:disabled) { background: var(--canvas); }
-
-/* Quitar una competición: discreto hasta que se pasa por la fila. */
-.app-shell .datos-quitar { width: 1%; text-align: right; }
-.app-shell .datos-quitar > button { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 0 var(--sp-3); border: 1px solid var(--line); border-radius: var(--radio-pill); background: none; color: var(--muted); font-family: inherit; font-size: var(--ui-micro); cursor: pointer; transition: border-color var(--transicion), color var(--transicion), background var(--transicion); }
-.app-shell .datos-quitar > button:hover { border-color: rgba(228,112,94,.45); color: #e4a99e; }
+.app-shell[data-tema="claro"] .datos-accion:hover:not(:disabled) { background: var(--canvas); }
 
 /* ---- Tema claro: los textos y superficies que estaban fijados para oscuro
    Buena parte del chrome llevaba el color escrito a mano —#dce4f2, #a8b4b7,
@@ -655,25 +493,19 @@ html:has(.app-shell[data-tema="claro"]), html:has(.app-shell[data-tema="claro"])
 .app-shell[data-tema="claro"] .datos-page,
 .app-shell[data-tema="claro"] .rank-page,
 .app-shell[data-tema="claro"] .pool-page,
-.app-shell[data-tema="claro"] .studio-brand b,
 .app-shell[data-tema="claro"] .panel-title h2,
-.app-shell[data-tema="claro"] .database-choice,
 .app-shell[data-tema="claro"] .rank-list > li { color: var(--ink); }
 
 .app-shell[data-tema="claro"] .datos-lista th,
 .app-shell[data-tema="claro"] .datos-cifra > span,
 .app-shell[data-tema="claro"] .datos-lista-titulo,
-.app-shell[data-tema="claro"] .studio-brand small,
 .app-shell[data-tema="claro"] .panel-title p,
-.app-shell[data-tema="claro"] .tab-grupo-nombre,
 .app-shell[data-tema="claro"] .datos-page > header > p,
-.app-shell[data-tema="claro"] .database-choice > small,
 .app-shell[data-tema="claro"] .filtros-barra > label > span { color: var(--muted); }
 
 /* La barra superior y la de pestañas eran cristal oscuro: sobre papel se
    convierten en papel con una línea. */
-.app-shell[data-tema="claro"] .topbar,
-.app-shell[data-tema="claro"] .report-page-tabs {
+.app-shell[data-tema="claro"] .topbar {
   border-color: var(--line);
   background: var(--paper);
   box-shadow: var(--shadow);
@@ -683,18 +515,11 @@ html:has(.app-shell[data-tema="claro"]), html:has(.app-shell[data-tema="claro"])
 .app-shell[data-tema="claro"] .studio-flow li > span { color: #fff; }
 .app-shell[data-tema="claro"] .studio-flow li:not(.current):not(.done) > span { color: var(--muted); background: rgba(0,0,0,.07); }
 .app-shell[data-tema="claro"] .pool-page { background: var(--paper); }
-.app-shell[data-tema="claro"] .pool-resultado th,
-.app-shell[data-tema="claro"] .pool-resultado td { border-color: var(--line); }
 .app-shell[data-tema="claro"] .datos-vacio { border-color: rgba(0,0,0,.16); }
-.app-shell[data-tema="claro"] .rank-cobertura,
-.app-shell[data-tema="claro"] .pool-aviso-anios { border-color: var(--line); background: rgba(0,0,0,.03); color: var(--muted); }
 
 /* Encender y apagar una competición, sin perderla. */
-.app-shell .datos-encendido { width: 1%; padding-right: var(--sp-3); }
-.app-shell .datos-encendido .interruptor { padding: 0; }
 .app-shell .datos-lista tr.apagada > td:not(.datos-encendido) { opacity: .42; }
 .app-shell .datos-lista-ayuda { margin: 0 0 var(--sp-3); max-width: 74ch; color: var(--muted); font-size: var(--ui-micro); line-height: 1.55; }
-.app-shell .datos-quitar > button:hover { border-color: rgba(228,112,94,.5); color: #e4a99e; background: rgba(228,112,94,.08); }
 
 /* =====================================================================
    Tema claro: el contraste, resuelto de raíz

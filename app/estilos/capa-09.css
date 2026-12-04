@@ -20,7 +20,6 @@
    el detalle dimensión a dimensión: lo que pide el puesto (aro) frente a lo
    que da el jugador (punto), en la misma escala de desviaciones típicas.
    ===================================================================== */
-.snap-fila-encaje { grid-template-columns: minmax(0, 1fr); }
 .app-shell[data-tema] .encaje {
   --encaje-alto: #1a7f37; --encaje-medio: #9a5a00; --encaje-bajo: #c62828;
   display: flex; flex-direction: column; gap: 14px;
@@ -101,7 +100,6 @@
   body:not(.print-layout-check) .app-shell[data-tema] :is(.rank-list, .pool-lista).con-encaje.con-encaje-equipo > li { grid-template-columns: 24px minmax(0, 1fr) 44px 52px auto; }
 }
 .app-shell[data-tema] span.celda-encaje-equipo > small { white-space: nowrap; }
-.app-shell[data-tema] .pool-encaje-barra { margin: 6px 0 10px; }
 
 /* ---- Encaje · lo que necesita el puesto ----
    La pregunta al scout y las áreas para reforzar, como fichas que se
@@ -224,17 +222,7 @@
 .api-platform-row .menu-campo-caja { margin-bottom: 9px; }
 /* La misma altura que el select del año, a su lado. */
 .app-shell .similarity-target-bar .menu-campo { min-height: 38px; border-radius: var(--radio-sm, 8px); font-size: var(--ui-body, 12.5px); }
-.similarity-target-campo { min-width: 0; }
-.similarity-target-campo > span { display: block; margin-bottom: 5px; color: var(--muted); font-size: 8px; font-weight: 700; letter-spacing: .055em; text-transform: uppercase; }
 @media print { .menu-lista { display: none !important; } }
-
-/* Card & Radar: liga y año, lado a lado, como primer paso del selector. */
-.seleccion-liga-anio { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 8px; }
-.seleccion-liga-anio > .menu-desplegable:only-child { grid-column: 1 / -1; }
-/* El campo, con la misma caja que los selects del panel. */
-.app-shell .player-selector-flow .menu-campo { min-height: 40px; border: 1px solid var(--linea); border-radius: var(--r-control, 10px); background: var(--material-alto); font-size: 11.5px; }
-.app-shell .player-selector-flow .menu-campo:disabled { color: var(--muted); cursor: not-allowed; }
-.app-shell .player-selector-flow .menu-lista { max-width: min(340px, calc(100vw - 32px)); }
 
 /* Ranking: valor y contrato de Transfermarkt en la línea de cada jugador. Un
    punto más de tinta que el resto de la línea: es lo que se vino a filtrar. */
@@ -337,63 +325,9 @@
 /* Temporada anterior, en el panel de la ficha: qué temporada entra en el
    radar, o qué cargar si no hay ninguna. */
 .temporada-previa { display: flex; flex-direction: column; gap: 6px; }
-.temporada-previa .select-wrap select { text-overflow: ellipsis; }
 .temporada-previa-nota { color: var(--muted); font-size: 11px; line-height: 1.45; }
 .temporada-previa .button.compact { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; }
-
-
-/* =====================================================================
-   Football Blueprints
-   =====================================================================
-   La liga como mapa conceptual —raíz, conferencias, equipos— con una
-   cancha animada por equipo, el equipo destacado en grande y el reel. */
-.blueprints-page { width: 100%; max-width: 990px; margin: 18px auto 24px; padding: 24px 28px; box-sizing: border-box; color: var(--ink); font-family: var(--font-barlow), Arial, sans-serif; }
-.blueprint-ficha { display: grid; grid-template-columns: minmax(180px, .8fr) 2fr; gap: 10px 22px; margin: 0 0 14px; padding: 14px 16px; border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
-.blueprint-ficha > div { display: flex; flex-direction: column; gap: 2px; }
-.blueprint-ficha b { color: var(--ink); font-size: 16px; font-weight: 650; }
-.blueprint-ficha small { color: var(--muted); font-size: 11px; }
-.blueprint-ficha ul { margin: 0; padding-left: 16px; color: var(--muted); font-size: 12px; line-height: 1.55; }
-.app-shell[data-tema] .blueprint-controles { margin: 0 0 12px; }
-.blueprint-destacado { margin: 0 0 18px; scroll-margin-top: 72px; }
-.blueprint-destacado > h3 { margin: 0 0 8px; color: var(--ink); font-size: 14px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
-
-.blueprint-mapa { position: relative; margin: 0 0 18px; padding-left: 26px; }
 /* La espina del mapa: de la raíz baja una línea que se abre hacia cada rama. */
-.blueprint-mapa::before { content: ""; position: absolute; top: 34px; bottom: 40px; left: 10px; width: 2px; border-radius: 2px; background: color-mix(in srgb, var(--acento-claro, #12c48b) 60%, transparent); }
-.blueprint-raiz { position: relative; display: inline-flex; align-items: baseline; gap: 10px; margin: 0 0 14px -26px; padding: 8px 16px; border-radius: 999px; background: var(--acento-claro, #12c48b); color: #06110d; }
-.blueprint-raiz span { font-family: var(--font-space-grotesk), sans-serif; font-size: 18px; font-weight: 800; }
-.blueprint-raiz small { font-size: 11px; font-weight: 600; opacity: .75; }
-.blueprint-rama { position: relative; margin: 0 0 16px; }
-.blueprint-rama > h3 { position: relative; display: flex; align-items: baseline; gap: 8px; margin: 0 0 10px; color: var(--ink); font-size: 14px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
-.blueprint-rama > h3::before { content: ""; position: absolute; top: 50%; left: -16px; width: 12px; height: 2px; background: color-mix(in srgb, var(--acento-claro, #12c48b) 60%, transparent); }
-.blueprint-rama > h3 small { color: var(--muted); font-size: 11px; font-weight: 500; letter-spacing: 0; text-transform: none; }
-.blueprint-cuadricula { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
-.blueprint-cuadricula > li > button { width: 100%; display: flex; flex-direction: column; gap: 6px; padding: 6px; border: 0; border-radius: 12px; background: var(--paper); box-shadow: 0 0 0 1px var(--line); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
-.blueprint-cuadricula > li > button:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--acento-claro, #12c48b) 55%, transparent); }
-.blueprint-cuadricula > li.activo > button { box-shadow: 0 0 0 2px var(--acento-claro, #12c48b); }
-.blueprint-cuadricula .flujo-cancha canvas { border-radius: 7px; cursor: pointer; }
-.blueprint-cuadricula .con-escudo { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; font-size: 11.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-
-.blueprint-reel { margin: 0 0 8px; padding: 14px 16px; border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
-.blueprint-reel > h3 { margin: 0 0 4px; color: var(--ink); font-size: 15px; font-weight: 650; }
-.blueprint-reel > p { margin: 0 0 12px; color: var(--muted); font-size: 12px; line-height: 1.5; }
-.blueprint-reel-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin: 0 0 12px; }
-.blueprint-reel-campos label { display: flex; flex-direction: column; gap: 4px; }
-.blueprint-reel-campos span { color: var(--muted); font-size: 11px; font-weight: 600; }
-.blueprint-reel-campos input { padding: 7px 10px; border: 1px solid var(--line); border-radius: 9px; background: transparent; color: var(--ink); font: inherit; font-size: 12.5px; }
-.blueprint-reel-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
-.blueprint-reel-salidas { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 14px; }
-.blueprint-reel-lienzo, .blueprint-reel-video video { width: 270px; height: 480px; border-radius: 12px; background: #0b1519; box-shadow: 0 0 0 1px var(--line); }
-.blueprint-reel-video { display: flex; flex-direction: column; gap: 8px; margin: 0; }
-
-@media screen and (max-width: 780px) {
-  .blueprint-cuadricula { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .blueprint-ficha, .blueprint-reel-campos { grid-template-columns: 1fr; }
-  .blueprints-page { padding: 18px 16px; }
-}
-@media print {
-  .blueprint-reel, .blueprint-controles { display: none !important; }
-}
 .temporada-previa-nota.aviso { color: var(--accent, #cd2b2b); }
 .previa-manual { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border: 1px dashed var(--line, rgba(255,255,255,.14)); border-radius: 10px; }
 .previa-manual .anadir-wyscout { margin-top: 0; }
@@ -575,7 +509,6 @@ body.print-layout-check .app-shell[data-informe="oscuro"] .legal-page-shell > :i
 .app-shell[data-informe="oscuro"] .similarity-metric-head b { text-transform: lowercase; letter-spacing: 0; font-family: var(--font-geist), "Avenir Next", Arial, sans-serif; }
 .app-shell[data-informe="oscuro"] .similarity-metric-head b::first-letter { text-transform: uppercase; }
 
-
 /* =====================================================================
    Kit Night (app/KitNight.tsx)
    =====================================================================
@@ -662,9 +595,6 @@ body.print-layout-check .app-shell[data-informe="oscuro"] .legal-page-shell > :i
 .n-familias .n-fila { padding: 5px 0 6px; }
 .n-familias .n-fila-etiqueta { font-size: 11.5px; }
 .n-familias .snap-fuente-sc { margin-left: 5px; font-size: 11px; font-style: normal; font-weight: 700; color: #12c48b; }
-/* Roles. */
-.n-roles { display: block; margin: 4px 0 0; padding: 0; }
-.n-roles > div + div > .n-fila { border-top: .7px solid color-mix(in srgb, var(--line) 60%, transparent); }
 /* Listas con su barra. */
 .app-shell[data-tema] .snap-parecidos li > .n-barra { grid-column: 2 / -1; height: 3px; margin: 1px 0 2px; }
 .app-shell[data-tema] .snap-top li > b > .n-barra { height: 3px; margin-top: 4px; }
@@ -677,8 +607,7 @@ body.print-layout-check .app-shell[data-informe="oscuro"] .legal-page-shell > :i
    con contorno blanco tipo sticker (como el informe de presiones del
    diseño) y un velo oscuro abajo; sin foto, las iniciales grandes y casi
    transparentes en lugar de un arco gris vacío. */
-.retrato-sticker, .jordhy-report[data-oscuro] .dossier-player-image,
-.similarity-report-theme[data-oscuro] .duel-header-photo .comparison-player-image {
+.jordhy-report[data-oscuro] .dossier-player-image, .similarity-report-theme[data-oscuro] .duel-header-photo .comparison-player-image {
   filter: drop-shadow(1.2px 0 0 #fff) drop-shadow(-1.2px 0 0 #fff) drop-shadow(0 1.2px 0 #fff) drop-shadow(0 -1.2px 0 #fff) drop-shadow(0 10px 16px rgba(0, 0, 0, .55));
 }
 

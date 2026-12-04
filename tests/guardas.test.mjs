@@ -30,8 +30,15 @@ test("las páginas del informe se registran en el diálogo de exportación", () 
 });
 
 test("los controles de trabajo nunca se imprimen", () => {
-  // Botones y filtros son herramientas, no contenido del informe.
-  for (const clase of ["reading-ai", "datos-barra", "espacio-switch", "rank-filters", "runs-controls"]) {
+  // Botones y filtros son herramientas, no contenido del informe. Son los que
+  // viven dentro de las hojas o junto a ellas; la lista se comprueba contra el
+  // código para que no vigile clases que ya no existen (pasó: al quitar la
+  // barra de datos y el selector de espacios, la guarda siguió en verde
+  // mirando reglas muertas).
+  const codigo = readdirSync(new URL("../app/", import.meta.url)).filter((f) => f.endsWith(".tsx"))
+    .map((f) => readFileSync(new URL(`../app/${f}`, import.meta.url), "utf8")).join("\n");
+  for (const clase of ["reading-ai", "reading-restore", "forma-ventanas", "barra-jugador", "inline-error"]) {
+    assert.ok(codigo.includes(clase), `.${clase} ya no se usa: quítala de esta guarda o pon la que la sustituye`);
     const oculto = new RegExp(`\\.${clase}[^{]*\\{[^}]*display:\\s*none`).test(globals)
       || new RegExp(`@media print[^@]*\\.${clase}`, "s").test(globals);
     assert.ok(oculto, `.${clase} se imprimiría dentro del informe`);

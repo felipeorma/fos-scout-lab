@@ -168,7 +168,6 @@
 .app-shell[data-tema] .pizarra-dibujo select { min-width: 150px; height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); font-family: inherit; font-size: 13px; font-weight: 600; }
 .app-shell[data-tema] .pizarra-dibujo.a select { box-shadow: inset 3px 0 0 var(--partido-a); }
 .app-shell[data-tema] .pizarra-reiniciar { height: 32px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--ink); font-family: inherit; font-size: 12px; cursor: pointer; }
-.app-shell[data-tema] .pizarra-al-estudio { border-color: var(--acento-borde, var(--line)); color: var(--acento-claro, var(--ink)); font-weight: 600; }
 .app-shell[data-tema] .pizarra-campo { position: relative; width: 100%; aspect-ratio: 124 / 84; border-radius: 12px; overflow: hidden; }
 .app-shell[data-tema] .pizarra-campo > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .app-shell[data-tema] .pizarra-ficha { position: absolute; z-index: 1; width: 64px; margin: 0; padding: 0; border: 0; background: none; transform: translate(-50%, -22px); display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: grab; font-family: inherit; }
@@ -192,9 +191,6 @@
 .app-shell[data-tema] .pizarra-banca-cifras { font-weight: 700; font-variant-numeric: tabular-nums; }
 .app-shell[data-tema] .pizarra-banca-cifras small { margin-left: 6px; color: var(--muted); font-size: 10.5px; font-weight: 500; }
 .app-shell[data-tema] .pizarra-banca.a .pizarra-banca-cifras { color: var(--partido-a); }
-.app-shell[data-tema] .partido-consejos li b { font-weight: 500; }
-.app-shell[data-tema] .partido-prueba { margin-top: 3px; padding: 2px 7px; border-radius: 6px; background: color-mix(in srgb, var(--ink) 6%, transparent); display: inline-block !important; font-size: 11px !important; font-variant-numeric: tabular-nums; }
-.app-shell[data-tema] .partido-prueba + .partido-prueba { margin-left: 4px; }
 .app-shell[data-tema] .partido-fases { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
 .app-shell[data-tema] .partido .partido-fases :is(th, td) { padding: 6px 8px; border-bottom: 1px solid var(--line); background: none; color: var(--ink); text-transform: none; letter-spacing: normal; text-align: left; }
 .app-shell[data-tema] .partido .partido-fases thead th { color: var(--muted); font-size: 11px; font-weight: 600; }
@@ -237,14 +233,6 @@
 @media print {
   .pizarra-bancas, .pizarra-controles button, .estilo-controles { display: none !important; }
 }
-.app-shell[data-tema] .partido-estado-consejo { margin: 3px 0 2px; display: block; color: var(--muted); font-size: 11px; font-style: normal; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-.app-shell[data-tema] .consejo-respaldado .partido-estado-consejo { color: #32d583; }
-.app-shell[data-tema] .consejo-contradicho { opacity: .62; }
-.app-shell[data-tema] .consejo-contradicho .partido-estado-consejo { color: #ff9f0a; }
-.app-shell[data-tema="claro"] .consejo-respaldado .partido-estado-consejo { color: #1a7f37; }
-.app-shell[data-tema="claro"] .consejo-contradicho .partido-estado-consejo { color: #8a5300; }
-.app-shell[data-tema] .partido-prueba.apoya { box-shadow: inset 2px 0 0 #32d583; }
-.app-shell[data-tema] .partido-prueba.contradice { box-shadow: inset 2px 0 0 #ff9f0a; }
 @media screen {
   /* El partido y el flujo en pantalla: seguidos, sin el pie entre hojas. */
   body:not(.print-layout-check) :is(.partido-hoja-1, .partido-hoja-2, .partido-hoja-3, .partido-hoja-4, .partido-hoja-5, .estilo-hoja-flujo) > .visual-page-footer { display: none; }
@@ -524,8 +512,7 @@ body.print-layout-check .snap-hoja-unica > .snap-campos .snap-con-chip > .filtro
 }
 
 /* El aviso de SkillCorner: su liga no está en la suscripción, o solo con físicos. */
-.jordhy-report .dossier-aviso-sc { margin: 0; padding: 8px 22px; border-top: 1px solid var(--report-line); color: color-mix(in srgb, var(--report-ink) 62%, transparent); font-size: 10.5px; line-height: 1.45; }
-.jordhy-report .dossier-aviso-sc::before, .app-shell[data-tema] p.snap-aviso-sc::before { content: "SC"; display: inline-block; margin-right: 7px; padding: 1px 5px; border-radius: 4px; background: #12c48b; color: #04130d; font-size: 9px; font-weight: 800; letter-spacing: .04em; vertical-align: 1px; }
+.app-shell[data-tema] p.snap-aviso-sc::before { content: "SC"; display: inline-block; margin-right: 7px; padding: 1px 5px; border-radius: 4px; background: #12c48b; color: #04130d; font-size: 9px; font-weight: 800; letter-spacing: .04em; vertical-align: 1px; }
 .app-shell[data-tema] p.snap-aviso-sc { margin: 6px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
 
 /* Lo que viene del tracking de SkillCorner, con su sello verde. */
@@ -669,32 +656,3 @@ body.print-layout-check .app-shell[data-tema] .pizarra-duelos > ol { grid-templa
    Venía del diseñador de Visuales y se fue con él al quitarlo: la pizarra lo
    reutiliza tal cual (inspector-grupo, inspector-tarjeta, inspector-fila…) y
    se quedó con los controles sin estilo. Son las mismas reglas de entonces. */
-.app-shell .designer-controls { position: sticky; top: 18px; max-height: calc(100vh - 36px); overflow-y: auto; border-radius: var(--r-tarjeta); border: 1px solid var(--linea); background: var(--material); scrollbar-width: thin; }
-.app-shell[data-tema="claro"] .designer-controls { border-color: var(--linea); background: var(--paper); color: var(--ink); box-shadow: var(--elev-1); }
-@media (max-width: 940px) { .designer-controls { position: static; max-height: none; } }
-.app-shell[data-tema] aside.designer-controls.inspector {
-  padding: 16px 12px 18px;
-  border: 0; border-radius: 16px;
-  background: var(--canvas); box-shadow: 0 0 0 1px var(--line);
-}
-.inspector-cabecera { margin: 0 4px 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.app-shell[data-tema] .inspector-cabecera h2 { margin: 0; color: var(--ink); font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
-.app-shell[data-tema] span.inspector-guardado { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 11.5px; }
-.app-shell[data-tema] .inspector-pestanas {
-  margin: 0 0 18px; padding: 2px;
-  display: grid; grid-template-columns: 1fr 1fr;
-  border-radius: 9px; background: color-mix(in srgb, var(--ink) 7%, transparent);
-}
-.app-shell[data-tema] .inspector-pestanas > button {
-  min-height: 28px; padding: 0 8px;
-  border: 0; border-radius: 7px; background: none; box-shadow: none;
-  color: var(--ink); font-size: 12.5px; font-weight: 500; cursor: pointer;
-  transition: background-color .2s var(--curva), box-shadow .2s var(--curva);
-}
-.app-shell[data-tema] .inspector-pestanas > button.activa { background: var(--segmento); box-shadow: 0 1px 3px rgba(0,0,0,.12), 0 0 0 .5px rgba(0,0,0,.04); font-weight: 600; }
-.app-shell[data-tema] .inspector-grupo { margin: 0 0 18px; }
-.app-shell[data-tema] h3.inspector-titulo {
-  min-height: 18px; margin: 0 4px 6px;
-  display: flex; align-items: center; justify-content: space-between; gap: 6px;
-  color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
-}
