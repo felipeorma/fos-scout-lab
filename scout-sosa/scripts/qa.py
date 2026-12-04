@@ -64,13 +64,20 @@ exp = {
     "possession": f"{es(sum(float(r['poss']) for r in liga) / len(liga))}%", "Libertadores": f"{len(lib)} partidos ({sum(1 for r in lib if int(r['gf']) > int(r['ga']))} victorias, {sum(1 for r in lib if int(r['gf']) < int(r['ga']))} derrotas) con {es(sum(float(r['poss']) for r in lib) / len(lib))}% de balón",
     "assist x teammate": f"{es(13 / 5, 1)} veces más", "assist every": f"{es(mins / 13)} minutos", "passes %": f"{es(S[('liga','passes_ok')] / S[('liga','passes')] * 100, 1)}%",
 }
+SK = {r["metric"]: float(r["value"]) for r in rd("sk_misc.csv")}
+exp.update({"SKore season": es(SK["skore_season_clausura"], 2), "SKore league average": es(SK["skore_league_average"], 2), "SKore best of last 5": es(max(float(r["skore"]) for r in rd("sk_skore.csv")), 2),
+            "SKore worst of last 5": es(min(float(r["skore"]) for r in rd("sk_skore.csv")), 2), "progressive events": es(SK["events"]), "completed": es(SK["passes_completed"]), "accuracy": f"{es(SK['passes_completed'] / SK['passes'] * 100)}%",
+            "into box": es(SK["into_box"]), "xT": es(SK["xt_generated"], 2)})
+org = rd("sk_origin.csv")
+assert sum(int(r["passes"]) for r in org) == SK["passes"] and sum(int(r["completed"]) for r in org) == SK["passes_completed"]
+assert all(round(int(r["completed"]) / int(r["passes"]) * 100) == int(r["pct"]) for r in org)
 for k, v in exp.items():
     ok = v in text
     bad += 0 if ok else 1
     print(f"  {'OK ' if ok else 'MISSING'} {k}: «{v}»")
 
 # ---- 3. any other number on the page must be one of the known ones (page numbers, rank positions, and the raw totals typed in the CSV)
-known = {es(v, d) for v in S.values() for d in (0, 1, 2)} | {es(float(r["players_at_or_above"])) for r in rd("liga_ranks.csv")} | {"1", "2", "3", "4", "5", "2026", "38", "37", "234", "900", "66", "31", "29", "101", "0,24", "1,66", "10", "20", "18", "50", "42"}
+known = {es(v, d) for v in list(S.values()) + list(SK.values()) for d in (0, 1, 2)} | {es(float(r[c]), d) for r in rd("sk_similar.csv") for c in ("pct", "skore", "age") if r[c] for d in (0, 2)} | {es(float(r[c])) for r in org for c in ("passes", "completed", "pct")} | {es(float(r["skore"]), 2) for r in rd("sk_skore.csv")} | {"6", "7"} | {es(float(r["players_at_or_above"])) for r in rd("liga_ranks.csv")} | {"1", "2", "3", "4", "5", "2026", "38", "37", "234", "900", "66", "31", "29", "101", "0,24", "1,66", "10", "20", "18", "50", "42"}
 toks = set(re.findall(r"\d[\d.]*(?:,\d+)?", text))
 unknown = sorted(t for t in toks if t.rstrip(".") not in known)
 print(f"  numeric tokens not among the recorded ones (review by eye): {unknown}")

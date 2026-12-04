@@ -88,4 +88,30 @@ for x0, w, lab, c in ((0, pos, f"elaborados {pos / tot * 100:.0f}%", "white"), (
     ax.text(x0 + w / 2, 0, lab, ha="center", va="center", color=c, fontsize=11, fontweight="bold")
 ax.axis("off")
 save(fig, "attack_types.png")
+# 6. SKore (Statiskicks) of the last 5 matches; the rivals are taken from the team's own match list (the last 5 league matches, oldest first)
+sk = S("sk_skore"); msc = S("sk_misc").set_index("metric").value
+last5 = L.tail(5).reset_index(drop=True)
+lab = [f"{d.strftime('%d-%m')}\n{o.replace('Academia ', '').replace('Estudiantes de Merida', 'Est. Mérida')} ({v})" for d, o, v in zip(last5.date, last5.opponent, last5.venue.replace({"H": "L", "A": "V"}))]
+fig, ax = plt.subplots(figsize=(8.2, 3.3))
+ax.axhline(msc["skore_league_average"], color=INK, lw=1.2, ls="--")
+ax.text(4.35, msc["skore_league_average"] + .08, f"media de la liga ({msc['skore_league_average']:.2f}".replace(".", ",") + ")", ha="right", fontsize=9.5, color=INK)
+ax.fill_between(range(5), sk.skore, msc["skore_league_average"], color=GREEN, alpha=.12)
+ax.plot(range(5), sk.skore, color=GREEN, lw=3, marker="o", ms=9, zorder=3)
+for i, v in enumerate(sk.skore):
+    ax.text(i, v + .22, f"{v:.2f}".replace(".", ","), ha="center", fontsize=13, fontweight="bold", color=RED if v == sk.skore.max() else INK)
+ax.set_xticks(range(5)); ax.set_xticklabels(lab, fontsize=8.8); ax.set_ylim(6.2, 10.1); ax.set_xlim(-.4, 4.4); ax.set_yticks([])
+ax.spines["left"].set_visible(False)
+save(fig, "skore_last5.png")
+
+# 7. progressive passes by third of origin (Statiskicks, 16 matches)
+o = S("sk_origin")
+fig, ax = plt.subplots(figsize=(7.4, 2.7))
+y = np.arange(len(o))[::-1]
+ax.barh(y + .17, o.passes, height=.34, color="#cfd6e2", label="intentados"); ax.barh(y - .17, o.completed, height=.34, color=GREEN, label="completados")
+for yy, p, cmp_, pc in zip(y, o.passes, o.completed, o.pct):
+    ax.text(p + 2, yy + .17, f"{p}", va="center", fontsize=11); ax.text(cmp_ + 2, yy - .17, f"{cmp_}  ({pc}%)", va="center", fontsize=11, fontweight="bold", color=GREEN)
+ax.set_yticks(y); ax.set_yticklabels([f"tercio {t.lower()}" for t in o.origin], fontsize=12); ax.set_xlim(0, 150); ax.set_xticks([])
+ax.spines["bottom"].set_visible(False); ax.spines["left"].set_visible(False); ax.tick_params(axis="y", length=0)
+ax.legend(frameon=False, fontsize=10, loc="upper right")
+save(fig, "sk_origin.png")
 print("charts ok")

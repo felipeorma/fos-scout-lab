@@ -63,3 +63,17 @@ body{background:#fff;font-family:'DM Sans',sans-serif;color:var(--ink);-webkit-p
 .box2{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px}
 .sw h4{font-size:15px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
 .sw.g h4{color:var(--green)}.sw.r h4{color:var(--red)}.sw.v h4{color:#6a4ce2}
+
+.tagsk{display:inline-block;padding:3px 10px;border-radius:99px;background:#6a4ce2;color:#fff;font-size:12px;font-weight:700;letter-spacing:.05em;margin-left:10px;vertical-align:middle;text-transform:uppercase}
+.skbig{font-family:'Barlow Condensed';font-size:92px;line-height:.9;font-weight:700;color:var(--green)}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin:8px 0 12px}
+.chip{padding:7px 14px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font-size:14.5px}
+.chip b{font-family:'Barlow Condensed';font-size:20px;margin-right:6px}
+.chip.main{background:var(--green);border-color:var(--green);color:#fff}
+.sim td.pct{font-family:'Barlow Condensed';font-size:22px;font-weight:700}
+.sim .s{display:inline-block;min-width:54px;text-align:center;padding:2px 8px;border-radius:8px;font-family:'Barlow Condensed';font-size:20px;font-weight:700;background:#f3e3a4}
+.sim .s.hi{background:#c5e3a3}
+.warn{font-size:13px;color:var(--muted);margin-top:8px}
+
+.sim td:nth-child(2),.sim th:nth-child(2){text-align:left}
+.sim td:first-child{color:var(--muted)}

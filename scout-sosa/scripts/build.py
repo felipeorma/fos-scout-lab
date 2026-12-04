@@ -19,6 +19,7 @@ s = S("sosa_season"); A = s[s.scope == "all"].set_index("metric").value; L = s[s
 m = S("tachira_matches"); m["date"] = pd.to_datetime(m["date"])
 m["res"] = np.where(m.gf > m.ga, "W", np.where(m.gf == m.ga, "D", "L"))
 LM = m[m.comp == "L"].sort_values("date"); CM = m[m.comp == "C"]
+SKM = S("sk_misc").set_index("metric").value; SKO = S("sk_origin"); SKP = S("sk_positions"); SKS = S("sk_similar"); SKK = S("sk_skore")
 rk = S("liga_ranks").set_index("metric"); leaders = S("liga_assist_leaders"); TT = S("tachira_liga_totals").set_index("metric").value
 p90 = lambda k: L[k] / L.mins * 90  # noqa: E731
 cnt = lambda df, r: int((df.res == r).sum())  # noqa: E731
@@ -31,6 +32,8 @@ last10 = LM.tail(10)
 share = (L.goals + L.assists) / GF * 100
 
 # ---- every claim must hold in the data, otherwise the build stops
+assert SKO.passes.sum() == SKM.passes == SKM.progressive == SKM.events and SKO.completed.sum() == SKM.passes_completed and round(SKM.passes_completed / SKM.passes * 100) == SKM.pct_completed
+assert SKK.skore.min() > SKM.skore_league_average and SKK.skore.iloc[-1] == SKK.skore.max() and (SKP.role == "main").sum() == 1 and SKP[SKP.role == "main"].code.iloc[0] == "RW"
 assert leaders.iloc[0].player == "Carlos Sosa" and leaders.assists.iloc[0] == leaders.assists.iloc[1] == 13 and leaders.assists.iloc[2] == 10
 assert rk.loc["Pases clave", "players_at_or_above"] == 1 and rk.loc["Pases al area", "players_at_or_above"] == 1
 assert (W, Dr, Lo) == (24, 8, 6) and (GF, GA) == (66, 39) and len(LM) == 38 and len(CM) == 4
@@ -45,16 +48,16 @@ SRC = ("Fuente: SmrtStats / StatsConnect, temporada 2026, extraído el 4-dic-202
 
 
 def frame(n, title, sub, body, ftr=SRC):
-    return (f'<section class="slide"><div class="hdr"><span><b>Scouting</b> · Informe de un jugador</span><span>Carlos Sosa · {n} / 5</span></div>'
+    return (f'<section class="slide"><div class="hdr"><span><b>Scouting</b> · Informe de un jugador</span><span>Carlos Sosa · {n} / 7</span></div>'
             f'<div class="title">{title}</div><div class="sub">{sub}</div><div class="body">{body}</div><div class="ftr">{ftr}</div></section>')
 
 
 # ================= 1. cover
-cover = f"""<section class="slide cover"><div class="hdr"><span><b style="color:#ff5d73">Scouting</b> · Informe de un jugador</span><span>Liga FUTVE 2026 · 1 / 5</span></div>
+cover = f"""<section class="slide cover"><div class="hdr"><span><b style="color:#ff5d73">Scouting</b> · Informe de un jugador</span><span>Liga FUTVE 2026 · 1 / 7</span></div>
 <div class="kick">Informe de scouting · Venezuela</div>
 <h1>CARLOS<br><em>SOSA</em></h1>
-<div class="role">Mediocampista zurdo creador · Deportivo Táchira</div>
-<div class="meta"><span>Venezuela</span><i></i><span>{f(31)} años</span><i></i><span>1,66 m</span><i></i><span>zurdo</span></div>
+<div class="role">Zurdo creador · extremo derecho y mediapunta</div>
+<div class="meta"><span>Deportivo Táchira</span><i></i><span>Venezuela</span><i></i><span>{f(31)} años</span><i></i><span>1,66 m</span></div>
 <div class="pic"><img src="assets/carlos_sosa.png" alt=""></div><img class="crest" src="assets/tachira.png" alt="">
 <div class="bigs"><div><b>{f(A.matches)}</b><span>PARTIDOS · {f(A.mins)} MIN</span></div><div><b>{f(A.goals)}</b><span>GOLES</span></div><div><b>{f(A.assists)}</b><span>ASISTENCIAS</span></div></div>
 <div class="rank"><span class="tag">1.º DE LA LIGA</span><span>en asistencias ({f(L.assists)} en la Liga FUTVE, empatado con Yohandry Orozco)</span></div>
@@ -120,19 +123,58 @@ s4 = f"""<div style="flex:1.5;display:flex;flex-direction:column;gap:18px">
 <li><b>Copa Libertadores:</b> {len(CM)} partidos ({cnt(CM,"W")} victorias, {cnt(CM,"L")} derrotas) con {f(CM.poss.mean())}% de balón: más reactivo contra rivales internacionales.</li>
 <li><b>Dónde encaja Sosa:</b> el equipo construye por fases elaboradas y él es quien conecta el último pase (1.º en pases al área).</li></ul></div>"""
 
-# ================= 5. assessment and limits
-s5 = f"""<div class="card" style="flex:1.25"><h3>Valoración de scouting</h3><div class="hs">Perfil: mediocampista zurdo creador, 31 años, 1,66 m · lectura de datos de temporada 2026</div>
+# ================= 5. Statiskicks: SKore and positions
+SKFTR = ("Fuente: Statiskicks, ficha pública del jugador; cifras leídas de capturas de pantalla que tomó el usuario el 4-dic-2026 (no se descargó nada de forma automatizada). "
+         "Uso interno: los términos de Statiskicks limitan su uso a fines personales y no comerciales y no permiten publicar su contenido. Statiskicks y SmrtStats son proveedores distintos y sus cifras no se mezclan.")
+main_pos = SKP[SKP.role == "main"].iloc[0]
+chips = "".join(f'<span class="chip{" main" if r.role == "main" else ""}"><b>{r.code}</b>{r.es}</span>' for r in SKP.itertuples())
+last5 = LM.tail(5)
+s5a = f"""<div style="flex:1.15;display:flex;flex-direction:column;gap:18px">
+<div class="card" style="display:flex;gap:26px;align-items:center"><div><div class="skbig">{f(SKM.skore_season_clausura,2)}</div><div class="hs" style="margin:6px 0 0">SKore del Clausura 2026</div></div>
+<div class="note">El <b>SKore</b> es la nota de Statiskicks. Este valor compara a Sosa con los jugadores de su misma posición en la Primera División de Venezuela (Clausura 2026). La media de la liga que muestra la ficha es <b>{f(SKM.skore_league_average,2)}</b>.</div></div>
+<div class="card" style="flex:1"><h3>SKore de sus últimos 5 partidos</h3><div class="hs">L = local, V = visitante · los rivales se tomaron del calendario del equipo (últimos 5 partidos de liga)</div>
+<img src="charts/skore_last5.png" style="width:100%;max-height:330px;object-fit:contain;margin-top:6px" alt=""></div></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:18px">
+<div class="card"><h3>Dónde juega</h3><div class="hs">Posiciones de sus últimas 30 apariciones · la principal en verde</div>
+<div class="chips">{chips}</div>
+<ul class="note"><li><b>Su posición principal es {main_pos.es} ({main_pos.code})</b>, siendo zurdo: perfil de extremo que se mete hacia adentro.</li>
+<li>También aparece de mediapunta, mediocentro y pivote: es <b>versátil</b> y se mueve del carril derecho al centro.</li></ul></div>
+<div class="card" style="flex:1"><h3>Lectura</h3><ul class="note"><li>En los 5 partidos, el SKore estuvo siempre por encima de la media de la liga ({f(SKM.skore_league_average,2)}): entre {f(SKK.skore.min(),2)} y {f(SKK.skore.max(),2)}.</li>
+<li>Su mejor nota ({f(SKK.skore.max(),2)}) fue en el último partido, la «Clausura – Final» ganada 2-1 a Carabobo.</li>
+<li>Esta ficha cambia nuestra etiqueta de posición: SmrtStats no la indica y en la portada se usa la de Statiskicks.</li></ul>
+<div class="warn">No se reproduce el mapa de posiciones sobre la cancha: solo la lista de posiciones.</div></div></div>"""
+
+# ================= 6. Statiskicks: progressive passes and similar players
+sim_rows = ""
+for r in SKS.itertuples():
+    note = f' <span style="color:var(--muted);font-size:12.5px">({r.season_note})</span>' if isinstance(r.season_note, str) and r.season_note else ""
+    sk_ = f'<span class="s{" hi" if r.skore != r.skore or r.skore >= 7.1 else ""}">{f(r.skore, 2)}</span>' if r.skore == r.skore else "—"
+    sim_rows += f'<tr><td>{r.rank}</td><td><b style="font-family:inherit;font-size:15px">{r.player}</b> <span style="color:var(--muted)">· {r.club}</span>{note}</td><td class="pct">{f(r.pct)}%</td><td>{sk_}</td><td>{f(r.age) if r.age == r.age else "—"}</td></tr>'
+s6 = f"""<div style="flex:1.1;display:flex;flex-direction:column;gap:18px">
+<div class="card"><h3>Pases progresivos <span class="tagsk">Statiskicks</span></h3><div class="hs">{f(SKM.events)} pases progresivos en {f(SKM.matches)} partidos con eventos</div>
+<div class="strip"><div class="mini"><b>{f(SKM.passes_completed)}</b><span>completados de {f(SKM.passes)}</span></div><div class="mini"><b>{f(SKM.pct_completed)}%</b><span>de acierto</span></div><div class="mini"><b>{f(SKM.into_box)}</b><span>hacia el área</span></div><div class="mini"><b>{f(SKM.xt_generated,2)}</b><span>xT generado</span></div></div></div>
+<div class="card" style="flex:1"><h3>Desde dónde progresa</h3><div class="hs">Tercio donde empieza el pase progresivo</div>
+<img src="charts/sk_origin.png" style="width:100%;max-height:240px;object-fit:contain;margin-top:4px" alt="">
+<ul class="note" style="margin-top:8px"><li>La mayoría de sus pases progresivos nace en el <b>tercio medio</b> ({f(SKO.passes[1])}) y en el <b>ofensivo</b> ({f(SKO.passes[2])}); casi ninguno en el defensivo ({f(SKO.passes[0])}).</li>
+<li>Acierta {f(SKO.pct[1])}% desde el medio y {f(SKO.pct[2])}% desde el ofensivo: a más cerca del área, más riesgo.</li></ul></div></div>
+<div class="card" style="flex:1"><h3>Jugadores similares <span class="tagsk">Statiskicks</span></h3><div class="hs">Lista de la ficha: porcentaje y SKore tal como los muestra la fuente</div>
+<table class="tbl sim"><tr><th>#</th><th>Jugador</th><th>%</th><th>SKore</th><th>Edad</th></tr>{sim_rows}</table>
+<div class="warn">La captura no muestra el título de la lista; el porcentaje se interpreta como similitud. La fila 10 está cortada en la captura. Verde = SKore de 7,10 o más.</div></div>"""
+
+# ================= 7. assessment and limits
+s5 = f"""<div class="card" style="flex:1.25"><h3>Valoración de scouting</h3><div class="hs">Perfil: zurdo creador (extremo derecho y mediapunta), 31 años, 1,66 m · temporada 2026</div>
 <div class="box2" style="margin-top:6px">
-<div class="sw g"><h4>Fortalezas</h4><ul class="note"><li>Creación: 1.º de la liga en pases clave y pases al área por 90.</li><li>Producción: {f(L.assists)} asistencias (1.º, empatado) y {f(share)}% de los goles de su equipo.</li><li>Regularidad: {f(L.matches)} de {len(LM)} partidos de liga con datos, {f(L.mins / L.matches)} min por partido.</li><li>Progresión y regate: 4.º en pases progresivos y 6.º en regates ganados por 90.</li></ul></div>
+<div class="sw g"><h4>Fortalezas</h4><ul class="note"><li>Creación: 1.º de la liga en pases clave y pases al área por 90.</li><li>Producción: {f(L.assists)} asistencias (1.º, empatado) y {f(share)}% de los goles de su equipo.</li><li>Regularidad: {f(L.matches)} de {len(LM)} partidos de liga con datos, {f(L.mins / L.matches)} min por partido.</li><li>Progresión y regate: 4.º en pases progresivos y 6.º en regates ganados por 90.</li><li>Nota de Statiskicks: SKore {f(SKM.skore_season_clausura,2)} en el Clausura; {f(SKK.skore.min(),2)}–{f(SKK.skore.max(),2)} en los últimos 5 partidos (media de la liga {f(SKM.skore_league_average,2)}).</li></ul></div>
 <div class="sw r"><h4>Riesgos</h4><ul class="note"><li>Poca amenaza de gol: {f(p90("goals"),2)} goles por 90 y {f(L.goals / L.shots * 100)}% de conversión.</li><li>Pierde {f(p90("losses"),1)} balones por 90 y completa el {f(L.pass_pct,1)}% de sus pases.</li><li>Centros: {f(L.crosses_ok / L.crosses * 100,1)}% de acierto con {f(p90("crosses"),1)} intentos por 90.</li><li>{f(A.fouls)} faltas, {f(A.yellow)} amarillas y {f(A.red)} roja en la temporada.</li></ul></div>
-<div class="sw v"><h4>A validar en video</h4><ul class="note"><li>Desde dónde recibe y asiste (banda o carril central): sin ubicación en estos datos.</li><li>Si los centros fallan por ejecución o por cómo se etiquetan.</li><li>Su aporte sin balón y la presión tras pérdida.</li></ul></div>
+<div class="sw v"><h4>A validar en video</h4><ul class="note"><li>Desde dónde recibe y asiste: su posición principal es extremo derecho, pero se mueve al centro; sin ubicación de eventos en estos datos.</li><li>Si los centros fallan por ejecución o por cómo se etiquetan.</li><li>Su aporte sin balón y la presión tras pérdida.</li></ul></div>
 <div class="sw"><h4>Contexto</h4><ul class="note"><li>Son los números de una temporada y de una sola liga (Liga FUTVE): no se comparan con otras ligas.</li><li>Su equipo tuvo temporada fuerte ({W}-{Dr}-{Lo}); parte de su producción es del sistema.</li></ul></div></div></div>
 <div class="card lim" style="flex:.85"><h3>Lo que este informe no tiene</h3><div class="hs">Con el acceso actual a los datos</div>
 <ul class="note"><li><b>Mapa de calor, mapa de pases, de tiros y de acciones:</b> necesitan eventos con ubicación, que no están disponibles aquí. No se dibujó ninguno.</li>
 <li><b>Goles y asistencias partido a partido:</b> hay totales de temporada y por competición, no el detalle de cada partido.</li>
 <li><b>xG:</b> el valor de esta fuente ({f(0.24,2)} con {f(L.shots)} tiros) no es creíble y no se usa.</li>
 <li><b>Percentiles:</b> no existen en esta fuente; se usó el puesto entre los {f(rk.pool.iloc[0])} jugadores de la liga con 900+ min.</li>
-<li><b>Posición exacta:</b> la fuente no la indica; «mediocampista» viene de la ficha pública del jugador.</li></ul>
+<li><b>Mapas de pases y de calor de Statiskicks:</b> se ven en su ficha, pero no se reproducen aquí: la captura no trae las coordenadas y no se dibuja ninguna cancha.</li>
+<li><b>Posición:</b> SmrtStats no la indica; se usa la de Statiskicks (últimas 30 apariciones).</li></ul>
 <h3 style="margin-top:14px">Cómo se hizo</h3><ul class="note"><li>Totales de temporada del jugador (todas las competiciones), liga y Libertadores por separado, y su puesto entre los {f(rk.pool.iloc[0])} jugadores de la liga.</li>
 <li>Los {len(LM) + len(CM)} partidos del equipo se transcribieron uno a uno y suman exactamente los totales de SmrtStats (goles, tiros, pases, ataques, posesión): 0 diferencias.</li></ul></div>"""
 
@@ -141,7 +183,9 @@ html = ("<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Carlo
         + frame(2, "Goles y asistencias", "Qué produce Sosa y cuánto pesa en su equipo · Liga FUTVE 2026", s2)
         + frame(3, "Qué hace con el balón", "Acciones por 90 minutos y su puesto en la liga", s3)
         + frame(4, "Cómo juega el Deportivo Táchira", "Estilo del equipo de Sosa · Liga FUTVE 2026, 38 partidos con datos (Copa Libertadores aparte)", s4)
-        + frame(5, "Valoración y límites", "Resumen para el scout y qué datos faltan", s5)
+        + frame(5, "SKore y posiciones", "Datos de Statiskicks: su nota, los últimos 5 partidos y dónde juega", s5a, SKFTR)
+        + frame(6, "Pases progresivos y similares", "Datos de Statiskicks: de dónde progresa y qué jugadores se le parecen", s6, SKFTR)
+        + frame(7, "Valoración y límites", "Resumen para el scout y qué datos faltan", s5, SRC + " Posición y SKore: Statiskicks (capturas del usuario; uso interno, ver slides 5 y 6).")
         + "</body></html>")
 open(os.path.join(ROOT, "report.html"), "w", encoding="utf-8").write(html)
 print("report.html written")
