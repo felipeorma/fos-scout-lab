@@ -85,6 +85,7 @@
 .app-shell[data-tema="claro"] .similarity-table th { color: var(--muted); }
 .app-shell[data-tema="claro"] .similarity-table tr { border-color: var(--line); }
 .app-shell[data-tema="claro"] .similarity-table tbody tr:hover { background: rgba(0,0,0,.035); }
+.app-shell[data-tema="claro"] .similarity-table tbody tr.selected { background: color-mix(in srgb, var(--acento, #4f7cff) 7%, #fff); }
 .app-shell[data-tema="claro"] .similarity-weight-grid label { border-color: var(--line); background: var(--canvas); }
 .app-shell[data-tema="claro"] .paso-rotulo > b { background: var(--acento-suave, rgba(0,0,0,.06)); }
 .app-shell[data-tema="claro"] .similarity-results-head,

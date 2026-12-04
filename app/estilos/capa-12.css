@@ -59,7 +59,7 @@
 .duel-header-temporadas { opacity: .8; }
 .duel-header-contexto { font-variant-numeric: tabular-nums; opacity: .8; }
 .similarity-table td.similarity-club b, .similarity-table td.similarity-club small { display: block; white-space: nowrap; }
-.similarity-table td.similarity-club small { margin-top: 2px; color: var(--muted); font-size: 7.5px; }
+.similarity-table td.similarity-club small { margin-top: 2px; color: var(--muted); font-size: 10.5px; }
 @media (prefers-reduced-motion: reduce) { .temporada-chip { transition: none; } }
 .temporadas-cargables { display: grid; gap: 6px; margin-top: 4px; }
 .temporada-chip.cargable { border-style: dashed; }
@@ -112,10 +112,14 @@
 .periodo { display: grid; gap: 10px; margin: 0 0 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--ink) 3%, transparent); }
 .periodo.pregunta { border-color: color-mix(in srgb, var(--acento, #4f7cff) 45%, transparent); background: color-mix(in srgb, var(--acento, #4f7cff) 8%, transparent); }
 .periodo-pregunta { display: grid; gap: 8px; }
+/* En claro, el gris de apoyo sobre el rosa del recuadro bajaba a 4,2–4,5:1. */
+.app-shell[data-tema="claro"] .periodo.pregunta :is(.periodo-nota, .periodo-titulo, .rank-tabs > button:not(.on)) { color: color-mix(in srgb, var(--muted) 70%, var(--ink)); }
 .periodo-pregunta p { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.45; }
 .periodo-respuestas { display: flex; flex-wrap: wrap; gap: 8px; }
 .periodo-respuestas .button { height: auto; min-height: 40px; padding: 7px 14px; flex-direction: column; align-items: flex-start; gap: 1px; }
 .periodo-respuestas .button small { font-size: 11px; font-weight: 500; opacity: .75; }
+/* Sobre el rojo, el blanco al 75 % se quedaba en 2,8:1: va entero y lo distingue el peso. */
+.periodo-respuestas .button.primary small { opacity: 1; }
 .periodo-control { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .periodo-titulo { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .periodo-fichas { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -339,7 +343,7 @@ body.print-layout-check .seguimiento-page { display: none !important; }
    transparente / none y la hoja queda como siempre. */
 .jordhy-report { background: var(--report-aurora, linear-gradient(transparent, transparent)), var(--report-paper); }
 .jordhy-report[data-oscuro] { background: var(--report-aurora, linear-gradient(transparent, transparent)), linear-gradient(180deg, var(--report-paper-top), var(--report-paper-bottom)); box-shadow: var(--report-glow-shadow, none); }
-.jordhy-report .identity-line b { color: var(--report-on-accent, #fff); background: var(--report-mix, var(--report-accent)); }
+.jordhy-report .identity-line b { color: var(--report-on-accent, #fff); background: var(--report-mix-fondo, var(--report-mix, var(--report-accent))); }
 .jordhy-report .portrait-glow { background: radial-gradient(circle, color-mix(in srgb, var(--report-accent-2, var(--report-accent)) 55%, transparent), transparent 68%); }
 .jordhy-report .score-ring { background: radial-gradient(circle closest-side, var(--report-surface) 77%, transparent 79% 99%), conic-gradient(var(--report-accent), var(--report-accent-2, var(--report-accent)) var(--score), var(--report-line) 0); }
 .jordhy-report .market-lockup strong, .jordhy-report .average-percentile strong { background: var(--report-mix, none); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: var(--report-accent); }

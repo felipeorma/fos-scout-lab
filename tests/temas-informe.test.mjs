@@ -31,3 +31,17 @@ for (const t of temas) {
     assert.ok(contraste(t.accent, t.paper) >= 3, `acento ${contraste(t.accent, t.paper).toFixed(2)}`);
   });
 }
+
+/*
+ * La etiqueta de posición de la ficha va en texto sobre el acento y sale en
+ * todos los PDF. Con el rojo de Cavalry (#ff3b30) quedaba a 3,5:1; ahora el
+ * tema da, además de la tinta, el acento oscurecido lo justo para ella.
+ */
+test("la etiqueta sobre el acento se lee en todos los temas", async () => {
+  const { REPORT_THEMES, reportThemeStyle } = await import("../app/reportTheme.ts");
+  for (const tema of REPORT_THEMES) {
+    const estilo = reportThemeStyle(tema);
+    const tinta = estilo["--report-on-accent"], fondo = estilo["--report-accent-fondo"];
+    assert.ok(contraste(tinta, fondo) >= 4.5, `${tema.name}: ${tinta} sobre ${fondo} a ${contraste(tinta, fondo).toFixed(2)}:1`);
+  }
+});

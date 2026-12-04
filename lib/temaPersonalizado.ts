@@ -9,6 +9,9 @@
  * con texto oscuro sobre fondo oscuro.
  */
 
+// Un solo cálculo de contraste para toda la plataforma: el de lib/colores.
+import { contraste } from "./colores.ts";
+
 export type EntradaDeTema = {
   accent: string;
   acento2?: string;
@@ -32,10 +35,7 @@ export function luminancia(hex: string) {
   const [r, g, b] = [0, 1, 2].map((i) => { const v = canal(hex, i) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
-export function contraste(a: string, b: string) {
-  const [x, y] = [luminancia(a), luminancia(b)].sort((p, q) => q - p);
-  return (x + 0.05) / (y + 0.05);
-}
+export { contraste };
 
 /** Acerca `color` al extremo (blanco sobre fondo oscuro, negro sobre claro) hasta llegar a `minimo`:1 contra `fondo`. */
 function conContraste(color: string, fondo: string, minimo: number, haciaClaro: boolean) {

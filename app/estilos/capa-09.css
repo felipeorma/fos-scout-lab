@@ -8,7 +8,7 @@
    pequeña en el verde de SkillCorner, el mismo de los radares. */
 .app-shell[data-tema] .snap-fuente-sc {
   margin-left: 6px; padding: 0 5px; border-radius: 4px;
-  color: #0b7d59; background: color-mix(in srgb, #12c48b 16%, transparent);
+  color: #08704f; background: color-mix(in srgb, #12c48b 16%, transparent);
   font-size: 9.5px; font-style: normal; font-weight: 700; letter-spacing: .04em; vertical-align: 1px;
 }
 @media screen { .app-shell[data-tema="oscuro"] .snap-fuente-sc { color: #3fdca6; } }
@@ -533,7 +533,7 @@ body.print-layout-check .app-shell[data-informe="oscuro"] .legal-page-shell > :i
   body:not(.print-layout-check) .n-franja > div:nth-child(3n + 1) { padding-left: 0; box-shadow: none; }
 }
 .n-chip { flex: none; height: 18px; padding: 0 7px; border-radius: 999px; font-size: 11px; font-weight: 600; line-height: 18px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.n-chip.igual { color: var(--n-faint, var(--faint, var(--muted))); background: color-mix(in srgb, var(--n-ink, var(--ink)) 8%, transparent); }
+.n-chip.igual { color: var(--n-muted, var(--muted)); background: color-mix(in srgb, var(--n-ink, var(--ink)) 8%, transparent); }
 .n-chip.bueno { color: #32d583; background: color-mix(in srgb, #32d583 16%, transparent); }
 .n-chip.malo { color: #ff6b5e; background: color-mix(in srgb, #ff6b5e 16%, transparent); }
 .app-shell[data-tema="claro"] .n-chip.bueno { color: #1a7f37; }
@@ -591,7 +591,7 @@ body.print-layout-check .app-shell[data-informe="oscuro"] .legal-page-shell > :i
 .app-shell[data-tema] .snap-tabla.n-familias { padding: 10px 14px 12px; }
 .n-familias > p.snap-tabla-titulo { margin: 0; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
 .n-grupo-titulo { margin: 10px 0 0; color: color-mix(in srgb, var(--n-grupo) 82%, #fff); font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
-.app-shell[data-tema="claro"] .n-grupo-titulo { color: color-mix(in srgb, var(--n-grupo) 70%, #000); }
+.app-shell[data-tema="claro"] .n-grupo-titulo { color: color-mix(in srgb, var(--n-grupo) 62%, #000); }
 .n-familias .n-fila { padding: 5px 0 6px; }
 .n-familias .n-fila-etiqueta { font-size: 11.5px; }
 .n-familias .snap-fuente-sc { margin-left: 5px; font-size: 11px; font-style: normal; font-weight: 700; color: #12c48b; }

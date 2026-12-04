@@ -1,3 +1,4 @@
+import { fondoParaTinta, textoSobre } from "../lib/colores.ts";
 import type { CSSProperties } from "react";
 
 export type ReportTheme = {
@@ -116,13 +117,6 @@ export const REPORT_THEMES: ReportTheme[] = [
 
 export const DEFAULT_REPORT_THEME = CLIENT_THEMES.cavalry;
 
-/** Tinta legible sobre un color: oscura sobre acentos claros (lima, blanco), blanca sobre el resto. */
-function sobreAcento(hex: string) {
-  const n = parseInt(hex.replace("#", "").padEnd(6, "0").slice(0, 6), 16);
-  const lin = (c: number) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
-  const l = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
-  return l > 0.4 ? "#0a0a0a" : "#ffffff";
-}
 
 export function reportThemeStyle(theme: ReportTheme) {
   const a2 = theme.acento2 ?? theme.accent;
@@ -130,7 +124,13 @@ export function reportThemeStyle(theme: ReportTheme) {
   const nada = "linear-gradient(transparent, transparent)";
   return {
     "--report-accent-2": a2,
-    "--report-on-accent": sobreAcento(theme.accent),
+    // Texto sobre el acento: la regla de lib/colores (tinta oscura sobre
+    // acentos claros, blanca sobre el resto) y, debajo, el acento oscurecido
+    // lo justo para que el blanco llegue a 4,5:1. El rojo de Cavalry (#ff3b30)
+    // daba 3,5:1 con blanco en la etiqueta de posición de cada ficha.
+    "--report-on-accent": textoSobre(theme.accent),
+    "--report-accent-fondo": fondoParaTinta(theme.accent),
+    "--report-mix-fondo": `linear-gradient(90deg, ${fondoParaTinta(theme.accent)}, ${fondoParaTinta(a2)})`,
     "--report-mix": `linear-gradient(90deg, ${theme.accent}, ${a2})`,
     "--report-aurora": [
       theme.regla ? `linear-gradient(90deg, ${theme.regla[0][0]}, ${theme.regla[0][1]} 55%, ${theme.regla[1][0]} 55%, ${theme.regla[1][1]}) top / 100% 3px no-repeat` : "",

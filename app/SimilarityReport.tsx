@@ -41,6 +41,8 @@ export type SimilarityReportPlayer = {
   age: string;
   passport: string;
   color: string;
+  /** El mismo color, legible como texto sobre la hoja. Las hojas guardadas antes no lo traen. */
+  textColor?: string;
   labelColor: string;
   labelTransparency: number;
   photoScale: number;
@@ -332,18 +334,18 @@ export function SimilarityReportMain({ payload }: { payload: SimilarityReportPay
     <div className="similarity-report-body">
       <div className={extra ? "similarity-showdown con-lado" : "similarity-showdown radar-only"}>
         <div className="similarity-radar-column">
-          <ComparisonRadar metrics={metrics} metricCohort={payload.metricCohort} targetName={target.name} candidateName={candidate.name} targetColor={target.color} candidateColor={candidate.color} targetLabelColor={target.labelColor} candidateLabelColor={candidate.labelColor} targetLabelTransparency={target.labelTransparency} candidateLabelTransparency={candidate.labelTransparency} similarity={payload.similarity} estilo={payload.estiloRadar} />
+          <ComparisonRadar metrics={metrics} metricCohort={payload.metricCohort} targetName={target.name} candidateName={candidate.name} targetColor={target.color} candidateColor={candidate.color} targetTextColor={target.textColor} candidateTextColor={candidate.textColor} targetLabelColor={target.labelColor} candidateLabelColor={candidate.labelColor} targetLabelTransparency={target.labelTransparency} candidateLabelTransparency={candidate.labelTransparency} similarity={payload.similarity} estilo={payload.estiloRadar} />
           <MetricGroupLegend metrics={metrics} cohort={payload.metricCohort} />
         </div>
         {extra && <div className="sim-lado">
           <section className="sim-tarjeta">
             <h4>{t("Dónde coinciden")}</h4>
-            <p>{fraseConColores(t("Marca = {a} · barra = {b}"), { a: { texto: apellido(target.name), color: target.color }, b: { texto: apellido(candidate.name), color: candidate.color } })}</p>
+            <p>{fraseConColores(t("Marca = {a} · barra = {b}"), { a: { texto: apellido(target.name), color: target.textColor ?? target.color }, b: { texto: apellido(candidate.name), color: candidate.textColor ?? candidate.color } })}</p>
             {extra.coinciden.map((clave) => porClave.get(clave)).filter((m): m is SimilarityMetricComparison => Boolean(m)).map((metric) => <FilaComparada key={metric.key} metric={metric} cohort={payload.metricCohort} />)}
           </section>
           <section className="sim-tarjeta">
             <h4>{t("Dónde se separan")}</h4>
-            <p>{fraseConColores(t("Chip = diferencia de {b} en puntos de percentil"), { b: { texto: apellido(candidate.name), color: candidate.color } })}</p>
+            <p>{fraseConColores(t("Chip = diferencia de {b} en puntos de percentil"), { b: { texto: apellido(candidate.name), color: candidate.textColor ?? candidate.color } })}</p>
             {extra.separan.map((clave) => porClave.get(clave)).filter((m): m is SimilarityMetricComparison => Boolean(m)).map((metric) => <FilaComparada key={metric.key} metric={metric} cohort={payload.metricCohort} />)}
           </section>
         </div>}

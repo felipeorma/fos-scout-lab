@@ -4,7 +4,7 @@ import { useCajonLateral } from "./useFoco";
 import { Paso } from "./Paso";
 import { Desplegable } from "./BarraDeFiltros";
 import { MenuDeLigas } from "./MenuDesplegable";
-import { colorContrastante } from "@/lib/colores";
+import { colorContrastante, legibleSobre } from "@/lib/colores";
 import { PERFILES, PERFILES_FILTRO } from "@/lib/perfiles";
 
 /** El nombre de un grupo de métricas ("B2B" → "Interiores (box-to-box)"). */
@@ -704,6 +704,12 @@ export function SimilarityStudio({ rows, selectedIndex, sourceName, lang = "es",
   const candidateColor = candidateColorChoice || (targetColorChoice ? colorContrastante(targetColor) : theme.oscuro ? "#ff3b30" : "#ff0000");
   const targetLabelColor = targetLabelColorChoice || targetColor;
   const candidateLabelColor = candidateLabelColorChoice || candidateColor;
+  // Para escribir el nombre con el color del jugador: el mismo tono, legible
+  // sobre el papel y sobre las tarjetas de la hoja. El radar y las barras
+  // siguen con el color tal cual (el rojo puro del comparable daba 4,0:1 como
+  // texto sobre blanco).
+  const targetTextColor = legibleSobre(legibleSobre(targetColor, theme.paper), theme.surface);
+  const candidateTextColor = legibleSobre(legibleSobre(candidateColor, theme.paper), theme.surface);
   const paletteColors = useMemo(() => [...new Set([theme.accent, theme.dark, ...PLAYER_PALETTE])], [theme.accent, theme.dark]);
   const reportRecipient = recipientName.trim() || t("Club destinatario");
   const recipientLogoReady = /^(https?:\/\/|data:image\/)/i.test(recipientLogoUrl.trim());
@@ -726,6 +732,7 @@ export function SimilarityStudio({ rows, selectedIndex, sourceName, lang = "es",
         contexto: contextoDelObjetivo,
         passport: search.target.passport,
         color: targetColor,
+        textColor: targetTextColor,
         labelColor: targetLabelColor,
         labelTransparency: targetLabelTransparency,
         photoScale: targetPhotoScale,
@@ -744,6 +751,7 @@ export function SimilarityStudio({ rows, selectedIndex, sourceName, lang = "es",
         contexto: contextoDelComparable,
         passport: selectedCandidate.passport,
         color: candidateColor,
+        textColor: candidateTextColor,
         labelColor: candidateLabelColor,
         labelTransparency: candidateLabelTransparency,
         photoScale: candidatePhotoScale,
@@ -787,6 +795,7 @@ export function SimilarityStudio({ rows, selectedIndex, sourceName, lang = "es",
     temporadasDelObjetivoEnLaHoja,
     temporadasDelComparableEnLaHoja,
     candidateColor,
+    candidateTextColor,
     candidateLabelColor,
     candidateLabelTransparency,
     candidatePhotoFit,
@@ -797,6 +806,7 @@ export function SimilarityStudio({ rows, selectedIndex, sourceName, lang = "es",
     selectedCandidate,
     sourceName,
     targetColor,
+    targetTextColor,
     targetLabelColor,
     targetLabelTransparency,
     targetPhotoFit,

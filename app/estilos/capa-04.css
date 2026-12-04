@@ -27,7 +27,10 @@
   --acento-claro: #ff8d6b;
   --acento-suave: rgba(255,59,48,.14);
   --acento-borde: rgba(255,59,48,.34);
-  --acento-degradado: linear-gradient(145deg,#ff3b30,#c4241b);
+  /* El degradado de los botones principales arranca en #df342a, el rojo de la
+     marca oscurecido lo justo para que el texto blanco llegue a 4,5:1 (con
+     #ff3b30 quedaba en 3,9–4,2). Es el mismo que da fondoParaTinta(). */
+  --acento-degradado: linear-gradient(145deg,#df342a,#c4241b);
   /* Los brillos de la página: rojo abajo a la derecha, azul tenue arriba a la izquierda. */
   --halo-a: rgba(255,42,31,.34);
   --halo-b: rgba(61,91,255,.10);

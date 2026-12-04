@@ -86,10 +86,28 @@ const luz = (hex) => {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
 
-test("sobre la franja oscura, el blanco y el rojo se quedan como son", () => {
+test("sobre la franja oscura, el blanco y el rojo del acento se quedan como son", () => {
   assert.equal(colorSobreOscuro("#f5f5f7"), "#f5f5f7", "el blanco del objetivo en Night");
   assert.equal(colorSobreOscuro("#ff3b30"), "#ff3b30", "el rojo del acento");
-  assert.equal(colorSobreOscuro("#ff0000"), "#ff0000", "el rojo puro del comparable");
+});
+
+test("el rojo puro del comparable se aclara lo justo para leerse en la franja, sin dejar de ser rojo", async () => {
+  // Medido en la hoja: #ff0000 sobre lo más claro del encabezado (#2e1214) daba 4,35:1.
+  const { contraste } = await import("../lib/colores.ts");
+  const rojo = colorSobreOscuro("#ff0000");
+  assert.ok(contraste(rojo, "#2e1214") >= 4.5, `${rojo} a ${contraste(rojo, "#2e1214").toFixed(2)}:1`);
+  assert.ok(separacion("#ff0000", rojo) < 5, `el tono se movió ${separacion("#ff0000", rojo).toFixed(0)} grados`);
+  assert.ok(luz(rojo) < 0.3, `${rojo} ya no parece el rojo del comparable`);
+});
+
+test("una sola regla para el texto con color: legible sobre su papel, con el mismo tono", async () => {
+  const { contraste, legibleSobre } = await import("../lib/colores.ts");
+  for (const [color, papel] of [["#ff0000", "#ffffff"], ["#ff0000", "#1b1b20"], ["#ff3b30", "#ffffff"], ["#111111", "#141418"], ["#1f5fd6", "#141418"], ["#43a8a0", "#ffffff"]]) {
+    const legible = legibleSobre(color, papel);
+    assert.ok(contraste(legible, papel) >= 4.5, `${color} sobre ${papel} → ${legible}`);
+    if (contraste(color, papel) >= 4.5) assert.equal(legible, color, `${color} ya se leía y no debía cambiar`);
+  }
+  assert.equal(legibleSobre("rojo", "#ffffff"), "rojo");
 });
 
 test("el negro del objetivo en los looks claros pasa a blanco, no a gris", () => {

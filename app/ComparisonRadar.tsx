@@ -72,7 +72,7 @@ const radioSuperpuesto = (percentile: number) => RADIUS * Math.max(0, Math.min(1
 /** Un círculo como trazado, para hacer anillos con `evenodd`. */
 const circulo = (r: number) => `M${(CENTER_X - r).toFixed(2)} ${CENTER_Y}a${r.toFixed(2)} ${r.toFixed(2)} 0 1 0 ${(2 * r).toFixed(2)} 0a${r.toFixed(2)} ${r.toFixed(2)} 0 1 0 ${(-2 * r).toFixed(2)} 0Z`;
 
-export function ComparisonRadar({ metrics, metricCohort, targetName, candidateName, targetColor, candidateColor, targetLabelColor, candidateLabelColor, targetLabelTransparency, candidateLabelTransparency, similarity, estilo = "cunas" }: { metrics: SimilarityMetricComparison[]; metricCohort: string; targetName: string; candidateName: string; targetColor: string; candidateColor: string; targetLabelColor: string; candidateLabelColor: string; targetLabelTransparency: number; candidateLabelTransparency: number; similarity?: number; estilo?: EstiloRadarComparativo }) {
+export function ComparisonRadar({ metrics, metricCohort, targetName, candidateName, targetColor, candidateColor, targetTextColor, candidateTextColor, targetLabelColor, candidateLabelColor, targetLabelTransparency, candidateLabelTransparency, similarity, estilo = "cunas" }: { metrics: SimilarityMetricComparison[]; metricCohort: string; targetName: string; candidateName: string; targetColor: string; candidateColor: string; targetTextColor?: string; candidateTextColor?: string; targetLabelColor: string; candidateLabelColor: string; targetLabelTransparency: number; candidateLabelTransparency: number; similarity?: number; estilo?: EstiloRadarComparativo }) {
   if (metrics.length < 3) return null;
   /*
    * Un sufijo estable por pareja de jugadores. Los <defs> del SVG viven en un
@@ -121,8 +121,8 @@ export function ComparisonRadar({ metrics, metricCohort, targetName, candidateNa
   return <div className={superpuesto ? "comparison-radar-wrap estilo-radar" : "comparison-radar-wrap"} style={{ "--comparison-target": targetColor, "--comparison-candidate": candidateColor, "--comparison-target-label": targetLabelColor, "--comparison-candidate-label": candidateLabelColor, "--comparison-target-label-opacity": targetLabelOpacity, "--comparison-candidate-label-opacity": candidateLabelOpacity } as CSSProperties}>
     {/* La leyenda dice cómo se lee, no solo quién es quién. */}
     <div className="comparison-radar-legend" aria-hidden="true">
-      <span className="target" style={{ color: targetColor }}><i />{superpuesto ? target : tf("{p} · la línea", { p: target })}</span>
-      <span className="candidate" style={{ color: candidateColor }}><i />{superpuesto ? candidate : tf("{p} · la cuña", { p: candidate })}</span>
+      <span className="target" style={{ color: targetTextColor ?? targetColor }}><i />{superpuesto ? target : tf("{p} · la línea", { p: target })}</span>
+      <span className="candidate" style={{ color: candidateTextColor ?? candidateColor }}><i />{superpuesto ? candidate : tf("{p} · la cuña", { p: candidate })}</span>
     </div>
     <svg className={superpuesto ? "comparison-radar comparison-pizza comparison-superpuesto" : "comparison-radar comparison-pizza"} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-labelledby={`comparison-radar-title-${sufijo} comparison-radar-description-${sufijo}`}>
       {/* Se lee como las barras de "Dónde coinciden": en cada métrica, la cuña

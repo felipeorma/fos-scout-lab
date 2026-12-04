@@ -29,8 +29,8 @@ test("el nombre del encabezado lleva el color de su jugador", () => {
   assert.match(informe, /<b style=\{\{ color: colorSobreOscuro\(color\) \}\}>\{name\}<\/b>/);
 });
 
-test("la leyenda del radar nombra primero al objetivo, cada uno en su color", () => {
-  assert.ok(antes(radar, 'className="target" style={{ color: targetColor }}', 'className="candidate" style={{ color: candidateColor }}'));
+test("la leyenda del radar nombra primero al objetivo, cada uno en su color (la versión legible como texto)", () => {
+  assert.ok(antes(radar, 'className="target" style={{ color: targetTextColor ?? targetColor }}', 'className="candidate" style={{ color: candidateTextColor ?? candidateColor }}'));
 });
 
 test("las insignias de percentil de cada métrica van con el objetivo a la izquierda", () => {
@@ -39,6 +39,7 @@ test("las insignias de percentil de cada métrica van con el objetivo a la izqui
 
 test("las tarjetas dicen primero la marca del objetivo, con cada nombre en su color", () => {
   assert.match(informe, /fraseConColores\(t\("Marca = \{a\} · barra = \{b\}"\)/);
-  assert.match(informe, /a: \{ texto: apellido\(target\.name\), color: target\.color \}/);
-  assert.match(informe, /b: \{ texto: apellido\(candidate\.name\), color: candidate\.color \}/);
+  // El color de cada uno, en su versión legible como texto (las hojas guardadas antes caen al color tal cual).
+  assert.match(informe, /a: \{ texto: apellido\(target\.name\), color: target\.textColor \?\? target\.color \}/);
+  assert.match(informe, /b: \{ texto: apellido\(candidate\.name\), color: candidate\.textColor \?\? candidate\.color \}/);
 });
