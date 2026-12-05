@@ -114,3 +114,13 @@ export const Microfono = icono(<><rect x="9" y="3" width="6" height="11" rx="3" 
 /** Seguir a un jugador: la estrella vacía; la llena (`EstrellaLlena`) es que ya se le sigue. */
 export const Estrella = icono(<path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8L12 3.6Z" />);
 export const EstrellaLlena = icono(<path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8L12 3.6Z" />, true);
+// Los datos de la cabecera de la ficha: uno por dato, para encontrarlo por
+// su forma (y su color) sin leer el rótulo.
+export const Pastel = icono(<><path d="M12 7.2V10" /><path d="M12 3.4c1 .9 1.1 2 0 2.8-1.1-.8-1-1.9 0-2.8z" /><rect x="4.5" y="10" width="15" height="10" rx="1.8" /><path d="M4.5 14c1.25.9 2.5.9 3.75 0s2.5-.9 3.75 0 2.5.9 3.75 0 2.5-.9 3.75 0" /></>);
+export const Ubicacion = icono(<><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.4" /></>);
+export const Altura = icono(<><path d="M7 3.5h10" /><path d="M7 20.5h10" /><path d="M12 6v12" /><path d="m9 9 3-3 3 3" /><path d="m9 15 3 3 3-3" /></>);
+export const Botin = icono(<><path d="M4.5 6.5h5l1 3.6c3 .4 6.2 1.3 8 2.6.9.7 1.2 1.5 1.2 2.3v1H4.5z" /><path d="M6.5 16v2.5" /><path d="M10.5 16v2.5" /><path d="M16.5 16v2.5" /></>);
+export const Contrato = icono(<><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /><path d="M8.5 12.5h6" /><path d="M8.5 17c1-1.4 1.8-1.4 2.2 0s1.2 1.2 2-.3c.5.9 1.1 1.1 2 .8" /></>);
+export const Maletin = icono(<><rect x="3.5" y="7.5" width="17" height="12" rx="2" /><path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5" /><path d="M3.5 12.5h17" /></>);
+export const Bandera = icono(<><path d="M5 21V4" /><path d="M5 4.5c2.5-1.3 4.5-1.3 7 0s4.5 1.3 7 0v9c-2.5 1.3-4.5 1.3-7 0s-4.5-1.3-7 0" /></>);
+export const Camiseta = icono(<path d="M8.5 3.5 4 5.8 2.8 10.5l3 1.1v8.9h12.4v-8.9l3-1.1L20 5.8l-4.5-2.3c-.6 1.6-1.9 2.4-3.5 2.4s-2.9-.8-3.5-2.4z" />);

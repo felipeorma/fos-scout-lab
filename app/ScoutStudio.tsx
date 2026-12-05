@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BarChart3, Check, ChevronDown, ChevronRight, Database, FileSpreadsheet, ImageIcon, LockKeyhole, Menu, MoreHorizontal, Plus, Printer, RadarChart, RotateCcw, Route, Search, Sparkles, Trophy, Upload, X, ShieldCheck, LayoutDashboard, Estrella, Palette } from "./Icons";
+import { BarChart3, Check, ChevronDown, ChevronRight, Database, FileSpreadsheet, ImageIcon, LockKeyhole, Menu, MoreHorizontal, Plus, Printer, RadarChart, RotateCcw, Route, Search, Sparkles, Trophy, Upload, X, ShieldCheck, LayoutDashboard, Estrella, Palette, Pastel, Ubicacion, Altura, Botin, Contrato, Maletin, Bandera, Camiseta } from "./Icons";
 import { PizzaRadar } from "./PizzaRadar";
 import { ScoutingBoard } from "./ScoutingBoard";
 import { RunsPage } from "./RunsPage";
@@ -2198,19 +2198,23 @@ export default function ScoutStudio() {
             const nacimiento = fechaLegible(profile.birthDate || report.birthDate || "", numberLocale());
             const edad = profile.age || (report.age !== "—" ? report.age : "");
             const contrato = profile.contract || report.contract || "";
-            const campos: Array<{ clave: string; etiqueta: string; valor: string; clase?: string; extra?: React.ReactNode }> = [
-              { clave: "nacimiento", etiqueta: t("Nacimiento"), valor: [conDato(nacimiento) ? nacimiento : "", edad ? tf("{age}a", { age: edad }) : ""].filter(Boolean).join(" · ") },
-              { clave: "lugar", etiqueta: t("Lugar"), valor: profile.birthPlace, clase: "dossier-meta-lugar" },
-              { clave: "altura", etiqueta: t("Altura"), valor: profile.height },
-              { clave: "pie", etiqueta: t("Pie"), valor: profile.foot || report.foot },
-              { clave: "contrato", etiqueta: t("Contrato"), valor: conDato(contrato) ? fechaLegible(contrato, numberLocale()) : "" },
-              { clave: "agente", etiqueta: t("Agente"), valor: profile.agent },
-              { clave: "seleccion", etiqueta: t("Selección"), valor: profile.nationalTeam },
-              { clave: "caps", etiqueta: t("Caps / goles"), valor: profile.capsGoals },
+            // Cada dato con su icono y su color (capa-13: .meta-<clave>), para
+            // encontrarlo de un vistazo sin leer los rótulos.
+            const campos: Array<{ clave: string; etiqueta: string; valor: string; Icono: typeof Pastel; clase?: string; extra?: React.ReactNode }> = [
+              { clave: "nacimiento", etiqueta: t("Nacimiento"), Icono: Pastel, valor: [conDato(nacimiento) ? nacimiento : "", edad ? tf("{age}a", { age: edad }) : ""].filter(Boolean).join(" · ") },
+              { clave: "lugar", etiqueta: t("Lugar"), Icono: Ubicacion, valor: profile.birthPlace, clase: "dossier-meta-lugar" },
+              { clave: "altura", etiqueta: t("Altura"), Icono: Altura, valor: profile.height },
+              { clave: "pie", etiqueta: t("Pie"), Icono: Botin, valor: profile.foot || report.foot },
+              { clave: "contrato", etiqueta: t("Contrato"), Icono: Contrato, valor: conDato(contrato) ? fechaLegible(contrato, numberLocale()) : "" },
+              { clave: "agente", etiqueta: t("Agente"), Icono: Maletin, valor: profile.agent },
+              { clave: "seleccion", etiqueta: t("Selección"), Icono: Bandera, valor: profile.nationalTeam },
+              { clave: "caps", etiqueta: t("Caps / goles"), Icono: Camiseta, valor: profile.capsGoals },
             ];
             const conValor = campos.filter((campo) => conDato(campo.valor));
             return conValor.length > 0 && <div className="dossier-meta-grid">
-              {conValor.map((campo) => <div key={campo.clave} className={campo.clase}><span>{campo.etiqueta}</span><b title={campo.clase ? campo.valor : undefined}>{campo.valor}</b>{campo.extra}</div>)}
+              {conValor.map(({ clave, etiqueta, valor, Icono, clase, extra }) => <div key={clave} className={[`meta-${clave}`, clase].filter(Boolean).join(" ")}>
+                <span><Icono size={12} />{etiqueta}</span><b title={clase ? valor : undefined}>{valor}</b>{extra}
+              </div>)}
             </div>;
           })()}
         </div>
