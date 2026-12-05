@@ -486,6 +486,26 @@ def _sin_tildes(valor: str) -> str:
     ).strip().lower()
 
 
+def _mismo_jugador(a, b) -> bool:
+    """Si dos nombres son del mismo jugador.
+
+    StatsBomb no siempre lo escribe igual en la temporada y en cada partido
+    ("Oliver Isak Ferial Kass Kawo" en la temporada, "Oliver Isak Kass Kawo"
+    en sus partidos). Vale el nombre exacto, o uno contenido en el otro en el
+    mismo orden, con el mismo primer nombre y el mismo apellido final.
+    """
+    x, y = _sin_tildes(a or "").split(), _sin_tildes(b or "").split()
+    if not x or not y:
+        return False
+    if x == y:
+        return True
+    corto, largo = (x, y) if len(x) <= len(y) else (y, x)
+    if len(corto) < 2 or corto[0] != largo[0] or corto[-1] != largo[-1]:
+        return False
+    resto = iter(largo)
+    return all(parte in resto for parte in corto)
+
+
 def _es_femenina(comp: dict) -> bool:
     """Descarta competiciones femeninas.
 
@@ -2365,12 +2385,22 @@ def statsbomb_forma(competition_id: int, season_id: int, equipo: str, jugador: s
             suyos.append((str(p.get("match_date") or ""), p, local if norm(visita) == norm(equipo) else visita))
     suyos.sort(key=lambda x: x[0], reverse=True)
     jugados, lista = [], []
+    # Se le reconoce por su id en cuanto aparece una vez: por nombre exacto o,
+    # si en sus partidos lo escriben distinto, por uno que case en su equipo.
+    id_jugador = None
     for fecha, p, rival in suyos:
         try:
             filas = _sb_jugadores_partido(p["match_id"], auth)
         except Exception:
             continue
-        suya = next((f for f in filas if norm(f.get("player_name")) == norm(jugador) and float(f.get("player_match_minutes") or 0) > 0), None)
+        if id_jugador is None:
+            candidatos = [f for f in filas if norm(f.get("player_name")) == norm(jugador)] or [
+                f for f in filas if norm(f.get("team_name")) == norm(equipo) and _mismo_jugador(f.get("player_name"), jugador)]
+            ids = {f.get("player_id") for f in candidatos}
+            if len(ids) == 1 and None not in ids:
+                id_jugador = ids.pop()
+        es_el = (lambda f: f.get("player_id") == id_jugador) if id_jugador is not None else (lambda f: norm(f.get("player_name")) == norm(jugador))
+        suya = next((f for f in filas if es_el(f) and float(f.get("player_match_minutes") or 0) > 0), None)
         if not suya:
             continue
         jugados.append(suya)
@@ -2378,7 +2408,7 @@ def statsbomb_forma(competition_id: int, season_id: int, equipo: str, jugador: s
         try:
             puestos_partido = _sb_puestos_partido(p["match_id"], auth)
             tramos = puestos_partido.get(suya.get("player_name")) or next(
-                (t for nombre, t in puestos_partido.items() if norm(nombre) == norm(jugador)), [])
+                (t for nombre, t in puestos_partido.items() if _mismo_jugador(nombre, suya.get("player_name")) or _mismo_jugador(nombre, jugador)), [])
             puestos = _sb_puestos_con_minutos(tramos, minutos_partido)
         except Exception:
             puestos = []
