@@ -11,6 +11,25 @@
 .dossier-season-previa .season-source > span { color: var(--report-muted); font-size: 7px; }
 .dossier-season-previa .season-source > b { color: color-mix(in srgb, var(--report-ink) 62%, transparent); font-size: 11.5px; }
 .dossier-season-previa .dossier-stat strong { font-size: 15px; opacity: .6; }
+/* Las otras ligas de un año cuelgan de la fila que abre ese año: sin raya
+   entre ellas, sangradas y con un codo en el color del informe que baja desde
+   la fila de arriba. Así un año con dos ligas se lee como un solo grupo y no
+   como dos temporadas. --franja-x es el margen izquierdo de la franja (cambia
+   en pantalla estrecha y en el PDF) y --conector-tramo, lo que baja la línea
+   desde la fila que abre el grupo hasta el borde. */
+.dossier-season-strip { --franja-x: 27px; --franja-arriba: 17px; --conector: color-mix(in srgb, var(--report-accent) 72%, var(--report-paper)); --conector-tramo: 5px; }
+.dossier-season-strip.dossier-season-previa { --franja-arriba: 9px; }
+.dossier-season-strip:not(.dossier-season-previa) { --conector-tramo: 10px; }
+.dossier-season-strip:is(.dossier-season-misma, .dossier-season-con-misma) { position: relative; }
+.dossier-season-strip.dossier-season-con-misma { border-bottom-color: transparent; }
+.dossier-season-misma .season-source { align-self: start; padding-left: 17px; }
+.dossier-season-misma .season-source > span { position: relative; display: block; color: color-mix(in srgb, var(--report-accent) 70%, var(--report-ink)); }
+/* El codo baja desde el borde de arriba de la fila hasta el rótulo. */
+.dossier-season-misma .season-source > span::before { content: ""; position: absolute; top: calc(-1 * var(--franja-arriba)); bottom: 50%; left: -14px; width: 9px; border-left: 1.5px solid var(--conector); border-bottom: 1.5px solid var(--conector); border-bottom-left-radius: 4px; pointer-events: none; }
+/* Y la línea sigue hasta la fila siguiente: un tramo corto desde la que abre
+   el año, la fila entera desde una que cuelga y no es la última. */
+.dossier-season-con-misma::after { content: ""; position: absolute; bottom: -1px; left: calc(var(--franja-x) + 3px); height: calc(var(--conector-tramo) + 1px); border-left: 1.5px solid var(--conector); pointer-events: none; }
+.dossier-season-misma.dossier-season-con-misma::after { top: 0; height: auto; }
 .season-radar-note { display: flex; flex-direction: column; align-items: center; gap: 1px; text-align: center; }
 .season-radar-note span { color: var(--report-accent); font-size: 6.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
 .season-radar-note b { color: var(--report-ink); font-size: 8.5px; font-weight: 700; white-space: nowrap; }
@@ -190,7 +209,7 @@
   .market-lockup { --market-lockup-width: 100px; }.market-lockup strong { font-size: 25px; }
   .dossier-info > h2 { margin-top: 16px; font-size: 39px; }
   .dossier-meta-grid { grid-template-columns: repeat(2,1fr); }
-  .dossier-season-strip { padding: 16px 18px; grid-template-columns: repeat(2,1fr); gap: 14px; }
+  .dossier-season-strip { --franja-x: 18px; padding: 16px 18px; grid-template-columns: repeat(2,1fr); gap: 14px; }
   .season-source { grid-column: 1 / -1; }.score-ring { display: none; }
   .season-radar-note { display: none; }
   .dossier-season-previa .dossier-stat > span { display: block; }

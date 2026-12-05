@@ -53,7 +53,6 @@ import {
   type DataRow,
   type PlayerReport,
   type SourceDataset,
-  type TemporadaDeJugador,
 } from "@/lib/scouting";
 import { anioDeInicio, dosTemporadas, temporadaAnterior, temporadasDelAnio } from "@/lib/temporadas";
 import { profileStorageKey, readStoredJson, type TransfermarktProfile } from "@/lib/transfermarkt";
@@ -2089,6 +2088,52 @@ export default function ScoutStudio() {
     onArchivo={(archivo, nombre) => anadirTemporadaWyscout(archivo, nombre)}
     onManual={anadirTemporadaAMano} onQuitar={quitarTemporadaAMano} />;
   /*
+   * Las filas de la franja van por años. La primera de cada año abre su
+   * grupo y las otras ligas de ese mismo año cuelgan de ella: sin raya en
+   * medio y con un conector, para que no se lean como otra temporada. Antes
+   * eran todas iguales, y la otra liga del año actual quedaba debajo de los
+   * chips de contexto, lejos de su año. El botón para añadir otra liga del
+   * año va una sola vez, al final de su grupo.
+   */
+  const filasAdicionales: Array<{ temporada: TemporadaEnFicha; cuelga: boolean; cierra: boolean; cabeza: TemporadaEnFicha; ultima: boolean }> = [];
+  for (let posicion = 0, cabeza = temporadaDeReferencia; posicion < temporadasAdicionalesDeLaFicha.length; posicion += 1) {
+    const temporada = temporadasAdicionalesDeLaFicha[posicion];
+    const anterior = posicion === 0 ? inicioDeReferencia : inicioDe(temporadasAdicionalesDeLaFicha[posicion - 1]);
+    const siguiente = temporadasAdicionalesDeLaFicha[posicion + 1];
+    const cuelga = inicioDe(temporada) === anterior;
+    if (!cuelga || !cabeza) cabeza = temporada;
+    filasAdicionales.push({ temporada, cuelga, cabeza, cierra: !siguiente || inicioDe(siguiente) !== inicioDe(temporada), ultima: !siguiente });
+  }
+  // Las que cuelgan de la temporada principal van pegadas a ella, antes del contexto.
+  const primeraDeOtroAnio = filasAdicionales.findIndex((fila) => !fila.cuelga);
+  const corteDelAnioPrincipal = primeraDeOtroAnio === -1 ? filasAdicionales.length : primeraDeOtroAnio;
+  const filaAdicional = ({ temporada, cuelga, cierra, cabeza, ultima }: (typeof filasAdicionales)[number]) => (
+    <section className={["dossier-season-strip dossier-season-previa", cuelga ? "dossier-season-misma" : "", cierra ? "" : "dossier-season-con-misma"].filter(Boolean).join(" ")}
+      key={temporada.aMano?.id ?? temporada.etiqueta}>
+      <div className="season-source">
+        <span>{cuelga ? t("OTRA LIGA · MISMO AÑO") : tf("TEMPORADA {s}", { s: temporada.etiqueta })}</span>
+        <b>{(() => {
+          const texto = [temporada.etiqueta, temporada.ligas.join(" + ")].filter(Boolean).join(" · ");
+          const suyas = temporada.aMano ? [] : basesDeArchivoDe(temporada);
+          return suyas.length === 1
+            ? <EditorDeNombreDeBase actual={nombreActual(suyas[0])} onGuardar={(nombre) => void renombrarBases(suyas.map((dataset) => dataset.fileName), nombre)}>{texto}</EditorDeNombreDeBase>
+            : texto;
+        })()}</b>
+        {/* Sin etiqueta de procedencia («añadida a mano», «de un Excel de
+            Wyscout»): la ficha enseña la temporada como las demás. */}
+        <small>{temporada.equipo}</small>
+        {cierra && otraLigaPara(cabeza)}
+      </div>
+      <div className="dossier-stat"><strong>{numberFormat(temporada.partidos)}</strong><span>{t("Partidos")}</span></div>
+      <div className="dossier-stat"><strong>{numberFormat(temporada.minutos)}</strong><span>{t("Minutos")}</span></div>
+      <div className="dossier-stat goals"><strong>{cifra(temporada.goles)}</strong><span>{t("Goles")}</span></div>
+      <div className="dossier-stat assists"><strong>{cifra(temporada.asistencias)}</strong><span>{t("Asist.")}</span></div>
+      {ultima
+        ? <div className="season-radar-note"><span>{t("Radar")}</span><b>{tf("{n} temporadas", { n: cantidadDeTemporadasDeLaFicha })}</b><small>{`${numberFormat(minutosTotalesDeLaFicha)}′`}</small></div>
+        : <span />}
+    </section>
+  );
+  /*
    * La cabecera de la ficha lleva el índice como cifra protagonista y, a su
    * lado, el ajustado por la fuerza del club y la tendencia de sus últimos
    * cinco partidos (la misma medida que su hoja de forma reciente).
@@ -2171,13 +2216,13 @@ export default function ScoutStudio() {
         </div>
       </header>
 
-      <section className="dossier-season-strip">
+      <section className={filasAdicionales[0]?.cuelga ? "dossier-season-strip dossier-season-con-misma" : "dossier-season-strip"}>
         <div className="season-source"><span><InlineText editKey={`label-${report.player}`} value={ETIQUETAS_DE_BASE.includes(analysisLabel) ? "" : tDefault(analysisLabel)} fallback={!variasTemporadas && (basesDeLaFicha?.cuantas ?? reportSourceCount) > 1 ? t("BASES ANALIZADAS") : t("BASE ANALIZADA")} onCommit={setAnalysisLabel} /></span><b>{basesPrincipales.length === 1 && !analysisSourceTitle.trim()
           ? <EditorDeNombreDeBase actual={nombreActual(basesPrincipales[0])} onGuardar={(nombre) => void renombrarBases(basesPrincipales.map((dataset) => dataset.fileName), nombre)}>{tituloPrincipal}</EditorDeNombreDeBase>
           : <InlineText editKey={`source-${report.player}`} value={tDefault(analysisSourceTitle)} fallback={tituloPrincipal} onCommit={updateAnalysisSourceName} />}</b><small>{basesDeLaFicha?.plataformas ? `${basesDeLaFicha.plataformas} · ` : ""}{temporadasDelJugador.length && (variasTemporadas || baseConVariasTemporadas)
           ? tf("Temporada {s} · cohorte {c} · mín. {m}′", { s: temporadaDeReferencia?.etiqueta ?? "", c: cohortLabel(report.cohort), m: minimumMinutes })
           : tf("Cohorte {c} · mín. {m}′", { c: cohortLabel(report.cohort), m: minimumMinutes })}</small>
-          {temporadaDeReferencia && otraLigaPara(temporadaDeReferencia)}
+          {temporadaDeReferencia && !filasAdicionales[0]?.cuelga && otraLigaPara(temporadaDeReferencia)}
         </div>
         {/* Con varias temporadas, esta fila es la más reciente y las anteriores
             van debajo; el índice es el de todas juntas. */}
@@ -2186,6 +2231,7 @@ export default function ScoutStudio() {
         <div className="dossier-stat goals"><strong>{cifra(temporadaActual?.goles ?? report.goals)}</strong><span>{t("Goles")}</span></div>
         <div className="dossier-stat assists"><strong>{cifra(temporadaActual?.asistencias ?? report.assists)}</strong><span>{t("Asist.")}</span></div>
       </section>
+      {filasAdicionales.slice(0, corteDelAnioPrincipal).map(filaAdicional)}
       {/* El contexto para leer el índice, en una fila: el nivel de la liga, la
           fuerza de su club, la muestra, el contrato y lo que falta de
           SkillCorner. Lo que pide atención va en ámbar; el detalle, al pasar
@@ -2209,32 +2255,7 @@ export default function ScoutStudio() {
           {chips.map((chip) => <li key={chip.clave} className={[chip.aviso ? "aviso" : "", chip.sc ? "sc" : ""].filter(Boolean).join(" ") || undefined} title={chip.titulo}>{chip.texto}</li>)}
         </ul>;
       })()}
-      {temporadasAdicionalesDeLaFicha.map((temporada: TemporadaDeJugador & { aMano?: TemporadaAMano }, posicion, anteriores) => (
-        <section className="dossier-season-strip dossier-season-previa" key={temporada.aMano?.id ?? temporada.etiqueta}>
-          <div className="season-source">
-            <span>{inicioDe(temporada) === inicioDeReferencia || anteriores.slice(0, posicion).some((anterior) => inicioDe(anterior) === inicioDe(temporada))
-              ? t("OTRA LIGA · MISMO AÑO") : tf("TEMPORADA {s}", { s: temporada.etiqueta })}</span>
-            <b>{(() => {
-              const texto = [temporada.etiqueta, temporada.ligas.join(" + ")].filter(Boolean).join(" · ");
-              const suyas = temporada.aMano ? [] : basesDeArchivoDe(temporada);
-              return suyas.length === 1
-                ? <EditorDeNombreDeBase actual={nombreActual(suyas[0])} onGuardar={(nombre) => void renombrarBases(suyas.map((dataset) => dataset.fileName), nombre)}>{texto}</EditorDeNombreDeBase>
-                : texto;
-            })()}</b>
-            {/* Sin etiqueta de procedencia («añadida a mano», «de un Excel de
-                Wyscout»): la ficha enseña la temporada como las demás. */}
-            <small>{temporada.equipo}</small>
-            {otraLigaPara(temporada)}
-          </div>
-          <div className="dossier-stat"><strong>{numberFormat(temporada.partidos)}</strong><span>{t("Partidos")}</span></div>
-          <div className="dossier-stat"><strong>{numberFormat(temporada.minutos)}</strong><span>{t("Minutos")}</span></div>
-          <div className="dossier-stat goals"><strong>{cifra(temporada.goles)}</strong><span>{t("Goles")}</span></div>
-          <div className="dossier-stat assists"><strong>{cifra(temporada.asistencias)}</strong><span>{t("Asist.")}</span></div>
-          {posicion === anteriores.length - 1
-            ? <div className="season-radar-note"><span>{t("Radar")}</span><b>{tf("{n} temporadas", { n: cantidadDeTemporadasDeLaFicha })}</b><small>{`${numberFormat(minutosTotalesDeLaFicha)}′`}</small></div>
-            : <span />}
-        </section>
-      ))}
+      {filasAdicionales.slice(corteDelAnioPrincipal).map(filaAdicional)}
 
       <section className="dossier-radar-row">
         <div className="dossier-radar">{report.metrics.length ? <PizzaRadar metrics={report.metrics} score={report.score} cohort={report.cohort} lang={lang} colorMode={radarColorMode} oscuro={Boolean(reportTheme.oscuro)} /> : <div className="empty-radar"><BarChart3 size={34} /><b>{motivoSinRadar}</b>{report.minutes > 0 && <span>{t("Prueba con otra cohorte o revisa qué bases están cargadas.")}</span>}</div>}</div>
