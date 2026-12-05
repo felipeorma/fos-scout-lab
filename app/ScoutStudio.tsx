@@ -2221,9 +2221,9 @@ export default function ScoutStudio() {
                 ? <EditorDeNombreDeBase actual={nombreActual(suyas[0])} onGuardar={(nombre) => void renombrarBases(suyas.map((dataset) => dataset.fileName), nombre)}>{texto}</EditorDeNombreDeBase>
                 : texto;
             })()}</b>
-            <small>{temporada.aMano
-              ? <>{temporada.equipo}<span className="season-provenance">{` · ${temporada.aMano.origen === "wyscout" ? t("de un Excel de Wyscout") : t("añadida a mano")}`}</span></>
-              : temporada.equipo}</small>
+            {/* Sin etiqueta de procedencia («añadida a mano», «de un Excel de
+                Wyscout»): la ficha enseña la temporada como las demás. */}
+            <small>{temporada.equipo}</small>
             {otraLigaPara(temporada)}
           </div>
           <div className="dossier-stat"><strong>{numberFormat(temporada.partidos)}</strong><span>{t("Partidos")}</span></div>
@@ -2279,7 +2279,6 @@ export default function ScoutStudio() {
           })}`}
           {notaDeRescate && ` ${notaDeRescate}`}
           {avisoSc && ` ${avisoSc}`}
-          {temporadasAdicionalesDeLaFicha.some((temporada) => temporada.aMano) && <span className="manual-season-explanation">{` ${t("Las temporadas añadidas a mano aparecen en la ficha; el radar y el índice se calculan con las bases que incluyen métricas.")}`}</span>}
           {` ${lineaDeDatos({ descripcion: base.descripcion, cargadaEl: base.cargadaEl, generadoEl: impresoEl })}.`}
           {report.metrics.some((metric) => metric.source === "skillcorner") && ` ${t("Los volúmenes de SkillCorner (SC) van por 30 minutos con balón del equipo.")}`}</p>
         <div className="report-signatures">
