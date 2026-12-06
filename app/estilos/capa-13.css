@@ -249,6 +249,11 @@ body[data-retrato="neon"] .duel-header-photo .duel-header-glow { display: none; 
 @media (max-width: 680px) { .metric-breakdown > .metric-columna { flex-basis: 100%; } }
 .jordhy-report { --report-aviso: #f5a524; }
 .jordhy-report:not([data-oscuro]) { --report-aviso: #a15c00; }
+/* El contrato que acaba pronto: fecha y rótulo en ámbar, y el «!» en rojo
+   para que se distinga del resto del aviso de un vistazo. */
+.jordhy-report { --report-alerta: #ff3b30; }
+.jordhy-report:not([data-oscuro]) { --report-alerta: #d92d20; }
+.jordhy-report .dossier-meta-grid .aviso > b::after, .jordhy-report .dossier-contexto li.aviso.aviso-contrato::before { background: var(--report-alerta); color: #fff; }
 .jordhy-report :is(.dossier-contrato-aviso, .dossier-stat-aviso)::before { content: "!"; display: inline-grid; flex: none; place-items: center; width: 11px; height: 11px; border-radius: 50%; background: var(--report-aviso); color: var(--report-paper); font-size: 8px; font-weight: 900; line-height: 1; }
 .jordhy-report > .dossier-club { margin: 0; padding: 8px 22px; border-top: 1px solid var(--report-line); color: color-mix(in srgb, var(--report-ink) 62%, transparent); font-size: 10.5px; line-height: 1.45; }
 

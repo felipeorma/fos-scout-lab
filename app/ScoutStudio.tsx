@@ -2272,7 +2272,7 @@ export default function ScoutStudio() {
         if (avisoContrato) chips.push({ clave: "contrato", aviso: true, texto: textoDelAvisoDeContrato(avisoContrato) });
         if (avisoSc) chips.push({ clave: "sc", sc: true, texto: t("Sin datos físicos de esta temporada"), titulo: avisoSc });
         return chips.length > 0 && <ul className="dossier-contexto" aria-label={t("Contexto")}>
-          {chips.map((chip) => <li key={chip.clave} className={[chip.aviso ? "aviso" : "", chip.sc ? "sc" : ""].filter(Boolean).join(" ") || undefined} title={chip.titulo}>{chip.texto}</li>)}
+          {chips.map((chip) => <li key={chip.clave} className={[chip.aviso ? "aviso" : "", chip.aviso && chip.clave === "contrato" ? "aviso-contrato" : "", chip.sc ? "sc" : ""].filter(Boolean).join(" ") || undefined} title={chip.titulo}>{chip.texto}</li>)}
         </ul>;
       })()}
       {filasAdicionales.slice(corteDelAnioPrincipal).map(filaAdicional)}
