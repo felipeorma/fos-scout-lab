@@ -284,6 +284,11 @@
   -webkit-backdrop-filter: blur(24px) saturate(180%);
 }
 /* El borde de scroll: se desvanece donde el contenido pasa por debajo. */
+/* Las dos barras se pegan arriba con el mismo z-index y la del jugador va
+   después, así que pintaba encima del panel del menú «⋯». Solo mientras hay un
+   menú abierto la barra superior pasa por delante; al hacer scroll sigue
+   quedando debajo de la del jugador. */
+.app-shell .studio-topbar:has(.menu-flotante-panel) { z-index: 41; }
 .app-shell .studio-topbar::after {
   content: "";
   position: absolute;
@@ -337,13 +342,14 @@
   position: absolute;
   top: calc(100% + 7px);
   z-index: 60;
-  min-width: 232px;
+  min-width: 272px;
   padding: 6px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: color-mix(in srgb, var(--paper) 86%, transparent);
-  backdrop-filter: blur(30px) saturate(180%);
-  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  /* Opaco: dentro de la barra, que ya lleva su propio desenfoque, el
+     backdrop-filter del panel no alcanza lo de debajo, y con un 86 % se leían
+     a través los textos de la barra del jugador. */
+  background: var(--paper);
   box-shadow: 0 18px 44px rgba(0,0,0,.24);
   /* Crece DESDE el botón: el origen se ancla al lado por el que sale, así
      que el panel parece salir de lo que se acaba de pulsar. */

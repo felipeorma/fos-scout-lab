@@ -176,7 +176,7 @@
 @media (prefers-reduced-motion: reduce) { .menu-lista { animation: none; } }
 
 /* La cabecera de cada grupo se queda arriba al bajar: se sabe en qué liga se está. */
-.menu-grupo {
+.menu-caja > .menu-grupo {
   position: sticky; top: -6px; z-index: 1;
   margin: 0 -6px; padding: 10px 14px 5px;
   display: flex; align-items: center; gap: 8px;

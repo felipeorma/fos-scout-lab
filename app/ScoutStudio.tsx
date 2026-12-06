@@ -91,6 +91,17 @@ const OPCIONES_DE_COHORTE: Array<[string, string]> = [
 /** El período elegido para cada jugador (una temporada o la media de varias). */
 const CLAVE_PERIODOS = "fos-scout-periodos-v1";
 /** El pie como lo escriben Transfermarkt (en inglés o en español) y Wyscout, para enseñarlo en el idioma de la ficha. */
+/** Cada hoja con su pareja del otro tono; las que no tienen, a la del club. */
+const PAREJAS_DE_HOJA: Array<[oscura: string, clara: string]> = [
+  ["Cavalry", "Cavalry claro"], ["Negro", "Blanco"], ["Scouting Marino", "Scouting"], ["Noche", "Ficha 01"],
+];
+function hojaDelTono(actual: ReportTheme, oscuro: boolean, espacio: "cavalry" | "maldonado"): ReportTheme {
+  if (Boolean(actual.oscuro) === oscuro) return actual;
+  const pareja = PAREJAS_DE_HOJA.find(([oscura, clara]) => oscura === actual.name || clara === actual.name);
+  const nombre = pareja ? pareja[oscuro ? 0 : 1] : oscuro ? (espacio === "cavalry" ? "Cavalry" : "Negro") : (espacio === "cavalry" ? "Cavalry claro" : CLIENT_THEMES[espacio].name);
+  return [...Object.values(CLIENT_THEMES), ...REPORT_THEMES].find((hoja) => hoja.name === nombre) ?? actual;
+}
+
 const PIES: Record<string, string> = {
   right: "Diestro", derecho: "Diestro", diestro: "Diestro", left: "Zurdo", izquierdo: "Zurdo", zurdo: "Zurdo",
   both: "Ambidiestro", ambos: "Ambidiestro", ambidiestro: "Ambidiestro", ambidextrous: "Ambidiestro",
@@ -309,10 +320,25 @@ export default function ScoutStudio() {
       if (guardado === "claro" || guardado === "oscuro") setTema(guardado);
     } catch { /* la preferencia es opcional */ }
   }, []);
-  function cambiarTema(claro: boolean) {
-    const siguiente = claro ? "claro" : "oscuro";
+  /*
+   * La interfaz y las hojas van juntas. Las páginas de análisis (Ficha
+   * ampliada, Similitud, Ranking…) se pintan con el tema de la interfaz y la
+   * ficha con el de su hoja: con la interfaz clara y la hoja Night, la ficha
+   * salía negra y las demás páginas blancas. Elegir una hoja oscura pone la
+   * interfaz en oscuro, y cambiar la interfaz pasa la hoja a su pareja del
+   * otro tono (Cavalry ↔ Cavalry claro, Negro ↔ Blanco…).
+   */
+  function guardarTema(siguiente: "claro" | "oscuro") {
     setTema(siguiente);
     try { window.localStorage.setItem("fos-scout-tema", siguiente); } catch { /* opcional */ }
+  }
+  function cambiarTema(claro: boolean) {
+    guardarTema(claro ? "claro" : "oscuro");
+    setReportTheme((actual) => hojaDelTono(actual, !claro, espacio));
+  }
+  function elegirHoja(opcion: ReportTheme) {
+    setReportTheme(opcion);
+    guardarTema(opcion.oscuro ? "oscuro" : "claro");
   }
 
   const [reportTheme, setReportTheme] = useState<ReportTheme>(DEFAULT_REPORT_THEME);
@@ -1052,6 +1078,14 @@ export default function ScoutStudio() {
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
+  // Preferencias de antes, cuando interfaz y hoja iban por separado: si no
+  // casan, manda la hoja (es la que se imprime).
+  useEffect(() => {
+    if (!reportThemeLoaded) return;
+    const delTono = reportTheme.oscuro ? "oscuro" : "claro";
+    if (tema !== delTono) guardarTema(delTono);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reportThemeLoaded]);
 
   useEffect(() => {
     try {
@@ -2519,7 +2553,7 @@ export default function ScoutStudio() {
         <div className="page-content reports-page">
             <input ref={reportInputRef} type="file" accept=".xlsx,.xls,.csv" multiple hidden onChange={(event) => { if (event.target.files) void onReportFiles(event.target.files); event.target.value = ""; }} />
 
-            {aparienciaAbierta && <AparienciaPanel tema={tema} onTema={cambiarTema} reportTheme={reportTheme} onReportTheme={setReportTheme}
+            {aparienciaAbierta && <AparienciaPanel tema={tema} onTema={cambiarTema} reportTheme={reportTheme} onReportTheme={elegirHoja}
               radarColorMode={radarColorMode} onRadarColorMode={setRadarColorMode} tipografia={tipografia} onTipografia={setTipografia} retrato={retrato} onRetrato={setRetrato} onCerrar={() => setAparienciaAbierta(false)} />}
             {apiDialogOpen && <div ref={dialogoApi} className="print-dialog-overlay" role="dialog" aria-modal="true" aria-label={t("Conectar plataformas de datos")} onClick={() => setApiDialogOpen(false)}>
                 <div className="print-dialog api-dialog" onClick={(event) => event.stopPropagation()}>
@@ -3087,7 +3121,7 @@ export default function ScoutStudio() {
                     {REPORT_THEMES.map((opcion, i) => (
                       <button key={opcion.name} type="button" role="radio" aria-checked={reportTheme.name === opcion.name}
                         tabIndex={tabDeRadio(reportTheme.name === opcion.name, i === 0, REPORT_THEMES.some((otra) => otra.name === reportTheme.name))}
-                        className={reportTheme.name === opcion.name ? "activo" : undefined} onClick={() => setReportTheme(opcion)}>
+                        className={reportTheme.name === opcion.name ? "activo" : undefined} onClick={() => elegirHoja(opcion)}>
                         <i style={{ background: opcion.oscuro ? opcion.surface : opcion.paper }} aria-hidden="true"><b style={{ background: opcion.accent }} /></i>
                         <span>{opcion.name}</span>
                       </button>
