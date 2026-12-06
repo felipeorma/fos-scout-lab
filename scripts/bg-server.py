@@ -2418,8 +2418,9 @@ def statsbomb_forma(competition_id: int, season_id: int, equipo: str, jugador: s
         except Exception:
             puestos = []
         favor, contra = marcador(p)
+        # Su fila con solo ese partido: la ficha mide con ella el índice de cada partido.
         lista.append({"partido": p["match_id"], "fecha": fecha, "rival": rival, "minutos": round(minutos_partido), "puestos": puestos,
-                      "gf": favor, "gc": contra})
+                      "gf": favor, "gc": contra, "fila": _sb_forma_fila([suya])[0]})
         if len(jugados) >= n:
             break
     fila, minutos = _sb_forma_fila(jugados)

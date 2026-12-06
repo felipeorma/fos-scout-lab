@@ -78,6 +78,19 @@ export function FormaReciente({ informe, filas, indice, minutosMin, elegidas, po
     };
   }, [forma, informe.cohort]);
   const indices = comparacion ? indicesDeLaForma(comparacion.cambios) : null;
+  // El índice de cada partido: el mismo cálculo con la fila de ese partido sola.
+  const indicePorPartido = useMemo(() => {
+    if (!forma?.partidos.length || !comparacion) return null;
+    const valores = forma.partidos.map((p) => {
+      if (!p.fila || !Object.keys(p.fila).length) return null;
+      const medida = medirLaForma(filas, indice, minutosMin, informe.cohort, elegidas, porLiga, informe.metrics, p.fila);
+      const media = medida ? indicesDeLaForma(medida.cambios) : null;
+      return media ? Math.round(media.reciente) : null;
+    });
+    return valores.filter((valor) => valor !== null).length >= 2 ? valores : null;
+  }, [forma, comparacion, filas, indice, minutosMin, informe, elegidas, porLiga]);
+  // De más antiguo a más reciente, de izquierda a derecha, como se lee el tiempo.
+  const enOrden = useMemo(() => (forma?.partidos ?? []).map((p, i) => ({ p, i })).sort((a, b) => a.p.fecha.localeCompare(b.p.fecha)), [forma]);
   // Bajo «Ajustado por rival»: cuánto se movió y por qué, en corto.
   const rivales = !frente ? "" : frente.diferencia >= RIVALES_COMO_SIEMPRE ? t("más duros")
     : frente.diferencia <= -RIVALES_COMO_SIEMPRE ? t("más flojos") : t("normales");
@@ -122,7 +135,7 @@ export function FormaReciente({ informe, filas, indice, minutosMin, elegidas, po
               se llena hasta los 90′ para ver de un vistazo si fue titular.
               Hasta cinco por fila, para que ninguno quede solo en la segunda. */}
           <ol className="forma-partidos" style={{ "--columnas": Math.min(5, forma.partidos.length) } as CSSProperties}>
-            {forma.partidos.map((p, i) => {
+            {enOrden.map(({ p, i }) => {
               const resultado = p.gf == null || p.gc == null ? null : p.gf > p.gc ? "g" : p.gf < p.gc ? "p" : "e";
               const marcador = `${p.gf}–${p.gc}`;
               return <li key={p.partido} style={{ "--minutos": Math.min(1, p.minutos / 90) } as CSSProperties}>
@@ -140,6 +153,8 @@ export function FormaReciente({ informe, filas, indice, minutosMin, elegidas, po
               </li>;
             })}
           </ol>
+          {indicePorPartido && indices && <IndicePorPartido temporada={Math.round(indices.temporada)} conFechas={enOrden.length > 5}
+            puntos={enOrden.map(({ p, i }) => ({ clave: p.partido, fecha: fecha(p.fecha), minutos: p.minutos, indice: indicePorPartido[i] }))} />}
           {puesto?.fuera && <p className="forma-nota aviso">{tf("Jugó sobre todo de {p}, fuera de su grupo en la ficha: se le sigue midiendo contra los {c}.", { p: puesto.principal, c: cohortLabel(informe.cohort).toLocaleLowerCase(numberLocale()) })}</p>}
           {forma.minutos < MINUTOS_PARA_FIARSE && <p className="forma-nota aviso">{t("Pocos minutos: tómalo como una señal, no como su nivel.")}</p>}
           {comparacion && <div className="forma-filas">
@@ -159,6 +174,7 @@ export function FormaReciente({ informe, filas, indice, minutosMin, elegidas, po
           {frente && ` ${tf("Junto a cada rival, su puesto en la liga por xG sin penaltis a favor menos en contra. Sus rivales promedian {m} por partido; los de un calendario normal de {e}, {b}. El ajuste por rival usa el mismo coeficiente que la fuerza del club ({k} puntos por 1,0 de xG): enfrentar a un rival más fuerte es como jugar en un club más débil.", { m: conSigno(frente.media), e: fuente.equipo, b: conSigno(frente.base), k: PUNTOS_POR_XGD.toLocaleString(numberLocale()) })}`}
           {frente && frente.conDato < (forma?.partidos.length ?? 0) && ` ${tf("{n} rivales no tienen dato de fuerza y no cuentan en el ajuste.", { n: (forma?.partidos.length ?? 0) - frente.conDato })}`}
           {indices && ` ${t("El índice es la media de esos percentiles; el de la temporada, sobre las mismas métricas.")}`}
+          {indicePorPartido && ` ${tf("El de cada partido es el mismo cálculo con ese partido solo; con menos de {m}′ (punto hueco) es poco más que ruido.", { m: POCOS_MINUTOS_DEL_PARTIDO })}`}
           {comparacion && comparacion.sinDato > 0 && ` ${tf("{n} métricas del radar no tienen dato por partido (las ajustadas por posesión y las de SkillCorner): quedan fuera.", { n: comparacion.sinDato })}`}
           {notaDeDatos && ` ${notaDeDatos}`}
         </p>
@@ -172,4 +188,43 @@ export function FormaReciente({ informe, filas, indice, minutosMin, elegidas, po
 function CambioEnTexto({ cambio }: { cambio: number }) {
   if (!Number.isFinite(cambio) || Math.abs(cambio) < 5) return <span className="forma-cambio igual">{t("igual")}</span>;
   return <span className={`forma-cambio ${cambio > 0 ? "bueno" : "malo"}`}>{cambio > 0 ? "+" : "−"}{Math.round(Math.abs(cambio))}</span>;
+}
+
+/** Por debajo de esto, el índice de un partido es poco más que ruido: se dibuja hueco. */
+const POCOS_MINUTOS_DEL_PARTIDO = 30;
+
+/**
+ * El índice de cada partido sobre la línea de su temporada. Con cinco o menos,
+ * cada punto cae bajo la columna de su partido; con más, lleva su fecha.
+ */
+function IndicePorPartido({ puntos, temporada, conFechas }: {
+  puntos: Array<{ clave: number; fecha: string; minutos: number; indice: number | null }>;
+  temporada: number;
+  conFechas: boolean;
+}) {
+  const ancho = 1000;
+  const arriba = 30;
+  const abajo = conFechas ? 36 : 14;
+  const alto = 140 + abajo;
+  const x = (i: number) => ((i + 0.5) / puntos.length) * ancho;
+  const y = (valor: number) => arriba + (1 - valor / 100) * (alto - arriba - abajo);
+  const conDato = puntos.flatMap((punto, i) => (punto.indice === null ? [] : [{ ...punto, indice: punto.indice, i }]));
+  const linea = conDato.map((punto, k) => `${k ? "L" : "M"}${x(punto.i).toFixed(1)} ${y(punto.indice).toFixed(1)}`).join(" ");
+  const tono = (valor: number) => (valor - temporada >= 5 ? "bueno" : temporada - valor >= 5 ? "malo" : "");
+  return <figure className="forma-indice">
+    <figcaption>
+      <span>{t("Índice por partido")}</span>
+      <span className="forma-indice-leyenda"><i aria-hidden="true" />{tf("temporada {s}", { s: temporada })}</span>
+    </figcaption>
+    <svg viewBox={`0 0 ${ancho} ${alto}`} role="img" fontFamily="inherit"
+      aria-label={tf("Índice por partido: {v}. Temporada {s}.", { v: puntos.map((punto) => `${punto.fecha} ${punto.indice ?? "—"}`).join(", "), s: temporada })}>
+      <line className="forma-indice-temporada" x1={0} x2={ancho} y1={y(temporada)} y2={y(temporada)} />
+      <path className="forma-indice-linea" d={linea} />
+      {conDato.map((punto) => <g key={punto.clave}>
+        <circle cx={x(punto.i)} cy={y(punto.indice)} r={7} className={punto.minutos < POCOS_MINUTOS_DEL_PARTIDO ? "hueco" : undefined} />
+        <text x={x(punto.i)} y={y(punto.indice) - 17} textAnchor="middle" className={["forma-indice-valor", tono(punto.indice)].filter(Boolean).join(" ")}>{punto.indice}</text>
+      </g>)}
+      {conFechas && puntos.map((punto, i) => <text key={punto.clave} x={x(i)} y={alto - 8} textAnchor="middle" className="forma-indice-fecha">{punto.fecha}</text>)}
+    </svg>
+  </figure>;
 }

@@ -28,6 +28,7 @@ import { indicesDeLaForma, medirLaForma } from "@/lib/formaReciente";
 import { avisoDeContrato, fechaLegible, type AvisoDeContrato } from "@/lib/contrato";
 import { columnasDelDesglose } from "@/lib/columnasDelDesglose";
 import { Banderas } from "./Banderas";
+import { useEscudo } from "./Escudo";
 import { enlaceDeTransfermarkt } from "@/lib/transfermarkt";
 import { conSigno, fuerzaDelJugador } from "@/lib/fuerzaDelClub";
 import { SeguimientoPage } from "./SeguimientoPage";
@@ -2166,6 +2167,8 @@ export default function ScoutStudio() {
   const fuerzaDelInforme = report && fuerzaDeClubes.fuerzaDe ? fuerzaDelJugador(temporadasDelJugador, fuerzaDeClubes.fuerzaDe) : null;
   // Los datos de la cabecera que hay: un guion seis veces solo dice «faltan datos» seis veces.
   const conDato = (valor: string | undefined | null) => Boolean(valor && valor.trim() && valor.trim() !== "—" && valor.trim() !== "-");
+  // Sin el escudo de Transfermarkt, el de API-Football (el mismo de los rivales en Forma reciente).
+  const escudoDelClub = useEscudo(report && !profile.clubLogo ? report.team : "", temporadaDeReferencia?.ligas[0] || profile.league || "");
   const textoDelAvisoDeContrato = (aviso: AvisoDeContrato) => (aviso.tipo === "terminado" ? t("Contrato terminado: posible agente libre")
     : aviso.meses === 0 ? t("Contrato: acaba este mes") : aviso.meses === 1 ? t("Contrato: acaba en 1 mes") : tf("Contrato: acaba en {n} meses", { n: aviso.meses }));
   const reportArticleNode = report ? (
@@ -2173,7 +2176,7 @@ export default function ScoutStudio() {
       <header className="dossier-header">
         <div className="dossier-portrait">
           <span className="portrait-glow" />
-          {profile.clubLogo ? <ReportImage src={profile.clubLogo} alt={profile.club || report.team} className="dossier-club-logo" /> : <span className="dossier-club-fallback">{report.team.slice(0, 2).toUpperCase()}</span>}
+          {profile.clubLogo || escudoDelClub ? <ReportImage src={profile.clubLogo || escudoDelClub || ""} alt={profile.club || report.team} className="dossier-club-logo" /> : <span className="dossier-club-fallback">{report.team.slice(0, 2).toUpperCase()}</span>}
           {profile.number && <b className="shirt-number">{profile.number}</b>}
           {profile.playerImage ? <ReportImage src={profile.playerImage} alt={report.player} className="dossier-player-image" /> : <div className="dossier-player-fallback">{report.player.split(/\s+/).slice(0, 2).map((part) => part[0]).join("")}</div>}
         </div>
@@ -2203,8 +2206,8 @@ export default function ScoutStudio() {
               {fuerzaDelInforme && <span>{tf("Ajustado por club: {i}", { i: Math.round(report.score + fuerzaDelInforme.ajuste) })}</span>}
               {margenDelIndice(report.minutes) !== null && <span className="margen-del-indice" title={tf("Lo que se mueve de una temporada a otra el número de un jugador con {m}′, medido en doce ligas. Dos jugadores a menos de {n} puntos no se distinguen con estos datos.", { m: numberFormat(report.minutes), n: margenDelIndice(report.minutes) ?? "" })}>{tf("Margen ±{n} entre temporadas", { n: margenDelIndice(report.minutes) ?? "" })}</span>}
               {tendenciaDeForma && <span>{tendenciaDeForma.cambio === 0
-                ? tf("Últimos {n} partidos: igual", { n: tendenciaDeForma.partidos })
-                : tf("Últimos {n} partidos: {f} {d}", { n: tendenciaDeForma.partidos, f: tendenciaDeForma.cambio > 0 ? "▲" : "▼", d: Math.abs(tendenciaDeForma.cambio) })}</span>}
+                ? tf("Igual en sus últimos {n} partidos", { n: tendenciaDeForma.partidos })
+                : tf("{d} en sus últimos {n} partidos", { n: tendenciaDeForma.partidos, d: `${tendenciaDeForma.cambio > 0 ? "+" : "−"}${Math.abs(tendenciaDeForma.cambio)}` })}</span>}
             </div>
           </div>
           {/* La posición con la que se le mide (la de los datos); la de
@@ -2264,7 +2267,7 @@ export default function ScoutStudio() {
           el ratón y en el pie. */}
       {(() => {
         const chips: Array<{ clave: string; texto: string; titulo?: string; aviso?: boolean; sc?: boolean }> = [];
-        if (nivelDeLaFicha) chips.push({ clave: "liga", texto: tf("Liga {n}", { n: nivelDeLaFicha.niveles.map((nivel) => `${nivel.corto} ${nivel.rating.toFixed(1).replace(".", ",")}${nivel.puesto ? ` (#${nivel.puesto})` : ""}`).join(" + ") }), titulo: t("Nivel de liga: Opta Power Rankings") });
+        // El nivel de la liga ya está junto al radar, con su equivalencia: no se repite aquí.
         if (fuerzaDelInforme?.clubes[0]) chips.push({
           clave: "club",
           texto: fuerzaDelInforme.clubes.length > 1
@@ -2290,7 +2293,7 @@ export default function ScoutStudio() {
             : tf("Con {m}′ no hay minutos para un número fiable: léelo como una pista, no como una medida.", { m: numberFormat(report.minutes) })}</p>}
           {nivelDeLaFicha && <div className="nivel-de-liga" title={tf("Opta Power Rankings{c}. La equivalencia suma {p} puntos de índice por cada punto de rating de diferencia, calibrado con 112 jugadores que cambiaron de liga entre 2025 y 2026.", { c: nivelDeLaFicha.enVivo ? "" : ` · ${tf("copia del {f}", { f: FECHA_NIVEL_RESPALDO })}`, p: String(PUNTOS_POR_RATING).replace(".", ",") })}>
             <small>{t("Nivel de liga")}</small>
-            <b>{nivelDeLaFicha.niveles.map((nivel) => `${nivel.corto} ${nivel.rating.toFixed(1).replace(".", ",")}${nivel.puesto ? ` · #${nivel.puesto}` : ""}`).join(" + ")}</b>
+            <b>{nivelDeLaFicha.niveles.map((nivel) => `${nivel.liga} ${nivel.rating.toFixed(1).replace(".", ",")}${nivel.puesto ? ` · #${nivel.puesto}` : ""}`).join(" + ")}</b>
             {nivelDeLaFicha.equivalente !== null && nivelDeLaFicha.referencia && <span>{tf("≈ {n} a nivel {liga}", { n: nivelDeLaFicha.equivalente, liga: nivelDeLaFicha.referencia.corto })}</span>}
           </div>}
           <div className="dossier-legend">{radarColorMode === "platform"

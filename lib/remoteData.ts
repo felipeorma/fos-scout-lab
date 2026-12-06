@@ -280,6 +280,8 @@ export type FormaReciente = {
     partido: number; fecha: string; rival: string; minutos: number; puestos?: Array<{ puesto: string; minutos: number }>;
     /** Goles de su equipo y del rival (un puente antiguo no los manda). */
     gf?: number; gc?: number;
+    /** Su fila con solo ese partido (un puente antiguo no la manda). */
+    fila?: Record<string, number>;
   }>;
   minutos: number;
   fila: Record<string, number>;

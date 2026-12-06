@@ -76,7 +76,8 @@ export function PizzaRadar({ metrics, score, cohort, lang = "es", colorMode = "g
   // las 25 porciones: tercer nivel de densidad con tipografía más chica.
   const density = metrics.length > 18 ? 2 : metrics.length > 10 ? 1 : 0;
   const outer = size * [0.31, 0.27, 0.25][density];
-  const inner = size * 0.085;
+  // Sin la cifra en el centro, el disco solo tiene que dejar respirar las porciones.
+  const inner = size * 0.05;
   const gap = 0.025;
   // La ficha ya entrega las métricas por proveedor y, dentro, por categoría.
   // Al colorear por plataforma se asegura el orden por fuente para radares
