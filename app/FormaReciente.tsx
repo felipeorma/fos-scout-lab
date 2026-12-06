@@ -115,13 +115,27 @@ export function FormaReciente({ informe, filas, indice, minutosMin, elegidas, po
             { etiqueta: t("Suben 10+"), valor: comparacion ? sube : "—" },
             { etiqueta: t("Bajan 10+"), valor: comparacion ? baja : "—" },
           ]} />
+          {/* Cada partido, una tarjeta: fecha y resultado arriba; el rival con
+              su puesto en la liga; su puesto y sus minutos, con una barra que
+              se llena hasta los 90′ para ver de un vistazo si fue titular. */}
           <ol className="forma-partidos">
-            {forma.partidos.map((p, i) => <li key={p.partido}><b>{fecha(p.fecha)}</b>
-              <Escudo equipo={p.rival} liga={fuente.competicion.name} tamano={14} respaldo alImprimir /><span>{p.rival}</span>
-              {frente?.rivales[i] && <i data-nivel={nivelDelRival(frente.rivales[i])}
-                title={tf("{p}º de {n} de la liga en fuerza: {x} xG sin penaltis por partido, a favor menos en contra", { p: frente.rivales[i].puesto, n: frente.rivales[i].equipos, x: conSigno(frente.rivales[i].xgd) })}>
-                {tf("{p}º", { p: frente.rivales[i].puesto })}</i>}
-              {p.puestos?.length ? <em title={t("Puesto en el partido")}>{textoDePuestos(p.puestos)}</em> : null}<small>{`${p.minutos}′`}</small></li>)}
+            {forma.partidos.map((p, i) => {
+              const resultado = p.gf == null || p.gc == null ? null : p.gf > p.gc ? "g" : p.gf < p.gc ? "p" : "e";
+              const marcador = `${p.gf}–${p.gc}`;
+              return <li key={p.partido} style={{ "--minutos": Math.min(1, p.minutos / 90) } as CSSProperties}>
+                <div className="forma-partido-arriba"><b>{fecha(p.fecha)}</b>
+                  {resultado && <span className="forma-resultado" data-r={resultado}
+                    title={tf(resultado === "g" ? "Ganó {m}" : resultado === "p" ? "Perdió {m}" : "Empató {m}", { m: marcador })}>
+                    <i aria-hidden="true">{t(resultado === "g" ? "G" : resultado === "p" ? "P" : "E")}</i>{marcador}</span>}
+                </div>
+                <div className="forma-partido-rival"><Escudo equipo={p.rival} liga={fuente.competicion.name} tamano={14} respaldo alImprimir /><span>{p.rival}</span>
+                  {frente?.rivales[i] && <i data-nivel={nivelDelRival(frente.rivales[i])}
+                    title={tf("{p}º de {n} de la liga en fuerza: {x} xG sin penaltis por partido, a favor menos en contra", { p: frente.rivales[i].puesto, n: frente.rivales[i].equipos, x: conSigno(frente.rivales[i].xgd) })}>
+                    {tf("{p}º", { p: frente.rivales[i].puesto })}</i>}
+                </div>
+                <div className="forma-partido-pie">{p.puestos?.length ? <em title={t("Puesto en el partido")}>{textoDePuestos(p.puestos)}</em> : <span />}<small>{`${p.minutos}′`}</small></div>
+              </li>;
+            })}
           </ol>
           {puesto?.fuera && <p className="forma-nota aviso">{tf("Jugó sobre todo de {p}, fuera de su grupo en la ficha: se le sigue midiendo contra los {c}.", { p: puesto.principal, c: cohortLabel(informe.cohort).toLocaleLowerCase(numberLocale()) })}</p>}
           {forma.minutos < MINUTOS_PARA_FIARSE && <p className="forma-nota aviso">{t("Pocos minutos: tómalo como una señal, no como su nivel.")}</p>}

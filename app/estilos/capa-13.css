@@ -237,6 +237,16 @@ body[data-retrato="neon"] .duel-header-photo .duel-header-glow { display: none; 
 .jordhy-report .dossier-meta-grid .meta-contrato { --meta-h: 240; }
 .jordhy-report .dossier-meta-grid .meta-agente { --meta-h: 290; }
 .jordhy-report .dossier-meta-grid .meta-caps { --meta-h: 330; }
+/* Contrato que acaba pronto o ya acabó: en ámbar, con el «!» del aviso de abajo. */
+.jordhy-report .dossier-meta-grid .aviso > span:first-child, .jordhy-report .dossier-meta-grid .aviso > b { color: var(--report-aviso); }
+.jordhy-report .dossier-meta-grid .aviso > b::after { content: "!"; display: inline-grid; place-items: center; width: 12px; height: 12px; margin-left: 6px; border-radius: 50%; background: var(--report-aviso); color: var(--report-paper); font-size: 8.5px; font-weight: 900; vertical-align: 1px; }
+/* Las banderas, a la altura de la letra, con un filete para que una blanca no se pierda en el papel claro. */
+.jordhy-report .bandera { display: inline-block; flex: none; margin-right: 5px; border-radius: 2px; object-fit: cover; vertical-align: -1px; box-shadow: 0 0 0 .6px color-mix(in srgb, var(--report-ink) 30%, transparent); }
+.jordhy-report .identity-pais { display: inline-flex; align-items: center; }
+.jordhy-report .identity-pais .bandera + .bandera { margin-left: -1px; }
+/* El desglose en columnas: cada una apila uno o más grupos (lib/columnasDelDesglose). */
+.metric-breakdown > .metric-columna { flex: 0 1 calc((100% - (var(--metric-columns) - 1) * 18px) / var(--metric-columns)); min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+@media (max-width: 680px) { .metric-breakdown > .metric-columna { flex-basis: 100%; } }
 .jordhy-report { --report-aviso: #f5a524; }
 .jordhy-report:not([data-oscuro]) { --report-aviso: #a15c00; }
 .jordhy-report :is(.dossier-contrato-aviso, .dossier-stat-aviso)::before { content: "!"; display: inline-grid; flex: none; place-items: center; width: 11px; height: 11px; border-radius: 50%; background: var(--report-aviso); color: var(--report-paper); font-size: 8px; font-weight: 900; line-height: 1; }
@@ -300,6 +310,17 @@ body[data-retrato="cristal"] :is(.jordhy-report .shirt-number, .snap-retrato .sn
 @media (max-width: 680px) {
   body:not(.print-layout-check) .jordhy-report .dossier-indice { grid-column: 1 / -1; grid-row: auto; margin: 8px 0 4px; }
 }
+/* Un nombre largo no cabe al lado del índice cuando la columna es estrecha
+   (el PDF, ventanas medianas): salía palabra por palabra, en cinco renglones.
+   Ahí el nombre ocupa todo el ancho y el índice baja a la fila siguiente. */
+.jordhy-report .dossier-info { container: ficha-info / inline-size; }
+@container ficha-info (max-width: 560px) {
+  .jordhy-report .dossier-info > h2[data-largo] { grid-column: 1 / -1; text-wrap: balance; }
+  .jordhy-report .dossier-info > h2[data-largo] + .dossier-indice { grid-column: 1 / -1; grid-row: auto; justify-self: start; margin: 6px 0 4px; }
+}
+/* La cabecera crece con lo que lleva. Con su min-height fijo, en la hoja de
+   alto fijo del PDF se encogía hasta 294 px y los datos pisaban la franja. */
+.jordhy-report > .dossier-header { flex: none; }
 .jordhy-report .dossier-season-strip:not(.dossier-season-previa) { min-height: 88px; }
 .jordhy-report .dossier-season-strip:not(.dossier-season-previa) .dossier-stat strong { font-size: 20px; }
 .jordhy-report .dossier-stat:is(.goals, .assists) strong, .jordhy-report[data-oscuro] .dossier-stat:is(.goals, .assists) strong { color: var(--report-ink); }

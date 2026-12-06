@@ -276,7 +276,11 @@ export async function fetchDondeAparece(jugador: string, nacimiento: string): Pr
 /** Los últimos `n` partidos de un jugador con su club y su fila con las columnas de la base (StatsBomb, por partido). */
 export type FormaReciente = {
   /** Cada partido con su puesto o puestos (de las alineaciones), de más a menos minutos. */
-  partidos: Array<{ partido: number; fecha: string; rival: string; minutos: number; puestos?: Array<{ puesto: string; minutos: number }> }>;
+  partidos: Array<{
+    partido: number; fecha: string; rival: string; minutos: number; puestos?: Array<{ puesto: string; minutos: number }>;
+    /** Goles de su equipo y del rival (un puente antiguo no los manda). */
+    gf?: number; gc?: number;
+  }>;
   minutos: number;
   fila: Record<string, number>;
   /** Cuántos partidos jugó su equipo en la temporada. */

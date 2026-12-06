@@ -2383,6 +2383,11 @@ def statsbomb_forma(competition_id: int, season_id: int, equipo: str, jugador: s
         visita = (p.get("away_team") or {}).get("away_team_name")
         if norm(equipo) in (norm(local), norm(visita)):
             suyos.append((str(p.get("match_date") or ""), p, local if norm(visita) == norm(equipo) else visita))
+    # El marcador desde su equipo: goles a favor y en contra.
+    def marcador(p):
+        en_casa = norm((p.get("home_team") or {}).get("home_team_name")) == norm(equipo)
+        casa, fuera = int(p.get("home_score") or 0), int(p.get("away_score") or 0)
+        return (casa, fuera) if en_casa else (fuera, casa)
     suyos.sort(key=lambda x: x[0], reverse=True)
     jugados, lista = [], []
     # Se le reconoce por su id en cuanto aparece una vez: por nombre exacto o,
@@ -2412,7 +2417,9 @@ def statsbomb_forma(competition_id: int, season_id: int, equipo: str, jugador: s
             puestos = _sb_puestos_con_minutos(tramos, minutos_partido)
         except Exception:
             puestos = []
-        lista.append({"partido": p["match_id"], "fecha": fecha, "rival": rival, "minutos": round(minutos_partido), "puestos": puestos})
+        favor, contra = marcador(p)
+        lista.append({"partido": p["match_id"], "fecha": fecha, "rival": rival, "minutos": round(minutos_partido), "puestos": puestos,
+                      "gf": favor, "gc": contra})
         if len(jugados) >= n:
             break
     fila, minutos = _sb_forma_fila(jugados)

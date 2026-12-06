@@ -184,15 +184,33 @@
 .forma-hoja-cabecera p { margin: 0; color: var(--report-muted); font-size: 12px; }
 .forma-hoja-cuerpo { display: grid; gap: 14px; padding: 18px 30px 22px; }
 .forma-franja { border: 1px solid var(--report-line); border-radius: 12px; }
-.forma-partidos { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.forma-partidos li { display: flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--report-line); border-radius: 999px; color: var(--report-muted); font-size: 11px; }
+/* Los partidos, en tarjetas: arriba la fecha y el resultado (verde, gris o
+   rojo, con la letra para quien no distingue colores); en medio el rival y
+   su puesto en la liga; abajo su puesto y sus minutos. La barra del borde
+   inferior se llena hasta los 90′ (en tinta, no en rojo: el rojo ya dice derrota). */
+.forma-partidos { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.forma-partidos li { position: relative; display: grid; gap: 6px; min-width: 0; padding: 9px 11px 12px; overflow: hidden; border: 1px solid var(--report-line); border-radius: 10px; background: color-mix(in srgb, var(--report-surface) 55%, transparent); color: var(--report-muted); font-size: 11px; break-inside: avoid; }
+.forma-partidos li > div { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.forma-partidos .forma-partido-arriba, .forma-partidos .forma-partido-pie { justify-content: space-between; }
+.forma-partidos li::before, .forma-partidos li::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; }
+.forma-partidos li::before { right: 0; background: var(--report-line); }
+.forma-partidos li::after { width: calc(var(--minutos, 0) * 100%); background: color-mix(in srgb, var(--report-ink) 58%, transparent); }
 .forma-partidos b { color: var(--report-ink); font-weight: 600; }
-.forma-partidos small { font-variant-numeric: tabular-nums; }
+.forma-partidos small { color: var(--report-ink); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .forma-partidos .escudo { flex: none; margin-right: -2px; object-fit: contain; }
+.forma-partido-rival > span { min-width: 0; overflow: hidden; color: var(--report-ink); text-overflow: ellipsis; white-space: nowrap; }
 .forma-partidos i { color: var(--report-muted); font-size: 10px; font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; }
 .forma-partidos i[data-nivel="duro"] { color: var(--report-ink); font-weight: 800; }
 .forma-partidos i[data-nivel="flojo"] { color: var(--report-faint); }
 .forma-partidos em { color: var(--report-ink); font-size: 10.5px; font-style: normal; font-weight: 700; letter-spacing: .03em; }
+.forma-resultado { --r: oklch(48% .02 260); display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 3px; border-radius: 999px; background: color-mix(in srgb, var(--r) 14%, transparent); color: var(--r); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.forma-resultado > i { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: var(--r); color: var(--report-paper); font-size: 8.5px; font-style: normal; font-weight: 800; }
+.forma-partidos .forma-resultado > i { color: var(--report-paper); font-size: 8.5px; font-weight: 800; }
+.forma-resultado[data-r="g"] { --r: oklch(50% .15 150); }
+.forma-resultado[data-r="p"] { --r: oklch(52% .19 27); }
+[data-oscuro] .forma-resultado { --r: oklch(76% .02 260); }
+[data-oscuro] .forma-resultado[data-r="g"] { --r: oklch(78% .16 150); }
+[data-oscuro] .forma-resultado[data-r="p"] { --r: oklch(72% .17 27); }
 .forma-nota { margin: 0; color: var(--report-muted); font-size: 12px; line-height: 1.45; }
 .forma-nota.aviso { color: #f5a524; }
 .forma-hoja:not([data-oscuro]) .forma-nota.aviso { color: #a15c00; }

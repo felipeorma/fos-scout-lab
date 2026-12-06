@@ -25,7 +25,9 @@ import { useHistorialDeNavegacion } from "./useHistorialDeNavegacion";
 import { useFuerzaDeClubes } from "./useFuerzaDeClubes";
 import { fuenteDeFormaDe, useFormaDelJugador } from "./useFormaDelJugador";
 import { indicesDeLaForma, medirLaForma } from "@/lib/formaReciente";
-import { avisoDeContrato, fechaLegible } from "@/lib/contrato";
+import { avisoDeContrato, fechaLegible, type AvisoDeContrato } from "@/lib/contrato";
+import { columnasDelDesglose } from "@/lib/columnasDelDesglose";
+import { Banderas } from "./Banderas";
 import { enlaceDeTransfermarkt } from "@/lib/transfermarkt";
 import { conSigno, fuerzaDelJugador } from "@/lib/fuerzaDelClub";
 import { SeguimientoPage } from "./SeguimientoPage";
@@ -86,6 +88,15 @@ const OPCIONES_DE_COHORTE: Array<[string, string]> = [
 ];
 /** El período elegido para cada jugador (una temporada o la media de varias). */
 const CLAVE_PERIODOS = "fos-scout-periodos-v1";
+/** El pie como lo escriben Transfermarkt (en inglés o en español) y Wyscout, para enseñarlo en el idioma de la ficha. */
+const PIES: Record<string, string> = {
+  right: "Diestro", derecho: "Diestro", diestro: "Diestro", left: "Zurdo", izquierdo: "Zurdo", zurdo: "Zurdo",
+  both: "Ambidiestro", ambos: "Ambidiestro", ambidiestro: "Ambidiestro", ambidextrous: "Ambidiestro",
+};
+const pieLegible = (valor: string | undefined) => {
+  const pie = PIES[(valor ?? "").trim().toLocaleLowerCase()];
+  return pie ? t(pie) : valor ?? "";
+};
 const SIMILARITY_PAGE = 2;
 // Del 3 al 89 eran las páginas libres de "Visuales" y el 90 era "Contexto":
 // se quitaron del informe. Los números no se reutilizan.
@@ -899,7 +910,8 @@ export default function ScoutStudio() {
       .map((group) => ({ group, metrics: report.metrics.filter((metric) => similarityMetricGroup(metric, report.cohort).id === group.id) }))
       .filter((entry) => entry.metrics.length > 0);
   }, [report]);
-  const metricBreakdownColumns = metricBreakdown.length <= 4 ? Math.max(1, metricBreakdown.length) : 3;
+  // Los grupos, en columnas parejas: uno de una sola métrica se apila con el de al lado (lib/columnasDelDesglose).
+  const columnasDelDesgloseDeLaFicha = useMemo(() => columnasDelDesglose(metricBreakdown.map(({ metrics }) => Math.min(4, metrics.length))), [metricBreakdown]);
   /*
    * Las bases que la ficha firma como "analizadas": las del jugador que se
    * está mirando y solo de las plataformas que su radar dibuja, no todo lo
@@ -2150,6 +2162,8 @@ export default function ScoutStudio() {
   const fuerzaDelInforme = report && fuerzaDeClubes.fuerzaDe ? fuerzaDelJugador(temporadasDelJugador, fuerzaDeClubes.fuerzaDe) : null;
   // Los datos de la cabecera que hay: un guion seis veces solo dice «faltan datos» seis veces.
   const conDato = (valor: string | undefined | null) => Boolean(valor && valor.trim() && valor.trim() !== "—" && valor.trim() !== "-");
+  const textoDelAvisoDeContrato = (aviso: AvisoDeContrato) => (aviso.tipo === "terminado" ? t("Contrato terminado: posible agente libre")
+    : aviso.meses === 0 ? t("Contrato: acaba este mes") : aviso.meses === 1 ? t("Contrato: acaba en 1 mes") : tf("Contrato: acaba en {n} meses", { n: aviso.meses }));
   const reportArticleNode = report ? (
     <article className="scout-report jordhy-report" data-oscuro={reportTheme.oscuro ? "" : undefined} style={reportThemeStyle(reportTheme)}>
       <header className="dossier-header">
@@ -2177,7 +2191,7 @@ export default function ScoutStudio() {
               })()}
             </div>
           </div>
-          <h2>{report.player}</h2>
+          <h2 data-largo={report.player.length > 16 ? "" : undefined}>{report.player}</h2>
           <div className="dossier-indice">
             <div className="score-ring" style={{ "--score": `${report.score * 3.6}deg` } as React.CSSProperties}><b>{report.score}</b><span>{t("Índice")}</span></div>
             <div className="dossier-indice-texto">
@@ -2191,29 +2205,32 @@ export default function ScoutStudio() {
           {/* La posición con la que se le mide (la de los datos); la de
               Transfermarkt, si dice otra cosa, al lado y en pequeño. Iba al
               revés y la etiqueta decía «pivote» con percentiles de central. */}
-          <div className="identity-line"><b>{selectedCohortPosition(cohort, formatPlayerPositions(report.position || profile.position))}</b><span>{profile.citizenship || report.passport}</span>
+          <div className="identity-line"><b>{selectedCohortPosition(cohort, formatPlayerPositions(report.position || profile.position))}</b><span className="identity-pais"><Banderas texto={profile.citizenship || report.passport} />{profile.citizenship || report.passport}</span>
             {profile.sourceUrl && profile.position && report.position && formatPlayerPositions(profile.position) !== formatPlayerPositions(report.position)
               && <small className="identity-tm">{tf("Transfermarkt: {p}", { p: profile.position })}</small>}</div>
           {(() => {
             const nacimiento = fechaLegible(profile.birthDate || report.birthDate || "", numberLocale());
             const edad = profile.age || (report.age !== "—" ? report.age : "");
             const contrato = profile.contract || report.contract || "";
+            const avisoDelContrato = conDato(contrato) ? avisoDeContrato(contrato, hoyDeLaFicha) : null;
             // Cada dato con su icono y su color (capa-13: .meta-<clave>), para
             // encontrarlo de un vistazo sin leer los rótulos.
-            const campos: Array<{ clave: string; etiqueta: string; valor: string; Icono: typeof Pastel; clase?: string; extra?: React.ReactNode }> = [
+            const campos: Array<{ clave: string; etiqueta: string; valor: string; Icono: typeof Pastel; clase?: string; titulo?: string; antes?: React.ReactNode; extra?: React.ReactNode }> = [
               { clave: "nacimiento", etiqueta: t("Nacimiento"), Icono: Pastel, valor: [conDato(nacimiento) ? nacimiento : "", edad ? tf("{age}a", { age: edad }) : ""].filter(Boolean).join(" · ") },
-              { clave: "lugar", etiqueta: t("Lugar"), Icono: Ubicacion, valor: profile.birthPlace, clase: "dossier-meta-lugar" },
+              { clave: "lugar", etiqueta: t("Lugar"), Icono: Ubicacion, valor: profile.birthPlace, clase: "dossier-meta-lugar", titulo: profile.birthPlace },
               { clave: "altura", etiqueta: t("Altura"), Icono: Altura, valor: profile.height },
-              { clave: "pie", etiqueta: t("Pie"), Icono: Botin, valor: profile.foot || report.foot },
-              { clave: "contrato", etiqueta: t("Contrato"), Icono: Contrato, valor: conDato(contrato) ? fechaLegible(contrato, numberLocale()) : "" },
+              { clave: "pie", etiqueta: t("Pie"), Icono: Botin, valor: pieLegible(profile.foot || report.foot) },
+              { clave: "contrato", etiqueta: t("Contrato"), Icono: Contrato, valor: conDato(contrato) ? fechaLegible(contrato, numberLocale()) : "",
+                // Si acaba pronto (o ya acabó), la fecha va en ámbar como el aviso de abajo.
+                ...(avisoDelContrato ? { clase: "aviso", titulo: textoDelAvisoDeContrato(avisoDelContrato) } : {}) },
               { clave: "agente", etiqueta: t("Agente"), Icono: Maletin, valor: profile.agent },
-              { clave: "seleccion", etiqueta: t("Selección"), Icono: Bandera, valor: profile.nationalTeam },
+              { clave: "seleccion", etiqueta: t("Selección"), Icono: Bandera, valor: profile.nationalTeam, antes: <Banderas texto={profile.nationalTeam} alto={10} /> },
               { clave: "caps", etiqueta: t("Caps / goles"), Icono: Camiseta, valor: profile.capsGoals },
             ];
             const conValor = campos.filter((campo) => conDato(campo.valor));
             return conValor.length > 0 && <div className="dossier-meta-grid">
-              {conValor.map(({ clave, etiqueta, valor, Icono, clase, extra }) => <div key={clave} className={[`meta-${clave}`, clase].filter(Boolean).join(" ")}>
-                <span><Icono size={12} />{etiqueta}</span><b title={clase ? valor : undefined}>{valor}</b>{extra}
+              {conValor.map(({ clave, etiqueta, valor, Icono, clase, titulo, antes, extra }) => <div key={clave} className={[`meta-${clave}`, clase].filter(Boolean).join(" ")}>
+                <span><Icono size={12} />{etiqueta}</span><b title={titulo}>{antes}{valor}</b>{extra}
               </div>)}
             </div>;
           })()}
@@ -2252,8 +2269,7 @@ export default function ScoutStudio() {
         });
         if (report.minutes < minimumMinutes) chips.push({ clave: "muestra", aviso: true, texto: tf("{m}′: bajo el mínimo de {n}′", { m: numberFormat(report.minutes), n: minimumMinutes }), titulo: t("Sus percentiles se calculan igual, contra los que sí llegan al mínimo, pero con pocos minutos se mueven mucho.") });
         const avisoContrato = avisoDeContrato(profile.contract || report.contract || "", hoyDeLaFicha);
-        if (avisoContrato) chips.push({ clave: "contrato", aviso: true, texto: avisoContrato.tipo === "terminado" ? t("Contrato terminado: posible agente libre")
-          : avisoContrato.meses === 0 ? t("Contrato: acaba este mes") : avisoContrato.meses === 1 ? t("Contrato: acaba en 1 mes") : tf("Contrato: acaba en {n} meses", { n: avisoContrato.meses }) });
+        if (avisoContrato) chips.push({ clave: "contrato", aviso: true, texto: textoDelAvisoDeContrato(avisoContrato) });
         if (avisoSc) chips.push({ clave: "sc", sc: true, texto: t("Sin datos físicos de esta temporada"), titulo: avisoSc });
         return chips.length > 0 && <ul className="dossier-contexto" aria-label={t("Contexto")}>
           {chips.map((chip) => <li key={chip.clave} className={[chip.aviso ? "aviso" : "", chip.sc ? "sc" : ""].filter(Boolean).join(" ") || undefined} title={chip.titulo}>{chip.texto}</li>)}
@@ -2281,14 +2297,14 @@ export default function ScoutStudio() {
         </aside>
       </section>
 
-      <section className="metric-breakdown" style={{ "--metric-columns": metricBreakdownColumns } as React.CSSProperties}>
+      <section className="metric-breakdown" style={{ "--metric-columns": columnasDelDesgloseDeLaFicha.length } as React.CSSProperties}>
         {marcasDeLaPrevia && temporadaPrevia && <p className="metric-marca-nota"><u aria-hidden="true" />{tf("Marca: la temporada {s} sola, medida igual", { s: temporadaPrevia.etiqueta })}</p>}
-        {metricBreakdown.map(({ group, metrics }) => (
+        {columnasDelDesgloseDeLaFicha.map((columna) => <div className="metric-columna" key={columna.join("-")}>{columna.map((indice) => metricBreakdown[indice]).map(({ group, metrics }) => (
           <div className="metric-group" style={{ "--metric-group-color": group.color, "--metric-group-bajo": group.bajo, "--metric-group-alto": group.alto } as React.CSSProperties} key={group.id}>
             <h3>{t(group.label)}</h3>
             {metrics.slice(0, 4).map((metric) => <div className="metric-row" key={metric.key}><div><span>{t(metric.label)}</span><b>{formatCell(metric.value)} <small>· P{metric.percentile}</small></b></div><i><em style={{ width: `${metric.percentile}%`, backgroundSize: `${10000 / Math.max(metric.percentile, 2)}% 100%` }} />{marcasDeLaPrevia?.has(metric.key) && <u title={tf("Temporada {s}: P{p}", { s: temporadaPrevia?.etiqueta ?? "", p: marcasDeLaPrevia.get(metric.key)! })} style={{ left: `${marcasDeLaPrevia.get(metric.key)}%` }} />}</i></div>)}
           </div>
-        ))}
+        ))}</div>)}
       </section>
       <footer className="dossier-footer">
         <p>{report.frente?.modo === "liga"

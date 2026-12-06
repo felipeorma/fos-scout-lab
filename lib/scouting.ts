@@ -1775,7 +1775,8 @@ function roleReading(cohort: string, metrics: RadarMetric[]) {
   const dominant = (conVarias.length ? conVarias : facets)[0];
   const top = [...fiables].sort((a, b) => b.percentile - a.percentile).slice(0, 3);
   const weak = [...fiables].sort((a, b) => a.percentile - b.percentile)[0];
-  const readable = (label: string) => t(label).replace(/\s*\/90/g, "").replace(/,\s*%$/, "").toLowerCase();
+  // En la frase sobra de qué proveedor sale cada métrica: «balones largos», no «balones largos (sb)».
+  const readable = (label: string) => t(label).replace(/\s*\((?:SB|SC|WY)\)/gi, "").replace(/\s*\/90/g, "").replace(/,\s*%$/, "").toLowerCase();
   const strengths = top.filter((metric) => metric.percentile >= 60).map((metric) => readable(metric.label));
   let text = dominant
     ? tf("Su juego se apoya en {facet}: ahí supera al {p}% de los jugadores de su posición.", { facet: t(FACET_PHRASES[dominant.group.id] ?? dominant.group.label), p: Math.round(dominant.score) })

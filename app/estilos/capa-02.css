@@ -77,7 +77,7 @@
 
 .metric-row { margin-top: 9px; }.metric-row > div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }.metric-row span { color: var(--report-ink); font-size: 8.5px; }.metric-row b { color: var(--report-ink); font-family: var(--font-oswald),var(--font-barlow-condensed),sans-serif; font-size: 10px; white-space: nowrap; }.metric-row b small { color: var(--report-muted); font-size: 8px; }.metric-row > i { height: 4px; margin-top: 3px; display: block; overflow: hidden; border-radius: 4px; background: var(--report-line); }.metric-row > i em { height: 100%; display: block; border-radius: 4px; background: var(--metric-group-color); background-image: linear-gradient(90deg, var(--metric-group-bajo, var(--metric-group-color)), var(--metric-group-color) 55%, var(--metric-group-alto, var(--metric-group-color))); background-repeat: no-repeat; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .dossier-footer { min-height: 78px; padding: 16px 30px 20px; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; border-top: 1px solid var(--report-line); }
-.dossier-footer > p { max-width: 430px; margin: 0; color: var(--report-muted); font-size: 8px; line-height: 1.5; }
+.dossier-footer > p { max-width: 470px; margin: 0; color: var(--report-muted); font-size: 8.5px; line-height: 1.55; }
 .report-signatures { display: flex; align-items: center; justify-content: flex-end; gap: 18px; white-space: nowrap; }
 /* La firma con el escudo del club al lado (FirmaDelInforme). */
 .report-author.con-escudo { display: grid; grid-template-columns: 1fr auto; column-gap: 9px; align-items: center; }

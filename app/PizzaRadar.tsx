@@ -118,7 +118,8 @@ export function PizzaRadar({ metrics, score, cohort, lang = "es", colorMode = "g
   }
 
   const valueFontSize = Math.max(9, size * [0.019, 0.016, 0.0135][density]);
-  const labelFontSize = Math.max(8, size * [0.017, 0.0145, 0.012][density]);
+  // Las etiquetas se leían a 7 px en la ficha (el radar se dibuja a 680 y se ve a 495): un punto más.
+  const labelFontSize = Math.max(9, size * [0.019, 0.0163, 0.0134][density]);
   const familia = oscuro ? "inherit" : "Arial, sans-serif";
 
   return (
