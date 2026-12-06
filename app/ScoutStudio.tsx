@@ -58,7 +58,8 @@ import {
 } from "@/lib/scouting";
 import { anioDeInicio, dosTemporadas, temporadaAnterior, temporadasDelAnio } from "@/lib/temporadas";
 import { profileStorageKey, readStoredJson, type TransfermarktProfile } from "@/lib/transfermarkt";
-import { formatPlayerPositions, selectedCohortPosition } from "@/lib/positions";
+import { formatPlayerPositions, puestoLegible, selectedCohortPosition } from "@/lib/positions";
+import { sinSufijoDeProveedor, unSoloProveedor } from "@/lib/proveedor";
 import { removePlayerImageBackground } from "@/lib/playerImageBackground";
 import { avisoSkillcorner, textoDeAvisoSkillcorner } from "@/lib/avisoSkillcorner";
 import { fetchAiSummary, type AiMetricFact, type AiPlayerFacts, fetchOptaLeagueMeta, fetchSkillcornerCompetitions, fetchSkillcornerDataset, fetchSourcesStatus, fetchStatsbombCompetitions, fetchStatsbombDataset, fetchTransfermarktProfile, temporadasUtiles, type ApiCompetition, type SourcesStatus } from "@/lib/remoteData";
@@ -174,7 +175,7 @@ const PROFILE_ASSETS: Array<{ field: ProfileAssetField; label: string; linkLabel
 ];
 
 /** Los rótulos que la ficha pone sola; cualquier otro lo escribió el usuario y se respeta. */
-const ETIQUETAS_DE_BASE = ["BASE ANALIZADA", "BASES ANALIZADAS"];
+const ETIQUETAS_DE_BASE = ["BASE ANALIZADA", "BASES ANALIZADAS", "Base analizada", "Bases analizadas"];
 
 export default function ScoutStudio() {
   const [lang, setLang] = useState<Lang>("es");
@@ -904,6 +905,8 @@ export default function ScoutStudio() {
     return previo?.metrics.length ? new Map(previo.metrics.map((metric) => [metric.key, metric.percentile])) : null;
   }, [report, cruceDeLaPrevia, filaElegida, medirContra, procedencias, minimumMinutes]);
 
+  // Con una sola fuente, el «(SB)» de cada métrica sobra: ya lo dice el pie.
+  const metricasDeUnaFuente = report ? unSoloProveedor(report.metrics) : false;
   const metricBreakdown = useMemo(() => {
     if (!report) return [];
     return SIMILARITY_METRIC_GROUPS
@@ -950,6 +953,7 @@ export default function ScoutStudio() {
   const profileReady = Boolean(profile.sourceUrl || profile.playerImage || profile.clubLogo || profile.leagueLogo);
   const recipientName = reportRecipientName.trim() || t("Club destinatario");
   const recipientLogoReady = /^https?:\/\/\S+$/i.test(reportRecipientLogoUrl.trim());
+  const hayDestinatario = reportRecipientName.trim() !== "";
 
 
   const claveFirma: ClaveFirma = firmaTemporal ? "temporal" : espacio;
@@ -2182,7 +2186,7 @@ export default function ScoutStudio() {
             {/* Transfermarkt es la fuente, no el protagonista: su marca pequeña y
                 en gris (que abre el perfil), y el valor solo si lo hay. */}
             <div className={profile.marketValue ? "market-lockup" : "market-lockup sin-valor"}>
-              {profile.marketValue && <><small>{t("VALOR DE MERCADO")}</small><strong>{profile.marketValue}</strong></>}
+              {profile.marketValue && <><small>{t("Valor de mercado")}</small><strong>{profile.marketValue}</strong></>}
               {(() => {
                 const enlace = enlaceDeTransfermarkt(profile.sourceUrl, report.player);
                 const logo = <ReportImage src={TRANSFERMARKT_LOGO} alt="Transfermarkt" className="market-transfermarkt-logo" />;
@@ -2197,6 +2201,7 @@ export default function ScoutStudio() {
             <div className="dossier-indice-texto">
               <b>{tf("Percentil medio frente a {n} {c}", { n: report.cohortSize, c: cohortLabel(report.cohort).toLocaleLowerCase(numberLocale()) })}</b>
               {fuerzaDelInforme && <span>{tf("Ajustado por club: {i}", { i: Math.round(report.score + fuerzaDelInforme.ajuste) })}</span>}
+              {margenDelIndice(report.minutes) !== null && <span className="margen-del-indice" title={tf("Lo que se mueve de una temporada a otra el número de un jugador con {m}′, medido en doce ligas. Dos jugadores a menos de {n} puntos no se distinguen con estos datos.", { m: numberFormat(report.minutes), n: margenDelIndice(report.minutes) ?? "" })}>{tf("Margen ±{n} entre temporadas", { n: margenDelIndice(report.minutes) ?? "" })}</span>}
               {tendenciaDeForma && <span>{tendenciaDeForma.cambio === 0
                 ? tf("Últimos {n} partidos: igual", { n: tendenciaDeForma.partidos })
                 : tf("Últimos {n} partidos: {f} {d}", { n: tendenciaDeForma.partidos, f: tendenciaDeForma.cambio > 0 ? "▲" : "▼", d: Math.abs(tendenciaDeForma.cambio) })}</span>}
@@ -2205,7 +2210,7 @@ export default function ScoutStudio() {
           {/* La posición con la que se le mide (la de los datos); la de
               Transfermarkt, si dice otra cosa, al lado y en pequeño. Iba al
               revés y la etiqueta decía «pivote» con percentiles de central. */}
-          <div className="identity-line"><b>{selectedCohortPosition(cohort, formatPlayerPositions(report.position || profile.position))}</b><span className="identity-pais"><Banderas texto={profile.citizenship || report.passport} />{profile.citizenship || report.passport}</span>
+          <div className="identity-line"><b>{puestoLegible(selectedCohortPosition(cohort, formatPlayerPositions(report.position || profile.position)))}</b><span className="identity-pais"><Banderas texto={profile.citizenship || report.passport} />{profile.citizenship || report.passport}</span>
             {profile.sourceUrl && profile.position && report.position && formatPlayerPositions(profile.position) !== formatPlayerPositions(report.position)
               && <small className="identity-tm">{tf("Transfermarkt: {p}", { p: profile.position })}</small>}</div>
           {(() => {
@@ -2238,7 +2243,7 @@ export default function ScoutStudio() {
       </header>
 
       <section className={filasAdicionales[0]?.cuelga ? "dossier-season-strip dossier-season-con-misma" : "dossier-season-strip"}>
-        <div className="season-source"><span><InlineText editKey={`label-${report.player}`} value={ETIQUETAS_DE_BASE.includes(analysisLabel) ? "" : tDefault(analysisLabel)} fallback={!variasTemporadas && (basesDeLaFicha?.cuantas ?? reportSourceCount) > 1 ? t("BASES ANALIZADAS") : t("BASE ANALIZADA")} onCommit={setAnalysisLabel} /></span><b>{basesPrincipales.length === 1 && !analysisSourceTitle.trim()
+        <div className="season-source"><span><InlineText editKey={`label-${report.player}`} value={ETIQUETAS_DE_BASE.includes(analysisLabel) ? "" : tDefault(analysisLabel)} fallback={!variasTemporadas && (basesDeLaFicha?.cuantas ?? reportSourceCount) > 1 ? t("Bases analizadas") : t("Base analizada")} onCommit={setAnalysisLabel} /></span><b>{basesPrincipales.length === 1 && !analysisSourceTitle.trim()
           ? <EditorDeNombreDeBase actual={nombreActual(basesPrincipales[0])} onGuardar={(nombre) => void renombrarBases(basesPrincipales.map((dataset) => dataset.fileName), nombre)}>{tituloPrincipal}</EditorDeNombreDeBase>
           : <InlineText editKey={`source-${report.player}`} value={tDefault(analysisSourceTitle)} fallback={tituloPrincipal} onCommit={updateAnalysisSourceName} />}</b><small>{basesDeLaFicha?.plataformas ? `${basesDeLaFicha.plataformas} · ` : ""}{temporadasDelJugador.length && (variasTemporadas || baseConVariasTemporadas)
           ? tf("Temporada {s} · cohorte {c} · mín. {m}′", { s: temporadaDeReferencia?.etiqueta ?? "", c: cohortLabel(report.cohort), m: minimumMinutes })
@@ -2270,7 +2275,7 @@ export default function ScoutStudio() {
         if (report.minutes < minimumMinutes) chips.push({ clave: "muestra", aviso: true, texto: tf("{m}′: bajo el mínimo de {n}′", { m: numberFormat(report.minutes), n: minimumMinutes }), titulo: t("Sus percentiles se calculan igual, contra los que sí llegan al mínimo, pero con pocos minutos se mueven mucho.") });
         const avisoContrato = avisoDeContrato(profile.contract || report.contract || "", hoyDeLaFicha);
         if (avisoContrato) chips.push({ clave: "contrato", aviso: true, texto: textoDelAvisoDeContrato(avisoContrato) });
-        if (avisoSc) chips.push({ clave: "sc", sc: true, texto: t("Sin datos físicos de esta temporada"), titulo: avisoSc });
+        if (avisoSc) chips.push({ clave: "sc", sc: true, texto: t("SkillCorner: sin datos físicos de esta temporada"), titulo: avisoSc });
         return chips.length > 0 && <ul className="dossier-contexto" aria-label={t("Contexto")}>
           {chips.map((chip) => <li key={chip.clave} className={[chip.aviso ? "aviso" : "", chip.aviso && chip.clave === "contrato" ? "aviso-contrato" : "", chip.sc ? "sc" : ""].filter(Boolean).join(" ") || undefined} title={chip.titulo}>{chip.texto}</li>)}
         </ul>;
@@ -2278,22 +2283,20 @@ export default function ScoutStudio() {
       {filasAdicionales.slice(corteDelAnioPrincipal).map(filaAdicional)}
 
       <section className="dossier-radar-row">
-        <div className="dossier-radar">{report.metrics.length ? <PizzaRadar metrics={report.metrics} score={report.score} cohort={report.cohort} lang={lang} colorMode={radarColorMode} oscuro={Boolean(reportTheme.oscuro)} /> : <div className="empty-radar"><BarChart3 size={34} /><b>{motivoSinRadar}</b>{report.minutes > 0 && <span>{t("Prueba con otra cohorte o revisa qué bases están cargadas.")}</span>}</div>}</div>
+        <div className="dossier-radar">{report.metrics.length ? <PizzaRadar metrics={report.metrics} score={report.score} cohort={report.cohort} lang={lang} sinProveedor={metricasDeUnaFuente} colorMode={radarColorMode} oscuro={Boolean(reportTheme.oscuro)} /> : <div className="empty-radar"><BarChart3 size={34} /><b>{motivoSinRadar}</b>{report.minutes > 0 && <span>{t("Prueba con otra cohorte o revisa qué bases están cargadas.")}</span>}</div>}</div>
         <aside className="dossier-reading">
-          <div className="average-percentile"><strong>{report.score}</strong><small>{t("percentil")}<br />{t("medio")}{margenDelIndice(report.minutes) !== null && <><br />
-            <span className="margen-del-indice" title={tf("Lo que se mueve de una temporada a otra el número de un jugador con {m}′, medido en doce ligas. Dos jugadores a menos de {n} puntos no se distinguen con estos datos.", { m: numberFormat(report.minutes), n: margenDelIndice(report.minutes) ?? "" })}>± {margenDelIndice(report.minutes)}</span></>}</small></div>
           {report.minutes < MINUTOS_FIABLES && <p className="aviso-pocos-minutos">{margenDelIndice(report.minutes) !== null
             ? tf("Pocos minutos ({m}′): su número puede moverse ±{n} de una temporada a otra.", { m: numberFormat(report.minutes), n: margenDelIndice(report.minutes) ?? "" })
             : tf("Con {m}′ no hay minutos para un número fiable: léelo como una pista, no como una medida.", { m: numberFormat(report.minutes) })}</p>}
           {nivelDeLaFicha && <div className="nivel-de-liga" title={tf("Opta Power Rankings{c}. La equivalencia suma {p} puntos de índice por cada punto de rating de diferencia, calibrado con 112 jugadores que cambiaron de liga entre 2025 y 2026.", { c: nivelDeLaFicha.enVivo ? "" : ` · ${tf("copia del {f}", { f: FECHA_NIVEL_RESPALDO })}`, p: String(PUNTOS_POR_RATING).replace(".", ",") })}>
-            <small>{t("NIVEL DE LIGA")}</small>
+            <small>{t("Nivel de liga")}</small>
             <b>{nivelDeLaFicha.niveles.map((nivel) => `${nivel.corto} ${nivel.rating.toFixed(1).replace(".", ",")}${nivel.puesto ? ` · #${nivel.puesto}` : ""}`).join(" + ")}</b>
             {nivelDeLaFicha.equivalente !== null && nivelDeLaFicha.referencia && <span>{tf("≈ {n} a nivel {liga}", { n: nivelDeLaFicha.equivalente, liga: nivelDeLaFicha.referencia.corto })}</span>}
           </div>}
           <div className="dossier-legend">{radarColorMode === "platform"
             ? [...new Set(report.metrics.map((metric) => metric.source ?? "wyscout"))].map((source) => <span key={source}><i style={{ background: METRIC_SOURCE_COLORS[source]?.color }} />{METRIC_SOURCE_COLORS[source]?.label ?? source}</span>)
             : SIMILARITY_METRIC_GROUPS.filter((group) => report.metrics.some((metric) => similarityMetricGroup(metric, report.cohort).id === group.id)).map((group) => <span key={group.id}><i style={{ background: group.color }} />{t(group.label)}</span>)}</div>
-          <div className="quick-reading"><b>{t("LECTURA RÁPIDA")}{!aiControlsHidden && <button type="button" className="reading-ai" disabled={aiLoading === "quick"} onClick={() => void writeQuickRead()}><Sparkles size={11} /> {aiLoading === "quick" ? t("Escribiendo…") : t("Escribir con IA")}</button>}{readingOverride.trim() !== "" && <button type="button" className="reading-restore" onClick={() => updateReadingOverride("")}>{t("Usar texto automático")}</button>}</b>{aiError && !aiControlsHidden && <small className="inline-error ai-error"><span>{aiError}</span><button type="button" onClick={() => setAiError("")} aria-label={t("Ocultar aviso")}>×</button></small>}<p><InlineText editKey={`reading-${report.player}`} value={readingOverride} fallback={report.reading} onCommit={updateReadingOverride} multiline /></p></div>
+          <div className="quick-reading"><b>{t("Lectura rápida")}{!aiControlsHidden && <button type="button" className="reading-ai" disabled={aiLoading === "quick"} onClick={() => void writeQuickRead()}><Sparkles size={11} /> {aiLoading === "quick" ? t("Escribiendo…") : t("Escribir con IA")}</button>}{readingOverride.trim() !== "" && <button type="button" className="reading-restore" onClick={() => updateReadingOverride("")}>{t("Usar texto automático")}</button>}</b>{aiError && !aiControlsHidden && <small className="inline-error ai-error"><span>{aiError}</span><button type="button" onClick={() => setAiError("")} aria-label={t("Ocultar aviso")}>×</button></small>}<p><InlineText editKey={`reading-${report.player}`} value={readingOverride} fallback={report.reading} onCommit={updateReadingOverride} multiline /></p></div>
         </aside>
       </section>
 
@@ -2302,7 +2305,7 @@ export default function ScoutStudio() {
         {columnasDelDesgloseDeLaFicha.map((columna) => <div className="metric-columna" key={columna.join("-")}>{columna.map((indice) => metricBreakdown[indice]).map(({ group, metrics }) => (
           <div className="metric-group" style={{ "--metric-group-color": group.color, "--metric-group-bajo": group.bajo, "--metric-group-alto": group.alto } as React.CSSProperties} key={group.id}>
             <h3>{t(group.label)}</h3>
-            {metrics.slice(0, 4).map((metric) => <div className="metric-row" key={metric.key}><div><span>{t(metric.label)}</span><b>{formatCell(metric.value)} <small>· P{metric.percentile}</small></b></div><i><em style={{ width: `${metric.percentile}%`, backgroundSize: `${10000 / Math.max(metric.percentile, 2)}% 100%` }} />{marcasDeLaPrevia?.has(metric.key) && <u title={tf("Temporada {s}: P{p}", { s: temporadaPrevia?.etiqueta ?? "", p: marcasDeLaPrevia.get(metric.key)! })} style={{ left: `${marcasDeLaPrevia.get(metric.key)}%` }} />}</i></div>)}
+            {metrics.slice(0, 4).map((metric) => <div className="metric-row" key={metric.key}><div><span>{metricasDeUnaFuente ? sinSufijoDeProveedor(t(metric.label)) : t(metric.label)}</span><b>{formatCell(metric.value)} <small>· P{metric.percentile}</small></b></div><i><em style={{ width: `${metric.percentile}%`, backgroundSize: `${10000 / Math.max(metric.percentile, 2)}% 100%` }} />{marcasDeLaPrevia?.has(metric.key) && <u title={tf("Temporada {s}: P{p}", { s: temporadaPrevia?.etiqueta ?? "", p: marcasDeLaPrevia.get(metric.key)! })} style={{ left: `${marcasDeLaPrevia.get(metric.key)}%` }} />}</i></div>)}
           </div>
         ))}</div>)}
       </section>
@@ -2324,9 +2327,12 @@ export default function ScoutStudio() {
           {report.metrics.some((metric) => metric.source === "skillcorner") && ` ${t("Los volúmenes de SkillCorner (SC) van por 30 minutos con balón del equipo.")}`}</p>
         <div className="report-signatures">
           <AutorDelInforme />
-          <div className="report-recipient">
-            {recipientLogoReady ? <ReportImage src={reportRecipientLogoUrl.trim()} alt={recipientName} className="dossier-footer-club-logo" /> : <span className="dossier-footer-club-fallback">{recipientName.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}</span>}
-            <div><span>{t("REPORTE GENERADO PARA")}</span><b><InlineText editKey="recipient" value={reportRecipientName} fallback={t("Club destinatario")} onCommit={setReportRecipientName} /></b></div>
+          {/* Sin destinatario no se imprime nada: «Club destinatario» en el PDF
+              era texto de plantilla sin rellenar. En pantalla queda tenue, para
+              poder escribirlo ahí mismo. */}
+          <div className={hayDestinatario ? "report-recipient" : "report-recipient vacio"}>
+            {recipientLogoReady ? <ReportImage src={reportRecipientLogoUrl.trim()} alt={recipientName} className="dossier-footer-club-logo" /> : hayDestinatario && <span className="dossier-footer-club-fallback">{recipientName.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}</span>}
+            <div><span>{t("REPORTE GENERADO PARA")}</span><b><InlineText editKey="recipient" value={reportRecipientName} fallback={t("Añadir destinatario")} onCommit={setReportRecipientName} /></b></div>
           </div>
         </div>
       </footer>
@@ -2364,10 +2370,10 @@ export default function ScoutStudio() {
   /** Autor y destinatario, de solo lectura: el pie de las hojas que acompañan a la ficha. */
   const firmasDeHoja = <div className="report-signatures">
     <AutorDelInforme />
-    <div className="report-recipient">
+    {hayDestinatario && <div className="report-recipient">
       {recipientLogoReady ? <ReportImage src={reportRecipientLogoUrl.trim()} alt={recipientName} className="dossier-footer-club-logo" /> : <span className="dossier-footer-club-fallback">{recipientName.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}</span>}
       <div><span>{t("REPORTE GENERADO PARA")}</span><b>{recipientName}</b></div>
-    </div>
+    </div>}
   </div>;
 
   return (

@@ -8,7 +8,8 @@ import { indicesDeLaForma, medirLaForma, nivelDelRival } from "@/lib/formaRecien
 import { conSigno, PUNTOS_POR_XGD } from "@/lib/fuerzaDelClub";
 import type { ApiCompetition } from "@/lib/remoteData";
 import { similarityMetricGroup } from "@/lib/similarityMetricGroups";
-import { ChipDeCambio, FilaDeMetrica, FranjaDeCifras, tonosDeColor } from "./KitNight";
+import { FilaDeMetrica, FranjaDeCifras, tonosDeColor } from "./KitNight";
+import { sinSufijoDeProveedor, unSoloProveedor } from "@/lib/proveedor";
 import { useFormaDelJugador } from "./useFormaDelJugador";
 import { moverEnRadios, tabDeRadio } from "./useFoco";
 import { Escudo } from "./Escudo";
@@ -88,12 +89,13 @@ export function FormaReciente({ informe, filas, indice, minutosMin, elegidas, po
   const baja = comparacion?.cambios.filter((c) => c.cambio <= -10).length ?? 0;
   const conDatos = Boolean(forma && forma.partidos.length > 0 && comparacion);
 
+  const unaFuente = unSoloProveedor(informe.metrics);
   return <div className="legal-page-shell">
     <article className="scout-report jordhy-report forma-hoja" style={estilo} data-oscuro={oscuro ? "" : undefined}
       data-hoja-vacia={conDatos ? undefined : ""} aria-label={t("Forma reciente")}>
       <header className="forma-hoja-cabecera">
         <div>
-          <span>{t("FORMA RECIENTE")}</span>
+          <span>{t("Forma reciente")}</span>
           <h2>{fuente.jugador}</h2>
           <p>{tf("Sus últimos {n} partidos con {e}", { n: ventana, e: fuente.equipo })}</p>
         </div>
@@ -115,10 +117,11 @@ export function FormaReciente({ informe, filas, indice, minutosMin, elegidas, po
             { etiqueta: t("Suben 10+"), valor: comparacion ? sube : "—" },
             { etiqueta: t("Bajan 10+"), valor: comparacion ? baja : "—" },
           ]} />
-          {/* Cada partido, una tarjeta: fecha y resultado arriba; el rival con
+          {/* Cada partido, una columna: fecha y resultado arriba; el rival con
               su puesto en la liga; su puesto y sus minutos, con una barra que
-              se llena hasta los 90′ para ver de un vistazo si fue titular. */}
-          <ol className="forma-partidos">
+              se llena hasta los 90′ para ver de un vistazo si fue titular.
+              Hasta cinco por fila, para que ninguno quede solo en la segunda. */}
+          <ol className="forma-partidos" style={{ "--columnas": Math.min(5, forma.partidos.length) } as CSSProperties}>
             {forma.partidos.map((p, i) => {
               const resultado = p.gf == null || p.gc == null ? null : p.gf > p.gc ? "g" : p.gf < p.gc ? "p" : "e";
               const marcador = `${p.gf}–${p.gc}`;
@@ -142,8 +145,8 @@ export function FormaReciente({ informe, filas, indice, minutosMin, elegidas, po
           {comparacion && <div className="forma-filas">
             {comparacion.cambios.map((c) => {
               const grupo = similarityMetricGroup(c, informe.cohort);
-              return <FilaDeMetrica key={c.key} etiqueta={t(c.label)} cifra={`P${c.reciente}`} detalle={conMedia ? tf("media P{p}", { p: c.temporada }) : tf("temporada P{p}", { p: c.temporada })}
-                chip={<ChipDeCambio cambio={c.cambio} umbral={5} igual={t("igual")} />} valor={c.reciente} tonos={tonosDeColor(grupo.color)} marca={c.temporada} />;
+              return <FilaDeMetrica key={c.key} etiqueta={unaFuente ? sinSufijoDeProveedor(t(c.label)) : t(c.label)} cifra={`P${c.reciente}`} detalle={conMedia ? tf("media P{p}", { p: c.temporada }) : tf("temporada P{p}", { p: c.temporada })}
+                chip={<CambioEnTexto cambio={c.cambio} />} valor={c.reciente} tonos={tonosDeColor(grupo.color)} marca={c.temporada} />;
             })}
           </div>}
         </>}
@@ -163,4 +166,10 @@ export function FormaReciente({ informe, filas, indice, minutosMin, elegidas, po
       </footer>
     </article>
   </div>;
+}
+
+/** La subida o bajada frente a la temporada, en texto con su color: «+51», «−15» o «igual» (menos de 5 puntos). */
+function CambioEnTexto({ cambio }: { cambio: number }) {
+  if (!Number.isFinite(cambio) || Math.abs(cambio) < 5) return <span className="forma-cambio igual">{t("igual")}</span>;
+  return <span className={`forma-cambio ${cambio > 0 ? "bueno" : "malo"}`}>{cambio > 0 ? "+" : "−"}{Math.round(Math.abs(cambio))}</span>;
 }

@@ -1,4 +1,4 @@
-import { t, tf } from "./i18n.ts";
+import { activeLang, t, tf } from "./i18n.ts";
 
 export const POSITION_ROLES = [
   "Goalkeeper",
@@ -206,6 +206,29 @@ const COHORT_POSITION_LABELS: Record<string, PositionRole> = {
   AM: "Attack Midfielder",
   CF: "Forward",
 };
+
+/**
+ * Los puestos se guardan con su nombre interno en inglés («Defensive
+ * Midfielder»), que también es la clave de las cohortes. Para leerlos en la
+ * ficha en español, su nombre de siempre; en inglés se quedan como están.
+ */
+const PUESTO_EN_ESPANOL: Record<string, string> = {
+  "Defensive Midfielder": "Mediocentro defensivo",
+  "Box2Box Midfielder": "Mediocentro box to box",
+  "Attack Midfielder": "Mediapunta",
+  "Direct Winger": "Extremo directo",
+  Goalkeeper: "Portero",
+  Fullback: "Lateral",
+  Defender: "Central",
+  Wingers: "Extremo",
+  Forward: "Delantero",
+};
+const PUESTOS_EN_INGLES = new RegExp(`\\b(${Object.keys(PUESTO_EN_ESPANOL).join("|")})\\b`, "g");
+
+export function puestoLegible(texto: string) {
+  if (activeLang() !== "es") return texto;
+  return texto.replace(PUESTOS_EN_INGLES, (puesto) => PUESTO_EN_ESPANOL[puesto] ?? puesto);
+}
 
 export function selectedCohortPosition(cohort: string, detectedPosition: string) {
   if (cohort === "AUTO") return detectedPosition;

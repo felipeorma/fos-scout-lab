@@ -22,22 +22,24 @@ import { AutorDelInforme } from "./FirmaDelInforme";
 export function PieDeReporte({ asunto, destinatario, logo, className = "" }: {
   /** De quién es la hoja: el jugador, o el equipo cuando es de todo el plantel. */
   asunto: string;
-  /** Club destinatario; si va vacío se dice así, no se inventa uno. */
+  /** Club destinatario; si va vacío, el pie no lleva ese bloque. */
   destinatario: string;
   /** Link o data URI del escudo; sin él se pintan las iniciales. */
   logo: string;
   className?: string;
 }) {
-  const club = destinatario || t("Club destinatario");
+  // Sin destinatario no se inventa uno: «Club destinatario» salía impreso como texto de plantilla.
+  const club = destinatario.trim();
   const enlace = logo.trim();
+  const conEscudo = /^(https?:\/\/|data:image\/)/i.test(enlace);
   const { descripcion, cargadaEl } = useBaseActiva();
   const generadoEl = useContext(MomentoDeImpresion);
   return <footer className={`visual-page-footer visual-page-signature ${className}`.trim()}>
     <div className="report-signatures">
       <AutorDelInforme />
       <span className="visual-footer-confidential">{asunto.toUpperCase()} · {t("REPORTE CONFIDENCIAL")}</span>
-      <div className="report-recipient">
-        {/^(https?:\/\/|data:image\/)/i.test(enlace)
+      {(club || conEscudo) && <div className="report-recipient">
+        {conEscudo
           // eslint-disable-next-line @next/next/no-img-element
           ? <img src={enlace} alt={club} className="dossier-footer-club-logo" />
           : <span className="dossier-footer-club-fallback">{club.split(/\s+/).slice(0, 2).map((parte) => parte[0]).join("").toUpperCase()}</span>}
@@ -45,7 +47,7 @@ export function PieDeReporte({ asunto, destinatario, logo, className = "" }: {
           <span>{t("REPORTE GENERADO PARA")}</span>
           <b>{club}</b>
         </div>
-      </div>
+      </div>}
     </div>
     {/* De qué datos sale y cuándo: el PDF se lee semanas después. */}
     <p className="pie-datos">{lineaDeDatos({ descripcion, cargadaEl, generadoEl })}</p>

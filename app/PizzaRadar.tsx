@@ -4,6 +4,7 @@ import { useId } from "react";
 import { METRIC_SOURCE_ORDER, type RadarMetric } from "@/lib/scouting";
 import { METRIC_SOURCE_COLORS, similarityMetricGroup, tonosDe } from "@/lib/similarityMetricGroups";
 import { sitioDelValor } from "@/lib/radar";
+import { sinSufijoDeProveedor } from "@/lib/proveedor";
 import { t, tf, type Lang } from "@/lib/i18n";
 
 /*
@@ -61,7 +62,7 @@ function arco(cx: number, cy: number, radio: number, desde: number, hasta: numbe
   return `M${x0} ${y0}A${radio} ${radio} 0 ${hasta - desde > Math.PI ? 1 : 0} 1 ${x1} ${y1}`;
 }
 
-export function PizzaRadar({ metrics, score, cohort, lang = "es", colorMode = "groups", oscuro = false }: { metrics: RadarMetric[]; score: number; cohort: string; lang?: Lang; colorMode?: "groups" | "platform"; oscuro?: boolean }) {
+export function PizzaRadar({ metrics, score, cohort, lang = "es", colorMode = "groups", oscuro = false, sinProveedor = false }: { metrics: RadarMetric[]; score: number; cohort: string; lang?: Lang; colorMode?: "groups" | "platform"; oscuro?: boolean; sinProveedor?: boolean }) {
   const id = useId().replace(/:/g, "");
   void lang; // el idioma llega por t(): basta con que cambie para volver a dibujar.
   if (!metrics.length) return null;
@@ -171,7 +172,8 @@ export function PizzaRadar({ metrics, score, cohort, lang = "es", colorMode = "g
         const labelRadius = outer + size * [0.065, 0.075, 0.08][density] + explode * 0.4;
         const [lx, ly] = punto(cx, cy, labelRadius, middle);
         const ancla = Math.cos(middle) > 0.18 ? "start" : Math.cos(middle) < -0.18 ? "end" : "middle";
-        const label = t(metric.label).replace(/\s*\/90/g, "").replace(/,\s*%$/, " %");
+        const traducida = t(metric.label);
+        const label = (sinProveedor ? sinSufijoDeProveedor(traducida) : traducida).replace(/\s*\/90/g, "").replace(/,\s*%$/, " %");
         let lines = [label];
         if (label.length > 16) {
           const words = label.split(" ");
@@ -210,9 +212,9 @@ export function PizzaRadar({ metrics, score, cohort, lang = "es", colorMode = "g
         </g>;
       })}
 
+      {/* El índice ya está en la cabecera: repetirlo aquí (y otra vez al lado)
+          era la misma cifra tres veces en la hoja. El disco queda liso. */}
       <circle cx={cx} cy={cy} r={inner - 2} fill={tinta.disco} />
-      <text x={cx} y={cy - size * 0.008} textAnchor="middle" dominantBaseline="central" fill="#ffffff" fontSize={size * 0.042} fontWeight={800}>{score}</text>
-      <text x={cx} y={cy + size * 0.032} textAnchor="middle" dominantBaseline="central" fill={tinta.indice} fontSize={size * 0.013} fontWeight={700}>{t("ÍNDICE")}</text>
     </svg>
   );
 }

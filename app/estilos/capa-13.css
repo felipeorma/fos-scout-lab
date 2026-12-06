@@ -220,23 +220,13 @@ body[data-retrato="neon"] .duel-header-photo .duel-header-glow { display: none; 
 /* Ficha: avisos de la cabecera y la fuerza del club alineada con el resto. */
 .jordhy-report .identity-line .identity-tm { color: var(--report-muted); font-size: 10px; font-weight: 500; }
 .jordhy-report .dossier-meta-grid .dossier-meta-lugar b { display: -webkit-box; overflow: hidden; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.3; }
-/* Cada dato de la cabecera con su icono y su color: el rótulo y el icono
-   llevan el tono del dato (ocho tonos repartidos en el círculo, a la misma
-   luminosidad para que ninguno grite más que otro) y el valor sigue en tinta.
-   Más oscuros sobre papel claro y más claros sobre el Night: todos pasan de
-   4,5:1 en los dos. */
-.jordhy-report .dossier-meta-grid { --meta-l: 52%; --meta-c: .15; }
-.jordhy-report[data-oscuro] .dossier-meta-grid { --meta-l: 76%; --meta-c: .14; }
-.jordhy-report .dossier-meta-grid > div > span:first-child { display: flex; align-items: center; gap: 4px; color: oklch(var(--meta-l) var(--meta-c) var(--meta-h, 0)); }
-.jordhy-report .dossier-meta-grid > div > span:first-child .ui-icon { flex: none; width: 12px; height: 12px; stroke-width: 2; }
-.jordhy-report .dossier-meta-grid .meta-nacimiento { --meta-h: 0; }
-.jordhy-report .dossier-meta-grid .meta-seleccion { --meta-h: 45; }
-.jordhy-report .dossier-meta-grid .meta-altura { --meta-h: 90; }
-.jordhy-report .dossier-meta-grid .meta-pie { --meta-h: 140; }
-.jordhy-report .dossier-meta-grid .meta-lugar { --meta-h: 190; }
-.jordhy-report .dossier-meta-grid .meta-contrato { --meta-h: 240; }
-.jordhy-report .dossier-meta-grid .meta-agente { --meta-h: 290; }
-.jordhy-report .dossier-meta-grid .meta-caps { --meta-h: 330; }
+/* Cada dato de la cabecera con su icono, todos en el mismo tono: el rótulo
+   en gris y en minúscula, el valor en tinta. Ocho colores (uno por dato) y
+   mayúsculas espaciadas eran un arcoíris de tablero genérico; así lo único
+   con color es el contrato que acaba pronto. */
+.jordhy-report .dossier-meta-grid > div > span:first-child { display: flex; align-items: center; gap: 5px; color: var(--report-muted); font-size: 10.5px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.jordhy-report .dossier-meta-grid > div > span:first-child .ui-icon { flex: none; width: 12px; height: 12px; stroke-width: 1.8; color: color-mix(in srgb, var(--report-ink) 62%, transparent); }
+.jordhy-report .dossier-meta-grid > div.aviso > span:first-child, .jordhy-report .dossier-meta-grid > div.aviso > span:first-child .ui-icon { color: var(--report-aviso); }
 /* Contrato que acaba pronto o ya acabó: en ámbar, con el «!» del aviso de abajo. */
 .jordhy-report .dossier-meta-grid .aviso > span:first-child, .jordhy-report .dossier-meta-grid .aviso > b { color: var(--report-aviso); }
 .jordhy-report .dossier-meta-grid .aviso > b::after { content: "!"; display: inline-grid; place-items: center; width: 12px; height: 12px; margin-left: 6px; border-radius: 50%; background: var(--report-aviso); color: var(--report-paper); font-size: 8.5px; font-weight: 900; vertical-align: 1px; }
@@ -321,7 +311,9 @@ body[data-retrato="cristal"] :is(.jordhy-report .shirt-number, .snap-retrato .sn
 .jordhy-report .dossier-info { container: ficha-info / inline-size; }
 @container ficha-info (max-width: 560px) {
   .jordhy-report .dossier-info > h2[data-largo] { grid-column: 1 / -1; text-wrap: balance; }
-  .jordhy-report .dossier-info > h2[data-largo] + .dossier-indice { grid-column: 1 / -1; grid-row: auto; justify-self: start; margin: 6px 0 4px; }
+  /* Nombre, posición y después el índice: la posición va con el nombre. */
+  .jordhy-report .dossier-info > h2[data-largo] ~ .identity-line { grid-row: 3; }
+  .jordhy-report .dossier-info > h2[data-largo] + .dossier-indice { grid-column: 1 / -1; grid-row: 4; justify-self: start; margin: 12px 0 4px; }
 }
 /* La cabecera crece con lo que lleva. Con su min-height fijo, en la hoja de
    alto fijo del PDF se encogía hasta 294 px y los datos pisaban la franja. */
@@ -393,19 +385,24 @@ body[data-retrato="cristal"] :is(.jordhy-report .shirt-number, .snap-retrato .sn
 .jordhy-report .market-lockup.sin-valor { align-self: start; }
 .jordhy-report .market-lockup::before, .jordhy-report .market-lockup::after { display: none; }
 
-/* Ficha (5): el contexto para leer el índice, en una sola fila de etiquetas
-   (antes, líneas sueltas: SkillCorner, fuerza del club, avisos repartidos). */
-.jordhy-report .dossier-contexto { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 10px 22px; border-bottom: 1px solid var(--report-line); list-style: none; }
-.jordhy-report .dossier-contexto li { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--report-line); border-radius: 999px; color: color-mix(in srgb, var(--report-ink) 78%, transparent); font-size: 10.5px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.jordhy-report .dossier-contexto li.aviso { border-color: color-mix(in srgb, var(--report-aviso) 55%, transparent); color: var(--report-aviso); background: color-mix(in srgb, var(--report-aviso) 10%, transparent); }
+/* Ficha (5): el contexto para leer el índice, en una línea de texto separada
+   por filetes, como la data de una crónica (eran píldoras con borde). Lo que
+   pide atención va en ámbar con su «!»; el resto, en tinta suave. */
+.jordhy-report .dossier-contexto { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 0; margin: 0; padding: 12px 30px; border-bottom: 1px solid var(--report-line); list-style: none; }
+.jordhy-report .dossier-contexto li { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; color: color-mix(in srgb, var(--report-ink) 72%, transparent); font-size: 11.5px; font-weight: 500; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.jordhy-report .dossier-contexto li:first-child { padding-left: 0; }
+.jordhy-report .dossier-contexto li + li { box-shadow: inset 1px 0 0 var(--report-line); }
+.jordhy-report .dossier-contexto li.aviso { color: var(--report-aviso); font-weight: 600; }
 .jordhy-report .dossier-contexto li.aviso::before { content: "!"; display: inline-grid; place-items: center; width: 11px; height: 11px; border-radius: 50%; background: var(--report-aviso); color: var(--report-paper); font-size: 8px; font-weight: 900; }
-.jordhy-report .dossier-contexto li.sc::before { content: "SC"; padding: 1px 4px; border-radius: 3px; background: #12c48b; color: #04130d; font-size: 8px; font-weight: 800; letter-spacing: .04em; }
 @media print { .jordhy-report .dossier-contexto li { break-inside: avoid; } }
 
 /* Ficha (6): dos voces y cifras tabulares. La etiqueta de posición deja la
    condensada (era la tercera familia de la cabecera) y va con la letra del
    texto; las cifras de la cabecera y la franja, en columnas parejas. */
-.jordhy-report .identity-line b { font-family: var(--font-barlow), var(--font-ui), sans-serif; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; }
+/* La posición va como texto, en el idioma del informe: era un cartel rojo en
+   mayúsculas y en inglés. El rojo queda para el índice. */
+.jordhy-report .identity-line b { padding: 0; border-radius: 0; background: none; color: var(--report-ink); font-family: inherit; font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.jordhy-report .identity-line .identity-pais { color: var(--report-muted); font-size: 13px; }
 .jordhy-report :is(.dossier-stat strong, .score-ring b, .dossier-meta-grid b, .dossier-indice-texto, .season-source small) { font-variant-numeric: tabular-nums; }
 
 /* Carta: el destello es un degradado cónico. Acababa en transparente y
@@ -575,3 +572,55 @@ body[data-retrato="cristal"] :is(.jordhy-report .shirt-number, .snap-retrato .sn
 .app-shell .barra-jugador-opcion:focus-visible { outline: 2px solid var(--acento-claro, var(--acento)); outline-offset: -2px; background: color-mix(in srgb, var(--acento, #4f7cff) 12%, transparent); }
 .barra-jugador-opcion > b { overflow: hidden; color: var(--ink); font-size: 13.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .barra-jugador-opcion > small { flex: none; color: var(--muted); font-size: 12px; }
+
+/* Ficha sin aire de plantilla (dic. 2026).
+   Rótulos en minúscula y sin espaciar: las mayúsculas quedan para la firma
+   («Elaborado por», «Reporte generado para»). */
+.jordhy-report :is(.season-source > span, .dossier-stat > span, .nivel-de-liga small, .quick-reading > b, .dossier-legend span, .metric-group h3, .score-ring span, .market-lockup small, .competition-copy strong) { letter-spacing: 0; text-transform: none; }
+.jordhy-report .dossier-season-strip:not(.dossier-season-previa) .season-source > span { font-size: 11px; font-weight: 600; }
+.jordhy-report .dossier-season-previa .season-source > span { font-size: 9.5px; font-weight: 500; }
+.jordhy-report .dossier-season-strip .dossier-stat > span { margin-top: 6px; font-size: 11px; font-weight: 500; }
+.jordhy-report .competition-copy strong { font-size: 12.5px; font-weight: 500; }
+.jordhy-report .market-lockup small { font-size: 10px; font-weight: 500; }
+.jordhy-report .dossier-indice .score-ring span { font-size: 8.5px; font-weight: 500; }
+.jordhy-report .nivel-de-liga small { font-family: inherit; font-size: 11px; font-weight: 500; }
+.jordhy-report .nivel-de-liga b { font-size: 13px; }
+.jordhy-report .nivel-de-liga span { font-size: 11.5px; }
+.jordhy-report .nivel-de-liga { margin: 0 0 18px; gap: 3px; }
+.jordhy-report .dossier-legend span { font-family: inherit; font-size: 12px; font-weight: 500; }
+.jordhy-report .metric-group h3 { font-family: inherit; font-size: 12.5px; font-weight: 600; }
+.jordhy-report .dossier-indice-texto .margen-del-indice { color: var(--report-muted); font-weight: 400; cursor: help; }
+
+/* La lectura rápida, como nota del scout: sin caja (era una tarjeta dentro de
+   la hoja), con un filete rojo a la izquierda y letra de leer. */
+.jordhy-report .quick-reading, .jordhy-report[data-oscuro] .quick-reading { margin-top: 24px; padding: 2px 0 2px 14px; border: 0; border-left: 2px solid var(--report-accent); border-radius: 0; background: none; }
+.jordhy-report .quick-reading > b { color: var(--report-muted); font-size: 11px; font-weight: 600; }
+.jordhy-report .quick-reading p { margin-top: 6px; font-size: 13px; line-height: 1.55; }
+
+/* Sin destinatario: tenue en pantalla, para escribirlo ahí; fuera del PDF. */
+.report-recipient.vacio { opacity: .5; }
+.report-recipient.vacio:focus-within, .report-recipient.vacio:hover { opacity: .85; }
+.report-recipient.vacio > div > b { font-weight: 500; letter-spacing: 0; text-transform: none; }
+body.print-layout-check .report-recipient.vacio { display: none !important; }
+@media print { .report-recipient.vacio { display: none !important; } }
+
+/* Forma reciente sin cajas: las cifras y los partidos en una retícula de
+   filetes; el resultado y los cambios, en texto con su color. */
+.forma-hoja-cabecera > div > span { font-size: 12px; font-weight: 600; letter-spacing: 0; }
+.forma-hoja .forma-franja { border: 0; border-radius: 0; }
+.forma-hoja .forma-partidos { grid-template-columns: repeat(var(--columnas, 5), minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--report-line); }
+.forma-hoja .forma-partidos li { padding: 11px 14px 14px; border: 0; border-radius: 0; background: none; box-shadow: inset 1px 0 0 var(--report-line); }
+.forma-hoja .forma-partidos li:nth-child(5n + 1) { padding-left: 0; box-shadow: none; }
+.forma-hoja .forma-partidos li::before { left: 14px; right: 14px; height: 2px; }
+.forma-hoja .forma-partidos li::after { left: 14px; width: calc(var(--minutos, 0) * (100% - 28px)); height: 2px; }
+.forma-hoja .forma-partidos li:nth-child(5n + 1)::before, .forma-hoja .forma-partidos li:nth-child(5n + 1)::after { left: 0; }
+.forma-hoja .forma-partidos li:nth-child(5n + 1)::after { width: calc(var(--minutos, 0) * (100% - 14px)); }
+@media (max-width: 680px) { body:not(.print-layout-check) .forma-hoja .forma-partidos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.forma-hoja .forma-partidos .forma-resultado { gap: 4px; padding: 0; border-radius: 0; background: none; font-size: 12px; }
+.forma-hoja .forma-partidos .forma-resultado > i { width: auto; height: auto; border-radius: 0; background: none; color: var(--r); font-size: 12px; font-weight: 800; }
+.forma-cambio { min-width: 30px; font-size: 12px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.forma-cambio.bueno { color: #32d583; }
+.forma-cambio.malo { color: #ff6b5e; }
+.forma-cambio.igual { color: var(--report-muted); font-weight: 500; }
+.forma-hoja:not([data-oscuro]) .forma-cambio.bueno { color: #1a7f37; }
+.forma-hoja:not([data-oscuro]) .forma-cambio.malo { color: #c62828; }
