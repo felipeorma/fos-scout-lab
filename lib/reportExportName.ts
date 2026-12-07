@@ -70,13 +70,13 @@ export type NombreDelPdfOpciones = {
 
 /**
  * El nombre del PDF del diálogo de imprimir: dice qué es sin abrirlo.
- * Con páginas del jugador, "2026-12-01 Cavalry FC Adam Pearlman Fullback -
+ * Con páginas del jugador, "2026-12-01 Adam Pearlman Cavalry FC Fullback -
  * Ficha y radar + Similitud vs Ilounga Pata"; sin ellas (Ranking, Estilo de
  * juego, Seguimiento), solo la fecha y las páginas.
  */
 export function nombreDelPdf({ paginas, delJugador, club, jugador, posicion, fecha = new Date() }: NombreDelPdfOpciones) {
   const limpia = (valor: unknown) => cleanExportPart(valor, "");
-  const quien = delJugador ? [limpia(club), limpia(jugador), limpia(primaryExportPosition(posicion) === "Posición" ? "" : primaryExportPosition(posicion))] : [];
+  const quien = delJugador ? [limpia(jugador), limpia(club), limpia(primaryExportPosition(posicion) === "Posición" ? "" : primaryExportPosition(posicion))] : [];
   const cabeza = [localExportDate(fecha), ...quien].filter(Boolean).join(" ");
   const cola = paginas.map(limpia).filter(Boolean).join(" + ");
   return cola ? `${cabeza} - ${cola}` : cabeza;
