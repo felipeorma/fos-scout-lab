@@ -7,6 +7,7 @@ import { ScoutingBoard } from "./ScoutingBoard";
 import { RunsPage } from "./RunsPage";
 import { RankingPage } from "./RankingPage";
 import { AparienciaPanel } from "./AparienciaPanel";
+import { conTransicion } from "./transicion";
 import { RETRATOS, RETRATO_PREDETERMINADO, TIPOGRAFIA_PREDETERMINADA, TIPOGRAFIAS, variablesDeTipografia } from "@/lib/tipografias";
 import { EstiloPage } from "./EstiloPage";
 import { SnapshotPage } from "./SnapshotPage";
@@ -20,7 +21,7 @@ import { AnadirTemporadaWyscout } from "./AnadirTemporadaWyscout";
 import { LigaDelMismoAnio } from "./LigaDelMismoAnio";
 import { SelectorTemporadas } from "./SelectorTemporadas";
 import { PeriodoDelJugador, textoDelPeriodo, type Periodo, type TemporadaDelPeriodo } from "./PeriodoDelJugador";
-import { BarraDelJugador } from "./BarraDelJugador";
+import { BarraDelJugador, type AccionDeLaBarra } from "./BarraDelJugador";
 import { useHistorialDeNavegacion } from "./useHistorialDeNavegacion";
 import { useFuerzaDeClubes } from "./useFuerzaDeClubes";
 import { fuenteDeFormaDe, useFormaDelJugador } from "./useFormaDelJugador";
@@ -92,6 +93,10 @@ const OPCIONES_DE_COHORTE: Array<[string, string]> = [
 const CLAVE_PERIODOS = "fos-scout-periodos-v1";
 /** El pie como lo escriben Transfermarkt (en inglés o en español) y Wyscout, para enseñarlo en el idioma de la ficha. */
 /** Cada hoja con su pareja del otro tono; las que no tienen, a la del club. */
+/** Un valor de mercado con alguna cifra distinta de cero: «0», «€0» o «-» es que no se sabe. */
+const hayValorDeMercado = (valor: string | undefined) => /[1-9]/.test(valor ?? "");
+/** A partir de aquí la lectura rápida baja un punto de cuerpo (capa-13). */
+const LECTURA_LARGA = 300;
 const PAREJAS_DE_HOJA: Array<[oscura: string, clara: string]> = [
   ["Cavalry", "Cavalry claro"], ["Negro", "Blanco"], ["Scouting Marino", "Scouting"], ["Noche", "Ficha 01"],
 ];
@@ -192,7 +197,9 @@ const ETIQUETAS_DE_BASE = ["BASE ANALIZADA", "BASES ANALIZADAS", "Base analizada
 export default function ScoutStudio() {
   const [lang, setLang] = useState<Lang>("es");
   const [langLoaded, setLangLoaded] = useState(false);
-  const [reportPage, setReportPage] = useState<ReportPage>(CARD_PAGE);
+  const [reportPage, setReportPageSinFundido] = useState<ReportPage>(CARD_PAGE);
+  // Cambiar de página es un fundido corto, no un salto (app/transicion.ts).
+  const setReportPage = (pagina: ReportPage) => { if (pagina !== reportPage) conTransicion(() => setReportPageSinFundido(pagina)); };
   /**
    * Las páginas que ya se abrieron alguna vez.
    *
@@ -332,13 +339,18 @@ export default function ScoutStudio() {
     setTema(siguiente);
     try { window.localStorage.setItem("fos-scout-tema", siguiente); } catch { /* opcional */ }
   }
+  // Las dos con un fundido corto: sin él, pasar de oscuro a claro es un fogonazo.
   function cambiarTema(claro: boolean) {
-    guardarTema(claro ? "claro" : "oscuro");
-    setReportTheme((actual) => hojaDelTono(actual, !claro, espacio));
+    conTransicion(() => {
+      guardarTema(claro ? "claro" : "oscuro");
+      setReportTheme((actual) => hojaDelTono(actual, !claro, espacio));
+    });
   }
   function elegirHoja(opcion: ReportTheme) {
-    setReportTheme(opcion);
-    guardarTema(opcion.oscuro ? "oscuro" : "claro");
+    conTransicion(() => {
+      setReportTheme(opcion);
+      guardarTema(opcion.oscuro ? "oscuro" : "claro");
+    });
   }
 
   const [reportTheme, setReportTheme] = useState<ReportTheme>(DEFAULT_REPORT_THEME);
@@ -1012,7 +1024,8 @@ export default function ScoutStudio() {
       // Cavalry abierta dentro de Maldonado, que no tiene barra para salir.
       if (guardado === "maldonado" || guardado === "cavalry") {
         setEspacio(guardado);
-        setReportPage(guardado === "maldonado" ? BOARD_PAGE : CARD_PAGE);
+        // Al abrir no hay nada que fundir: el cambio va directo.
+        setReportPageSinFundido(guardado === "maldonado" ? BOARD_PAGE : CARD_PAGE);
       }
     } catch { /* preferencia opcional */ }
   }, []);
@@ -2199,7 +2212,26 @@ export default function ScoutStudio() {
     return indices ? { partidos: forma.partidos.length, cambio: Math.round(indices.reciente - indices.temporada) } : null;
   }, [formaDeLaCabecera.forma, report, filasDelInforme, indiceDelInforme, minimumMinutes, metricPicks, medirContra, clavesDelInforme]);
   const fuerzaDelInforme = report && fuerzaDeClubes.fuerzaDe ? fuerzaDelJugador(temporadasDelJugador, fuerzaDeClubes.fuerzaDe) : null;
-  // Los datos de la cabecera que hay: un guion seis veces solo dice «faltan datos» seis veces.
+  // Lo que ⌘K sabe hacer además de buscar: ir a cada página, imprimir, el tema y el idioma.
+  const accionesDeLaBarra: AccionDeLaBarra[] = [
+    ...([
+      [CARD_PAGE, "Ficha y radar", "ficha radar card"],
+      [SNAPSHOT_PAGE, "Ficha ampliada", "extended perfil familias mapas"],
+      [SIMILARITY_PAGE, "Similitud", "comparar parecidos similarity"],
+      [RANK_PAGE, "Ranking", "mejores lista"],
+      [SEGUIMIENTO_PAGE, "Seguimiento", "listas watchlist"],
+      [STYLE_PAGE, "Estilo de juego", "equipo style"],
+      [RUNS_PAGE, "Carreras", "desmarques runs"],
+      [DATA_PAGE, "Base activa", "datos bases cargar"],
+    ] as Array<[ReportPage, string, string]>).map(([pagina, nombre, palabras]) => ({
+      id: `ir-${pagina}`, texto: tf("Ir a {p}", { p: t(nombre) }), palabras: `${t(nombre)} ${palabras}`, hacer: () => setReportPage(pagina),
+    })),
+    ...(report && dataReady ? [{ id: "imprimir", texto: t("Imprimir / PDF"), palabras: "print pdf exportar", hacer: () => { setPrintLayoutError(""); setPrintDialogOpen(true); } }] : []),
+    { id: "tema", texto: tema === "claro" ? t("Pasar a tema oscuro") : t("Pasar a tema claro"), palabras: "tema oscuro claro dark light noche", hacer: () => cambiarTema(tema !== "claro") },
+    { id: "apariencia", texto: t("Temas y colores…"), palabras: "apariencia hoja colores tipografia", hacer: () => setAparienciaAbierta(true) },
+    { id: "idioma", texto: lang === "es" ? "English" : "Español", palabras: "idioma language ingles espanol", hacer: () => setLang(lang === "es" ? "en" : "es") },
+  ];
+  // Si un dato de la cabecera existe: un guion o un texto vacío no cuentan.
   const conDato = (valor: string | undefined | null) => Boolean(valor && valor.trim() && valor.trim() !== "—" && valor.trim() !== "-");
   // Sin el escudo de Transfermarkt, el de API-Football (el mismo de los rivales en Forma reciente).
   const escudoDelClub = useEscudo(report && !profile.clubLogo ? report.team : "", temporadaDeReferencia?.ligas[0] || profile.league || "");
@@ -2222,8 +2254,9 @@ export default function ScoutStudio() {
             </div>
             {/* Transfermarkt es la fuente, no el protagonista: su marca pequeña y
                 en gris (que abre el perfil), y el valor solo si lo hay. */}
-            <div className={profile.marketValue ? "market-lockup" : "market-lockup sin-valor"}>
-              {profile.marketValue && <><small>{t("Valor de mercado")}</small><strong>{profile.marketValue}</strong></>}
+            {/* Un «0» (Wyscout lo escribe cuando no sabe el valor) no es un valor: no se enseña. */}
+            <div className={hayValorDeMercado(profile.marketValue) ? "market-lockup" : "market-lockup sin-valor"}>
+              {hayValorDeMercado(profile.marketValue) && <><small>{t("Valor de mercado")}</small><strong>{profile.marketValue}</strong></>}
               {(() => {
                 const enlace = enlaceDeTransfermarkt(profile.sourceUrl, report.player);
                 const logo = <ReportImage src={TRANSFERMARKT_LOGO} alt="Transfermarkt" className="market-transfermarkt-logo" />;
@@ -2269,11 +2302,17 @@ export default function ScoutStudio() {
               { clave: "seleccion", etiqueta: t("Selección"), Icono: Bandera, valor: profile.nationalTeam, antes: <Banderas texto={profile.nationalTeam} alto={10} /> },
               { clave: "caps", etiqueta: t("Caps / goles"), Icono: Camiseta, valor: profile.capsGoals },
             ];
-            const conValor = campos.filter((campo) => conDato(campo.valor));
-            return conValor.length > 0 && <div className="dossier-meta-grid">
-              {conValor.map(({ clave, etiqueta, valor, Icono, clase, titulo, antes, extra }) => <div key={clave} className={[`meta-${clave}`, clase].filter(Boolean).join(" ")}>
-                <span><Icono size={12} />{etiqueta}</span><b title={titulo}>{antes}{valor}</b>{extra}
-              </div>)}
+            // Los ocho van siempre, también sin dato: así se ve qué falta en
+            // Transfermarkt y se completa a mano en «Revisar y editar ficha».
+            // Quitar los vacíos dejaba a un juvenil con solo el nacimiento.
+            return <div className="dossier-meta-grid">
+              {campos.map(({ clave, etiqueta, valor, Icono, clase, titulo, antes, extra }) => {
+                const hay = conDato(valor);
+                return <div key={clave} className={[`meta-${clave}`, hay ? clase : "vacio"].filter(Boolean).join(" ")}>
+                  <span><Icono size={12} />{etiqueta}</span>
+                  <b title={hay ? titulo : t("Sin dato. Se completa en «Revisar y editar ficha».")}>{hay ? <>{antes}{valor}</> : "—"}</b>{hay && extra}
+                </div>;
+              })}
             </div>;
           })()}
         </div>
@@ -2333,7 +2372,7 @@ export default function ScoutStudio() {
           <div className="dossier-legend">{radarColorMode === "platform"
             ? [...new Set(report.metrics.map((metric) => metric.source ?? "wyscout"))].map((source) => <span key={source}><i style={{ background: METRIC_SOURCE_COLORS[source]?.color }} />{METRIC_SOURCE_COLORS[source]?.label ?? source}</span>)
             : SIMILARITY_METRIC_GROUPS.filter((group) => report.metrics.some((metric) => similarityMetricGroup(metric, report.cohort).id === group.id)).map((group) => <span key={group.id}><i style={{ background: group.color }} />{t(group.label)}</span>)}</div>
-          <div className="quick-reading"><b>{t("Lectura rápida")}{!aiControlsHidden && <button type="button" className="reading-ai" disabled={aiLoading === "quick"} onClick={() => void writeQuickRead()}><Sparkles size={11} /> {aiLoading === "quick" ? t("Escribiendo…") : t("Escribir con IA")}</button>}{readingOverride.trim() !== "" && <button type="button" className="reading-restore" onClick={() => updateReadingOverride("")}>{t("Usar texto automático")}</button>}</b>{aiError && !aiControlsHidden && <small className="inline-error ai-error"><span>{aiError}</span><button type="button" onClick={() => setAiError("")} aria-label={t("Ocultar aviso")}>×</button></small>}<p><InlineText editKey={`reading-${report.player}`} value={readingOverride} fallback={report.reading} onCommit={updateReadingOverride} multiline /></p></div>
+          <div className="quick-reading"><b>{t("Lectura rápida")}{!aiControlsHidden && <button type="button" className="reading-ai" disabled={aiLoading === "quick"} onClick={() => void writeQuickRead()}><Sparkles size={11} /> {aiLoading === "quick" ? t("Escribiendo…") : t("Escribir con IA")}</button>}{readingOverride.trim() !== "" && <button type="button" className="reading-restore" onClick={() => updateReadingOverride("")}>{t("Usar texto automático")}</button>}</b>{aiError && !aiControlsHidden && <small className="inline-error ai-error"><span>{aiError}</span><button type="button" onClick={() => setAiError("")} aria-label={t("Ocultar aviso")}>×</button></small>}<p className={(readingOverride.trim() || report.reading).length > LECTURA_LARGA ? "larga" : undefined}><InlineText editKey={`reading-${report.player}`} value={readingOverride} fallback={report.reading} onCommit={updateReadingOverride} multiline /></p></div>
         </aside>
       </section>
 
@@ -2532,6 +2571,7 @@ export default function ScoutStudio() {
           recientes={recientes.slice(1).map((clave) => indicePorClave.get(clave)).filter((indice): indice is number => indice !== undefined).map((indice) => jugadorPorIndice.get(indice)).filter((jugador): jugador is (typeof players)[number] => Boolean(jugador))}
           onElegir={selectPlayer}
           historial={historial}
+          acciones={accionesDeLaBarra}
           siguiendo={siguiendoAlElegido}
           onSeguir={() => siguiendoAlElegido ? quitarDelSeguimiento(claveDelJugador) : cambiarSeguimiento((actual) => seguir(actual, {
               clave: claveDelJugador, nombre: String(filaElegida?.Player ?? ""), equipo: temporadaDeReferencia?.equipo ?? String(filaElegida?.Team ?? ""),

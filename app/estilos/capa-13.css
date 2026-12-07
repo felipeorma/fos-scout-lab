@@ -680,3 +680,135 @@ body.print-layout-check .forma-indice-fecha { font-size: 20px; }
   .forma-indice circle { r: 9px; }
   .forma-indice-fecha { font-size: 20px; }
 }
+
+/* ---- Forma reciente: el partido bajo el ratón, en sus dos sitios ----
+   Pasar por una tarjeta o por su columna del gráfico marca ese partido en los
+   dos y apaga un poco el resto; el rival y los minutos se escriben junto al
+   punto. En el PDF no hay ratón y no cambia nada. */
+.forma-hoja .forma-partidos li { transition: opacity .15s ease-out, background-color .15s ease-out; }
+.forma-hoja .forma-partidos[data-con-activo] li:not([data-activo]) { opacity: .5; }
+.forma-hoja .forma-partidos li[data-activo] { background: color-mix(in srgb, var(--report-ink) 4%, transparent); }
+.forma-indice g { transition: opacity .15s ease-out; }
+.forma-indice[data-con-activo] g:not([data-activo]) { opacity: .4; }
+.forma-indice-guia { stroke: color-mix(in srgb, var(--report-ink) 28%, transparent); stroke-width: 1; }
+.forma-indice-rival { fill: var(--report-muted); font-size: 14px; font-weight: 500; }
+.forma-indice-columna { fill: transparent; cursor: default; }
+@media (prefers-reduced-motion: reduce) {
+  .forma-hoja .forma-partidos li, .forma-indice g { transition: none; }
+}
+@media print {
+  .forma-indice-guia, .forma-indice-columna { display: none; }
+}
+
+/* ---- Fundido al cambiar de tema o de página (app/transicion.ts) ----
+   Corto y sin desplazamiento: el contenido no viaja, solo se funde. */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+
+/* ---- Vista previa de un nombre (app/VistaPrevia.tsx) ----
+   Tarjeta opaca y pequeña: quién es y sus seis mejores familias, con la marca
+   del jugador de la ficha. No se puede pulsar: no roba el ratón. */
+.con-vista-previa { display: inline; }
+.vista-previa {
+  position: fixed; z-index: 80;
+  display: grid; gap: 3px;
+  padding: 12px 14px 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent) inset, 0 14px 34px rgba(0, 0, 0, .28);
+  font-size: 12px; line-height: 1.35;
+  pointer-events: none;
+  animation: vista-previa-entra .14s cubic-bezier(.2, .8, .2, 1) both;
+}
+@keyframes vista-previa-entra { from { opacity: 0; transform: translateY(3px); } }
+.vista-previa-nombre { font-size: 14px; font-weight: 650; letter-spacing: -0.01em; }
+.vista-previa-datos { color: var(--muted); }
+.vista-previa-nota { margin-top: 8px; color: var(--muted); font-size: 11.5px; }
+.vista-previa-familias { display: grid; gap: 6px; margin: 4px 0 0; padding: 0; list-style: none; }
+.vista-previa-familias li { display: grid; grid-template-columns: 98px minmax(0, 1fr) 34px; align-items: center; gap: 9px; }
+.vista-previa-familias span { overflow: hidden; color: var(--ink); text-overflow: ellipsis; white-space: nowrap; }
+.vista-previa-familias i { position: relative; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.vista-previa-familias em { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: var(--tono, var(--acento)); }
+.vista-previa-familias u { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--ink); }
+.vista-previa-familias b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+@media (prefers-reduced-motion: reduce) { .vista-previa { animation: none; } }
+@media print { .vista-previa { display: none; } }
+
+/* ---- ⌘K: las acciones van delante de los jugadores, separadas por un filete ---- */
+.barra-jugador-panel li.barra-jugador-accion b { font-weight: 500; }
+.barra-jugador-panel li.barra-jugador-accion + li:not(.barra-jugador-accion) { position: relative; margin-top: 7px; }
+.barra-jugador-panel li.barra-jugador-accion + li:not(.barra-jugador-accion)::before { content: ""; position: absolute; left: 10px; right: 10px; top: -4px; border-top: 1px solid var(--line); }
+
+/* ---- Relieve de las tarjetas en el tema oscuro ----
+   En Night las tarjetas eran planas: un filete y nada más, así que todas
+   pesaban lo mismo que el fondo. Ahora tienen grosor: un filo de luz de 1px
+   arriba (la luz que cae sobre el borde) y una sombra corta y desplazada
+   debajo. Opacas, sin cristal ni brillo de color. Solo en pantalla: en el PDF
+   las sombras se imprimen sucias. */
+@media screen {
+  .app-shell[data-tema="oscuro"] :is(.snap-tarjeta, .snap-ficha, .snap-tabla, .estilo-ficha, .estilo-rosa, ol.estilo-duelo, .rank-list, .pool-lista, .runs-grid > .run-map, .runs-side > div, .estilo-extras-equipo) {
+    box-shadow: 0 0 0 1px var(--line), inset 0 1px 0 rgba(255, 255, 255, .05), 0 1px 1px rgba(0, 0, 0, .3), 0 14px 28px -18px rgba(0, 0, 0, .7);
+  }
+}
+
+/* ---- Índice por partido como tabla ----
+   El mismo dato que el gráfico, para copiarlo o leerlo con lector de
+   pantalla. En el PDF siempre va el gráfico. */
+.forma-indice-alternar { margin-left: 12px; padding: 0; border: 0; background: none; color: var(--report-muted); font: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--report-muted) 45%, transparent); text-underline-offset: 3px; cursor: pointer; }
+.forma-indice-alternar:hover { color: var(--report-ink); }
+.forma-indice-alternar:focus-visible { outline: 2px solid var(--report-accent, var(--acento)); outline-offset: 2px; border-radius: 2px; }
+.forma-indice svg[data-oculto] { display: none; }
+.forma-indice-tabla { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.forma-indice-tabla th { padding: 0 10px 7px 0; border-bottom: 1px solid var(--report-line); color: var(--report-muted); font-weight: 500; text-align: left; }
+.forma-indice-tabla td { padding: 7px 10px 7px 0; border-bottom: 1px solid color-mix(in srgb, var(--report-line) 60%, transparent); color: var(--report-ink); }
+.forma-indice-tabla td:nth-child(n + 3), .forma-indice-tabla th:nth-child(n + 3) { text-align: right; }
+.forma-indice-tabla td.bueno { color: #32d583; }
+.forma-indice-tabla td.malo { color: #ff6b5e; }
+.forma-hoja:not([data-oscuro]) .forma-indice-tabla td.bueno { color: #1a7f37; }
+.forma-hoja:not([data-oscuro]) .forma-indice-tabla td.malo { color: #c62828; }
+@media print {
+  .forma-indice-alternar, .forma-indice-tabla { display: none; }
+  .forma-indice svg[data-oculto] { display: block; }
+}
+
+/* ---- Su puesto en su grupo, temporada a temporada (debajo de la Ficha ampliada) ---- */
+.snap-debajo { max-width: 1360px; margin: 18px auto 40px; padding: 0 20px; }
+.evolucion-temporadas { padding: 16px 18px 14px; border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
+.evolucion-temporadas header h3 { margin: 0; color: var(--ink); font-size: 15px; font-weight: 650; letter-spacing: -0.01em; }
+.evolucion-temporadas header p { margin: 4px 0 0; color: var(--muted); font-size: 12.5px; }
+.evolucion-accion { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 14px; color: var(--muted); font-size: 12.5px; }
+.evolucion-error { color: var(--acento); }
+.evolucion-vacio { margin: 12px 0 0; color: var(--muted); font-size: 12.5px; }
+.evolucion-grafico { margin: 10px 0 0; }
+.evolucion-grafico svg { display: block; width: 100%; height: auto; max-height: 300px; overflow: visible; }
+.evolucion-tope { stroke: var(--line); stroke-width: 1; }
+.evolucion-eje { fill: var(--muted); font-size: 14px; }
+.evolucion-linea { fill: none; stroke: var(--acento); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.evolucion-grafico circle { fill: var(--acento); stroke: var(--paper); stroke-width: 3; }
+.evolucion-puesto { fill: var(--ink); font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.evolucion-sin { fill: var(--muted); font-size: 15px; }
+.evolucion-anio { fill: var(--ink); font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.evolucion-detalle { fill: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+@media print { .snap-debajo { display: none !important; } }
+
+/* ---- Carta sin marco interior ----
+   El rectángulo redondeado dentro del recuadro de la foto (un filete del color
+   del acento a 22px del borde) molestaba: cortaba la foto y el escudo. Fuera en
+   las tres páginas que usan Carta (Ficha, Ficha ampliada, Similitud). */
+body[data-retrato="carta"] .jordhy-report .dossier-portrait::after,
+body[data-retrato="carta"] .snap-retrato::after,
+body[data-retrato="carta"] .duel-header-photo::after { display: none; }
+
+/* ---- La fila del radar no se encoge ----
+   Con la hoja justa de alto (pocos minutos, una temporada anterior, el aviso
+   de muestra) la fila se encogía hasta su min-height de 500px y la lectura
+   rápida se salía por debajo, encima del desglose: un min-height explícito
+   anula el mínimo automático de flex. Como la cabecera: no se encoge, y si no
+   cabe, la escala de impresión (--print-fit) reduce la hoja entera. */
+.jordhy-report .dossier-radar-row { flex-shrink: 0; }
+/* Una lectura larga baja un punto de cuerpo para no alargar la columna. */
+.jordhy-report .quick-reading p.larga { font-size: 12px; line-height: 1.5; }
+
+/* Cabecera: un dato que falta se ve como hueco, no como dato. */
+.jordhy-report .dossier-meta-grid > div.vacio > b { color: color-mix(in srgb, var(--report-muted) 70%, transparent); font-weight: 500; }

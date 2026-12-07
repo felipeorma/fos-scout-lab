@@ -2,6 +2,7 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import { PieDeReporte } from "./PieDeReporte";
+import { EvolucionPorTemporada } from "./EvolucionPorTemporada";
 import { Antetitulo } from "./KitNight";
 import { PiezaFicha, useDatosFicha, type ContextoFicha, type IdPieza } from "./PiezasFicha";
 import { marcoConNivel, type EntradaOpta } from "@/lib/nivelDeLiga";
@@ -148,5 +149,9 @@ export function SnapshotPage({ rows, indice, informe, perfilTm, minutosMin, dest
       </div>
       {pie}
     </section>
+    {/* Debajo de la hoja y solo en pantalla: se calcula al pedirlo. */}
+    <div className="snap-debajo">
+      <EvolucionPorTemporada fila={rows[indice]} nombre={datos.jugador} cohorte={informe.cohort} minutosMin={minutosMin} />
+    </div>
   </div>;
 }

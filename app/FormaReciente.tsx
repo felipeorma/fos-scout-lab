@@ -55,6 +55,8 @@ export function FormaReciente({ informe, filas, indice, minutosMin, elegidas, po
   firmas?: ReactNode;
 }) {
   const [ventana, setVentana] = useState<number>(5);
+  // El partido bajo el ratón: se marca a la vez en su columna y en su punto del índice.
+  const [activo, setActivo] = useState<number | null>(null);
   // Sus partidos y la fuerza de cada rival (la misma de la fuerza del club):
   // no es lo mismo rendir ante el primero que ante el último.
   const { cargando, error, forma, frente } = useFormaDelJugador(fuente, ventana);
@@ -134,11 +136,13 @@ export function FormaReciente({ informe, filas, indice, minutosMin, elegidas, po
               su puesto en la liga; su puesto y sus minutos, con una barra que
               se llena hasta los 90′ para ver de un vistazo si fue titular.
               Hasta cinco por fila, para que ninguno quede solo en la segunda. */}
-          <ol className="forma-partidos" style={{ "--columnas": Math.min(5, forma.partidos.length) } as CSSProperties}>
+          <ol className="forma-partidos" style={{ "--columnas": Math.min(5, forma.partidos.length) } as CSSProperties}
+            data-con-activo={activo !== null ? "" : undefined} onMouseLeave={() => setActivo(null)}>
             {enOrden.map(({ p, i }) => {
               const resultado = p.gf == null || p.gc == null ? null : p.gf > p.gc ? "g" : p.gf < p.gc ? "p" : "e";
               const marcador = `${p.gf}–${p.gc}`;
-              return <li key={p.partido} style={{ "--minutos": Math.min(1, p.minutos / 90) } as CSSProperties}>
+              return <li key={p.partido} style={{ "--minutos": Math.min(1, p.minutos / 90) } as CSSProperties}
+                data-activo={activo === p.partido ? "" : undefined} onMouseEnter={() => setActivo(p.partido)}>
                 <div className="forma-partido-arriba"><b>{fecha(p.fecha)}</b>
                   {resultado && <span className="forma-resultado" data-r={resultado}
                     title={tf(resultado === "g" ? "Ganó {m}" : resultado === "p" ? "Perdió {m}" : "Empató {m}", { m: marcador })}>
@@ -154,7 +158,8 @@ export function FormaReciente({ informe, filas, indice, minutosMin, elegidas, po
             })}
           </ol>
           {indicePorPartido && indices && <IndicePorPartido temporada={Math.round(indices.temporada)} conFechas={enOrden.length > 5}
-            puntos={enOrden.map(({ p, i }) => ({ clave: p.partido, fecha: fecha(p.fecha), minutos: p.minutos, indice: indicePorPartido[i] }))} />}
+            activo={activo} onActivo={setActivo}
+            puntos={enOrden.map(({ p, i }) => ({ clave: p.partido, fecha: fecha(p.fecha), rival: p.rival, minutos: p.minutos, indice: indicePorPartido[i] }))} />}
           {puesto?.fuera && <p className="forma-nota aviso">{tf("Jugó sobre todo de {p}, fuera de su grupo en la ficha: se le sigue midiendo contra los {c}.", { p: puesto.principal, c: cohortLabel(informe.cohort).toLocaleLowerCase(numberLocale()) })}</p>}
           {forma.minutos < MINUTOS_PARA_FIARSE && <p className="forma-nota aviso">{t("Pocos minutos: tómalo como una señal, no como su nivel.")}</p>}
           {comparacion && <div className="forma-filas">
@@ -195,12 +200,18 @@ const POCOS_MINUTOS_DEL_PARTIDO = 30;
 
 /**
  * El índice de cada partido sobre la línea de su temporada. Con cinco o menos,
- * cada punto cae bajo la columna de su partido; con más, lleva su fecha.
+ * cada punto cae bajo la columna de su partido; con más, lleva su fecha y el
+ * mejor y el peor llevan escrito su rival, sin leyenda que ir a buscar.
+ *
+ * Pasar por una columna (aquí o en las tarjetas de arriba) marca ese partido en
+ * los dos sitios a la vez y escribe su rival y sus minutos junto al punto.
  */
-function IndicePorPartido({ puntos, temporada, conFechas }: {
-  puntos: Array<{ clave: number; fecha: string; minutos: number; indice: number | null }>;
+function IndicePorPartido({ puntos, temporada, conFechas, activo, onActivo }: {
+  puntos: Array<{ clave: number; fecha: string; rival: string; minutos: number; indice: number | null }>;
   temporada: number;
   conFechas: boolean;
+  activo: number | null;
+  onActivo: (clave: number | null) => void;
 }) {
   const ancho = 1000;
   const arriba = 30;
@@ -211,20 +222,56 @@ function IndicePorPartido({ puntos, temporada, conFechas }: {
   const conDato = puntos.flatMap((punto, i) => (punto.indice === null ? [] : [{ ...punto, indice: punto.indice, i }]));
   const linea = conDato.map((punto, k) => `${k ? "L" : "M"}${x(punto.i).toFixed(1)} ${y(punto.indice).toFixed(1)}`).join(" ");
   const tono = (valor: number) => (valor - temporada >= 5 ? "bueno" : temporada - valor >= 5 ? "malo" : "");
-  return <figure className="forma-indice">
+  // Con fechas no hay tarjetas encima de cada punto: el mejor y el peor dicen contra quién.
+  const extremos = new Set<number>();
+  if (conFechas && conDato.length >= 3) {
+    const ordenados = [...conDato].sort((a, b) => a.indice - b.indice);
+    if (ordenados[0].indice !== ordenados[ordenados.length - 1].indice) {
+      extremos.add(ordenados[0].clave);
+      extremos.add(ordenados[ordenados.length - 1].clave);
+    }
+  }
+  const columna = ancho / puntos.length;
+  // Los mismos números en una tabla, para copiarlos o leerlos con lector de pantalla.
+  const [comoTabla, setComoTabla] = useState(false);
+  // El rival va debajo del punto; si el punto está muy abajo, encima del valor.
+  const yDelRival = (valor: number) => (y(valor) + 34 <= alto - abajo + 6 ? y(valor) + 34 : y(valor) - 44);
+  return <figure className="forma-indice" data-con-activo={activo !== null && conDato.some((p) => p.clave === activo) ? "" : undefined}>
     <figcaption>
       <span>{t("Índice por partido")}</span>
-      <span className="forma-indice-leyenda"><i aria-hidden="true" />{tf("temporada {s}", { s: temporada })}</span>
+      <span className="forma-indice-leyenda"><i aria-hidden="true" />{tf("temporada {s}", { s: temporada })}
+        <button type="button" className="forma-indice-alternar" aria-pressed={comoTabla} onClick={() => setComoTabla((antes) => !antes)}>
+          {comoTabla ? t("Ver gráfico") : t("Ver como tabla")}
+        </button>
+      </span>
     </figcaption>
-    <svg viewBox={`0 0 ${ancho} ${alto}`} role="img" fontFamily="inherit"
-      aria-label={tf("Índice por partido: {v}. Temporada {s}.", { v: puntos.map((punto) => `${punto.fecha} ${punto.indice ?? "—"}`).join(", "), s: temporada })}>
+    {comoTabla && <table className="forma-indice-tabla">
+      <thead><tr><th scope="col">{t("Fecha")}</th><th scope="col">{t("Rival")}</th><th scope="col">{t("Minutos")}</th><th scope="col">{t("Índice")}</th><th scope="col">{t("Frente a la temporada")}</th></tr></thead>
+      <tbody>{puntos.map((punto) => <tr key={punto.clave}>
+        <td>{punto.fecha}</td><td>{punto.rival}</td><td>{`${punto.minutos}′`}</td>
+        <td>{punto.indice ?? "—"}</td>
+        <td className={punto.indice === null ? undefined : tono(punto.indice) || undefined}>{punto.indice === null ? "—" : conSigno(punto.indice - temporada, 0)}</td>
+      </tr>)}</tbody>
+    </table>}
+    <svg data-oculto={comoTabla ? "" : undefined} viewBox={`0 0 ${ancho} ${alto}`} role="img" fontFamily="inherit" onMouseLeave={() => onActivo(null)}
+      aria-label={tf("Índice por partido: {v}. Temporada {s}.", { v: puntos.map((punto) => `${punto.fecha} ${punto.rival} ${punto.indice ?? "—"}`).join(", "), s: temporada })}>
       <line className="forma-indice-temporada" x1={0} x2={ancho} y1={y(temporada)} y2={y(temporada)} />
       <path className="forma-indice-linea" d={linea} />
-      {conDato.map((punto) => <g key={punto.clave}>
-        <circle cx={x(punto.i)} cy={y(punto.indice)} r={7} className={punto.minutos < POCOS_MINUTOS_DEL_PARTIDO ? "hueco" : undefined} />
-        <text x={x(punto.i)} y={y(punto.indice) - 17} textAnchor="middle" className={["forma-indice-valor", tono(punto.indice)].filter(Boolean).join(" ")}>{punto.indice}</text>
-      </g>)}
+      {conDato.map((punto) => {
+        const marcado = punto.clave === activo;
+        return <g key={punto.clave} data-activo={marcado ? "" : undefined}>
+          {marcado && <line className="forma-indice-guia" x1={x(punto.i)} x2={x(punto.i)} y1={4} y2={alto - abajo + 4} />}
+          <circle cx={x(punto.i)} cy={y(punto.indice)} r={marcado ? 9 : 7} className={punto.minutos < POCOS_MINUTOS_DEL_PARTIDO ? "hueco" : undefined} />
+          <text x={x(punto.i)} y={y(punto.indice) - 17} textAnchor="middle" className={["forma-indice-valor", tono(punto.indice)].filter(Boolean).join(" ")}>{punto.indice}</text>
+          {(marcado || (activo === null && extremos.has(punto.clave))) && <text x={x(punto.i)} y={yDelRival(punto.indice)} textAnchor="middle" className="forma-indice-rival">
+            {marcado ? `${punto.rival} · ${punto.minutos}′` : punto.rival}
+          </text>}
+        </g>;
+      })}
       {conFechas && puntos.map((punto, i) => <text key={punto.clave} x={x(i)} y={alto - 8} textAnchor="middle" className="forma-indice-fecha">{punto.fecha}</text>)}
+      {/* Las columnas que escuchan el ratón, encima de todo y sin pintar nada. */}
+      {puntos.map((punto, i) => <rect key={punto.clave} className="forma-indice-columna" x={i * columna} y={0} width={columna} height={alto}
+        onMouseEnter={() => onActivo(punto.clave)} aria-hidden="true" />)}
     </svg>
   </figure>;
 }

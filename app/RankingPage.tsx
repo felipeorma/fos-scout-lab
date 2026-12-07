@@ -26,6 +26,7 @@ import { useEstilos } from "./useEstilos";
 import { CeldaEncaje } from "./CeldaEncaje";
 import { CeldaEncajeEquipo } from "./CeldaEncajeEquipo";
 import { Escudo } from "./Escudo";
+import { ListaQueSeReordena } from "./ListaQueSeReordena";
 import { equiposParaEncaje, useEncajeDeLista } from "./useEncajeDeLista";
 import { useRefuerzos } from "./useAjustesDeEncaje";
 import { nombreDeDimension } from "./EncajeEquipo";
@@ -536,11 +537,12 @@ export function RankingPage({ onSelectPlayer, destinatario = "", logoDestinatari
         <span>{ordenaANivel && referencia ? tf("Índice ({liga})", { liga: referencia.corto }) : t("Índice")}</span>
         <span />
       </div>
-      <ol className={encajeEquipo.activo ? "rank-list con-encaje con-encaje-equipo" : "rank-list con-encaje"}>
+      <ListaQueSeReordena orden={listados.slice(0, 40).map((fila) => fila.indice).join(",")} className={encajeEquipo.activo ? "rank-list con-encaje con-encaje-equipo" : "rank-list con-encaje"}>
         {listados.slice(0, 40).map((fila, posicion) => {
           const suMercado = mercadoActivo ? mercadoDe(fila.indice) : null;
           return <li
             key={fila.indice}
+            data-clave={fila.indice}
             className={onSelectPlayer ? "clicable" : ""}
             onClick={(evento) => abrirDesdeLaFila(evento, fila.indice)}
           >
@@ -580,7 +582,7 @@ export function RankingPage({ onSelectPlayer, destinatario = "", logoDestinatari
             {onSelectPlayer ? <ChevronRight size={14} className="rank-chevron" /> : <span />}
           </li>;
         })}
-      </ol>
+      </ListaQueSeReordena>
       {ordenaANivel && referencia && <p className="rank-pie">{tf("Ordenado a nivel {liga}: cada uno medido en su liga y llevado a la {liga} por el nivel de Opta. El número pequeño es su índice en su liga; en gris, ligas sin nivel de Opta, sin llevar.", { liga: referencia.corto })}</p>}
       {hayCoberturaDesigual && <p className="rank-pie">{ordenaANivel
         ? t("El número grande está además corregido por cobertura: acerca a la media a quien se mide con pocas métricas.")
@@ -599,8 +601,8 @@ export function RankingPage({ onSelectPlayer, destinatario = "", logoDestinatari
           <span><b>{t("Solo los que nadie supera en todo")}</b><small>{t("Rendimiento, encaje de estilo, lo que pide el puesto y edad: fuera queda quien tiene a otro igual o mejor en las cuatro.")}</small></span>
         </label>
       </div>
-      {candidatosVisibles.length > 0 ? <ol className="rank-list con-encaje con-encaje-equipo rank-candidatos">
-        {candidatosVisibles.slice(0, 40).map((fila, posicion) => <li key={fila.indice}
+      {candidatosVisibles.length > 0 ? <ListaQueSeReordena orden={candidatosVisibles.slice(0, 40).map((fila) => fila.indice).join(",")} className="rank-list con-encaje con-encaje-equipo rank-candidatos">
+        {candidatosVisibles.slice(0, 40).map((fila, posicion) => <li key={fila.indice} data-clave={fila.indice}
           className={onSelectPlayer ? "clicable" : ""}
           onClick={(evento) => abrirDesdeLaFila(evento, fila.indice)}>
           <span className={posicion < 3 ? "rank-pos podio" : "rank-pos"}>{posicion + 1}</span>
@@ -624,7 +626,7 @@ export function RankingPage({ onSelectPlayer, destinatario = "", logoDestinatari
           </b>
           {onSelectPlayer ? <ChevronRight size={14} className="rank-chevron" /> : <span />}
         </li>)}
-      </ol> : <p className="rank-empty">{t("Ningún candidato pasa los filtros.")}</p>}
+      </ListaQueSeReordena> : <p className="rank-empty">{t("Ningún candidato pasa los filtros.")}</p>}
       <p className="rank-pie">{tf("Ordenados por cuánto mejoran al titular de {equipo}: la diferencia de índices al mismo nivel de liga (Opta). En verde, la que supera el margen de los minutos de los dos; en gris, la que todavía no se distingue de cero. Encaje: cuánto se parece el estilo de su club al de {equipo}; la otra columna, cuánto se parece a lo que {equipo} pide en el puesto.", { equipo: destino })}</p>
       <p className="rank-pie">{t("El encaje no ordena: con 252 jugadores que cambiaron de club entre 2025 y 2026, el parecido de estilo entre su club de origen y el de destino no predijo cómo rindieron al año siguiente. Sirve para decidir entre candidatos parecidos, no para ponerlos por delante.")}</p>
     </div>}

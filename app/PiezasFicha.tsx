@@ -9,9 +9,11 @@ import { fetchEventosJugador } from "@/lib/remoteData";
 import { useRoles } from "./useRolesDeLiga";
 import { EncajeEquipo } from "./EncajeEquipo";
 import { Escudo } from "./Escudo";
+import { ConVistaPrevia } from "./VistaPrevia";
+import { ListaQueSeReordena } from "./ListaQueSeReordena";
 import { buildSimilaritySearch, type SimilarityFilters, type SimilarityPlayer } from "@/lib/similarity";
 import { PERFILES } from "@/lib/perfiles";
-import { primaryPositionRole } from "@/lib/positions";
+import { primaryPositionRole, puestoLegible } from "@/lib/positions";
 import { marcoDeSuLiga, temporadasDeFila, type DataRow, type PlayerReport, MINIMO_FAMILIAS_EN_SU_LIGA } from "@/lib/scouting";
 import type { ValorCompuesto } from "@/lib/snapshot";
 import { marcoConNivel, type EntradaOpta } from "@/lib/nivelDeLiga";
@@ -302,6 +304,12 @@ export function useDatosFicha(contexto: ContextoFicha, conEventos: boolean, conR
       return [];
     }
   }), [rows, indice, minutosMin, informe.position, fila]);
+  // Las familias de cualquier fila del Top 10 o de los parecidos, para su vista previa.
+  const valoresPorFila = useMemo(() => {
+    const mapa = new Map<number, Record<string, ValorCompuesto>>();
+    for (const g of [...gruposDelTop, grupo]) for (const [i, valores] of g.valores) if (!mapa.has(i)) mapa.set(i, valores);
+    return mapa;
+  }, [gruposDelTop, grupo]);
   const mapas = useMemo(() => separar(eventos?.eventos ?? []), [eventos]);
   const enGrupo = useMemo(() => new Set(grupo.indices), [grupo]);
   const roles = useMemo(
@@ -333,6 +341,8 @@ export function useDatosFicha(contexto: ContextoFicha, conEventos: boolean, conR
     // que están en el grupo (con el mínimo de minutos).
     destacados: parecidosDelPuesto.filter((p) => enGrupo.has(p.index)).slice(0, 5).map((p) => p.index),
     nombres: (i: number) => String(rows[i]?.Player ?? ""),
+    /** Las familias de una fila de las listas (medida en su liga), si está en algún grupo. */
+    valoresDe: (i: number) => valoresPorFila.get(i),
     minutosPos,
     totalPos: minutosPos.reduce((s, [, m]) => s + m, 0),
     roles,
@@ -560,6 +570,32 @@ export function PiezaFicha({ pieza, datos, opcion, onOpcion }: {
     ? tf("frente a {n} {grupo} de su liga ({marco})", { n: grupo.indices.length, grupo: nombreGrupo.toLowerCase(), marco: datos.marco.texto })
     : tf("frente a {n} {grupo}", { n: grupo.indices.length, grupo: nombreGrupo.toLowerCase() });
 
+  // La vista previa de un nombre de las listas: quién es y sus mejores
+  // familias, con la marca del jugador de la ficha para comparar de un vistazo.
+  const previaDe = (i: number) => function contenidoDeLaPrevia() {
+    const suFila = rows[i];
+    const valores = datos.valoresDe(i);
+    const mejores = valores ? COMPUESTAS.filter((c) => valores[c.id]).sort((a, b) => valores[b.id].percentil - valores[a.id].percentil).slice(0, 6) : [];
+    const edad = Number(suFila?.Age);
+    const minutos = Number(suFila?.["Minutes played"]);
+    const datosSuyos = [String(suFila?.Team ?? ""), Number.isFinite(edad) && edad > 0 ? tf("{n} años", { n: edad }) : "", Number.isFinite(minutos) && minutos > 0 ? `${num(minutos)}′` : ""].filter(Boolean);
+    return <>
+      <b className="vista-previa-nombre">{nombres(i)}</b>
+      <span className="vista-previa-datos">{datosSuyos.join(", ")}</span>
+      {suFila?.Position ? <span className="vista-previa-datos">{puestoLegible(String(suFila.Position))}</span> : null}
+      {mejores.length > 0 && valores ? <>
+        <span className="vista-previa-nota">{tf("Sus mejores familias. La marca es {p}.", { p: apellido(jugador) })}</span>
+        <ul className="vista-previa-familias">
+          {mejores.map((c) => <li key={c.id} style={{ "--tono": conjuntoDeFamilia(c.id).color } as CSSProperties}>
+            <span>{t(c.corta)}</span>
+            <i aria-hidden="true"><em style={{ width: `${valores[c.id].percentil}%` }} />{propias[c.id] && <u style={{ left: `${propias[c.id].percentil}%` }} />}</i>
+            <b>{`P${valores[c.id].percentil}`}</b>
+          </li>)}
+        </ul>
+      </> : <span className="vista-previa-nota">{t("Sin familias: no está en su grupo de posición.")}</span>}
+    </>;
+  };
+
   switch (pieza) {
     case "ficha": {
       /*
@@ -665,16 +701,16 @@ export function PiezaFicha({ pieza, datos, opcion, onOpcion }: {
             {COMPUESTAS.map((c) => <option key={c.id} value={c.id}>{c.fuente === "skillcorner" ? `${t(c.etiqueta)} · SkillCorner` : t(c.etiqueta)}</option>)}
           </select>
         </Desplegable>
-        <ol>
+        <ListaQueSeReordena orden={top.map(({ i }) => i).join(",")}>
           {top.map(({ i, z }, posicion) => (
-            <li key={i} className={i === indice ? "activo" : undefined} onClick={() => onAbrirJugador?.(i)}>
+            <li key={i} data-clave={i} className={i === indice ? "activo" : undefined} onClick={() => onAbrirJugador?.(i)}>
               <span>{posicion + 1}</span>
               {/* El nombre es el botón (teclado y lector de pantalla); el clic sube a la fila, que sigue abriendo con el ratón. */}
-              <b>{onAbrirJugador ? <button type="button" className="boton-texto" aria-current={i === indice ? "true" : undefined}>{nombres(i)}</button> : nombres(i)}<small>{[String(rows[i]?.Team ?? ""), ...(contexto.ligasExtra?.length ? [datos.ligaEnLaLista(i)] : [])].filter(Boolean).join(" · ")}</small><BarraDegradada valor={(z / Math.max(top[0]?.z ?? 1, 0.01)) * 100} tonos={tonosDeColor(conjuntoDeFamilia(familia.id).color)} /></b>
+              <b><ConVistaPrevia contenido={previaDe(i)}>{onAbrirJugador ? <button type="button" className="boton-texto" aria-current={i === indice ? "true" : undefined}>{nombres(i)}</button> : nombres(i)}</ConVistaPrevia><small>{[String(rows[i]?.Team ?? ""), ...(contexto.ligasExtra?.length ? [datos.ligaEnLaLista(i)] : [])].filter(Boolean).join(" · ")}</small><BarraDegradada valor={(z / Math.max(top[0]?.z ?? 1, 0.01)) * 100} tonos={tonosDeColor(conjuntoDeFamilia(familia.id).color)} /></b>
               <em>{conSigno(z)}</em>
             </li>
           ))}
-        </ol>
+        </ListaQueSeReordena>
       </Tarjeta>;
     }
 
@@ -710,7 +746,7 @@ export function PiezaFicha({ pieza, datos, opcion, onOpcion }: {
           {lista.map((p, posicion) => (
             <li key={p.index} onClick={() => onAbrirJugador?.(p.index)}>
               <span>{posicion + 1}</span>
-              <b>{onAbrirJugador ? <button type="button" className="boton-texto">{p.name}</button> : p.name}</b>
+              <b><ConVistaPrevia contenido={previaDe(p.index)}>{onAbrirJugador ? <button type="button" className="boton-texto">{p.name}</button> : p.name}</ConVistaPrevia></b>
               <small>{[p.team, ...(contexto.ligasExtra?.length ? [datos.ligaEnLaLista(p.index)] : [])].filter(Boolean).join(" · ")}</small>
               <em>{`${num(p.similarity, 1)}%`}</em>
               <BarraDegradada valor={p.similarity} tonos={TONOS_ACENTO} />

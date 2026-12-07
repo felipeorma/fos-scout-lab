@@ -5,6 +5,11 @@ import { ChevronDown, ChevronLeft, ChevronRight, Estrella, EstrellaLlena, Search
 import { numberLocale, t, tf } from "@/lib/i18n";
 
 export type JugadorDeLaBarra = { index: number; player: string; team: string; ligas?: string[] };
+/** Una acción del buscador: ir a una página, imprimir, cambiar el tema. `palabras` amplía con qué se encuentra. */
+export type AccionDeLaBarra = { id: string; texto: string; palabras?: string; hacer: () => void };
+/** Las acciones salen al escribir al menos esto, para no tapar a los jugadores con una letra. */
+const LETRAS_PARA_ACCIONES = 2;
+const MAXIMO_ACCIONES = 4;
 
 /** Evento para abrir el buscador desde cualquier página ("Cambiar jugador"). */
 export const ABRIR_BUSCADOR = "fos-abrir-buscador";
@@ -29,7 +34,7 @@ const ordenar = new Intl.Collator("es", { sensitivity: "base", numeric: true }).
  *
  * Elegir aquí cambia el jugador en todas las pestañas y no cambia de página.
  */
-export function BarraDelJugador({ jugadores, elegido, club, periodo, recientes, onElegir, historial, siguiendo = false, onSeguir, base }: {
+export function BarraDelJugador({ jugadores, elegido, club, periodo, recientes, onElegir, historial, siguiendo = false, onSeguir, base, acciones = [] }: {
   jugadores: JugadorDeLaBarra[];
   elegido: JugadorDeLaBarra | null;
   club: string;
@@ -44,6 +49,11 @@ export function BarraDelJugador({ jugadores, elegido, club, periodo, recientes, 
   onSeguir?: () => void;
   /** Lo cargado ("15 competiciones · 2025–2026") y cómo ir a cambiarlo. */
   base?: { texto: string; detalle: string; logos?: ReactNode; onCambiar: () => void };
+  /**
+   * Lo que se puede hacer desde ⌘K además de buscar jugadores: escribir
+   * «rank», «imprimir» u «oscuro» lo pone arriba, y Intro lo hace.
+   */
+  acciones?: AccionDeLaBarra[];
 }) {
   const [abierto, setAbierto] = useState(false);
   const [modo, setModo] = useState<"buscar" | "explorar">("buscar");
@@ -79,6 +89,15 @@ export function BarraDelJugador({ jugadores, elegido, club, periodo, recientes, 
   }, [texto, jugadores, recientes]);
 
   // Explorar: solo se cuenta cuando el panel está en ese modo.
+  // Las acciones que casan con lo escrito, delante de los jugadores.
+  const accionesQueCasan = useMemo(() => {
+    const buscado = normal(texto.trim());
+    if (buscado.length < LETRAS_PARA_ACCIONES) return [];
+    return acciones.filter((accion) => normal(`${accion.texto} ${accion.palabras ?? ""}`).split(/\s+/).some((palabra) => palabra.startsWith(buscado))
+      || normal(accion.texto).includes(buscado)).slice(0, MAXIMO_ACCIONES);
+  }, [texto, acciones]);
+  const totalDeOpciones = accionesQueCasan.length + resultados.length;
+
   const ligas = useMemo(() => {
     if (!abierto || modo !== "explorar") return [];
     const cuenta = new Map<string, number>();
@@ -165,10 +184,15 @@ export function BarraDelJugador({ jugadores, elegido, club, periodo, recientes, 
   const [atajo, setAtajo] = useState("");
   useEffect(() => { setAtajo(/Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent) ? "⌘K" : "Ctrl K"); }, []);
   const elegir = (jugador: JugadorDeLaBarra) => { setAbierto(false); onElegir(jugador.index); };
+  const hacer = (accion: AccionDeLaBarra) => { setAbierto(false); accion.hacer(); };
   const teclas = (evento: KeyboardEvent<HTMLInputElement>) => {
-    if (evento.key === "ArrowDown") { evento.preventDefault(); setActiva((i) => Math.min(i + 1, resultados.length - 1)); }
+    if (evento.key === "ArrowDown") { evento.preventDefault(); setActiva((i) => Math.min(i + 1, totalDeOpciones - 1)); }
     else if (evento.key === "ArrowUp") { evento.preventDefault(); setActiva((i) => Math.max(i - 1, 0)); }
-    else if (evento.key === "Enter") { evento.preventDefault(); const jugador = resultados[activa]; if (jugador) elegir(jugador); }
+    else if (evento.key === "Enter") {
+      evento.preventDefault();
+      if (activa < accionesQueCasan.length) hacer(accionesQueCasan[activa]);
+      else { const jugador = resultados[activa - accionesQueCasan.length]; if (jugador) elegir(jugador); }
+    }
     else if (evento.key === "Escape") { evento.preventDefault(); setAbierto(false); }
   };
   const cuenta = (n: number) => n.toLocaleString(numberLocale());
@@ -197,17 +221,25 @@ export function BarraDelJugador({ jugadores, elegido, club, periodo, recientes, 
           <label className="barra-jugador-campo">
             <Search size={15} aria-hidden="true" />
             <input ref={entrada} type="search" value={texto} placeholder={t("Busca por nombre o club…")} role="combobox" aria-expanded="true" aria-controls={idLista}
-              aria-activedescendant={resultados[activa] ? `${idLista}-${resultados[activa].index}` : undefined}
+              aria-activedescendant={activa < accionesQueCasan.length ? `${idLista}-a-${accionesQueCasan[activa].id}`
+                : resultados[activa - accionesQueCasan.length] ? `${idLista}-${resultados[activa - accionesQueCasan.length].index}` : undefined}
               onChange={(evento) => { setTexto(evento.target.value); setActiva(0); }} onKeyDown={teclas} />
           </label>
           {!texto.trim() && recientes.length > 0 && <span className="barra-jugador-grupo">{t("Vistos hace poco")}</span>}
-          <ul id={idLista} role="listbox" aria-label={t("Jugadores")}>
-            {resultados.map((jugador, i) => <li key={jugador.index} id={`${idLista}-${jugador.index}`} role="option" aria-selected={i === activa}
-              className={i === activa ? "activa" : undefined} onPointerEnter={() => setActiva(i)} onClick={() => elegir(jugador)}>
-              <b>{jugador.player}</b><small>{jugador.team}</small>
+          <ul id={idLista} role="listbox" aria-label={t("Jugadores y acciones")}>
+            {accionesQueCasan.map((accion, i) => <li key={accion.id} id={`${idLista}-a-${accion.id}`} role="option" aria-selected={i === activa}
+              className={["barra-jugador-accion", i === activa ? "activa" : ""].filter(Boolean).join(" ")} onPointerEnter={() => setActiva(i)} onClick={() => hacer(accion)}>
+              <b>{accion.texto}</b><small>{t("Acción")}</small>
             </li>)}
+            {resultados.map((jugador, k) => {
+              const i = k + accionesQueCasan.length;
+              return <li key={jugador.index} id={`${idLista}-${jugador.index}`} role="option" aria-selected={i === activa}
+                className={i === activa ? "activa" : undefined} onPointerEnter={() => setActiva(i)} onClick={() => elegir(jugador)}>
+                <b>{jugador.player}</b><small>{jugador.team}</small>
+              </li>;
+            })}
           </ul>
-          {texto.trim() && !resultados.length && <p className="barra-jugador-vacio">{tf("Nadie con «{q}» en las bases cargadas.", { q: texto.trim() })}</p>}
+          {texto.trim() && !resultados.length && !accionesQueCasan.length && <p className="barra-jugador-vacio">{tf("Nadie con «{q}» en las bases cargadas.", { q: texto.trim() })}</p>}
           {!texto.trim() && !recientes.length && <p className="barra-jugador-vacio">{t("Escribe un nombre o un club.")}</p>}
         </> : <>
           {/* Liga → club → jugador, con la ruta arriba para volver un paso. */}
