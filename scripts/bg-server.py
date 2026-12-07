@@ -3983,12 +3983,16 @@ def _ficha_por_api(url: str):
     competicion_id = ((club or {}).get("baseDetails") or {}).get("primaryCompetitionId")
     competicion = _tmapi(f"/competition/{competicion_id}") if competicion_id else None
     nacional = _tmapi(f"/club/{seleccion['clubId']}") if seleccion and seleccion.get("clubId") else None
+    # La agencia ya no viene dentro del jugador, solo su id: el nombre está en /agency.
+    agencia_id = (jugador.get("attributes") or {}).get("consultantAgencyId")
+    agencia = _tmapi(f"/agency/{agencia_id}") if agencia_id else None
 
     return {
         "player": jugador,
         "club": club,
         "competition": competicion,
         "nationalTeam": nacional,
+        "agency": agencia,
         "shirtNumber": (actual or {}).get("shirtNumber"),
         "joined": (actual or {}).get("start") or (actual or {}).get("debut"),
     }

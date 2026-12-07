@@ -218,6 +218,8 @@ export type TmApiPayload = {
   club?: { name?: string; crestUrl?: string } | null;
   competition?: { name?: string; logoUrl?: string } | null;
   nationalTeam?: { name?: string } | null;
+  /** La agencia por separado: el jugador ya solo trae `consultantAgencyId`. */
+  agency?: { name?: string } | null;
   shirtNumber?: number | null;
   joined?: string | null;
 };
@@ -253,7 +255,7 @@ export function profileFromTmApi(api: TmApiPayload, sourceUrl: string): Transfer
     height: altura,
     position: atributos.position?.name ?? "",
     foot: enMayuscula(atributos.preferredFoot?.name ?? ""),
-    agent: atributos.consultantAgency?.name ?? "",
+    agent: atributos.consultantAgency?.name || api.agency?.name || "",
     nationalTeam: api.nationalTeam?.name ?? "",
     contract: atributos.contractUntil ?? "",
     joined: api.joined ?? "",

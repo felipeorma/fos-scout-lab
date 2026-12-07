@@ -53,6 +53,14 @@ test("la ficha se rellena con lo que trae la API", () => {
   assert.equal(perfil.sourceUrl, URL_FICHA);
 });
 
+test("la agencia llega aparte cuando el jugador solo trae su id", () => {
+  // Así responde hoy la API: `consultantAgencyId` en el jugador y el nombre en /agency/{id}.
+  const { consultantAgency, ...sinAgencia } = RESPUESTA.player.attributes;
+  const soloId = { ...RESPUESTA, player: { ...RESPUESTA.player, attributes: { ...sinAgencia, consultantAgencyId: 1207 } }, agency: { name: consultantAgency.name } };
+  assert.equal(profileFromTmApi(soloId, URL_FICHA).agent, "Relatives");
+  assert.equal(profileFromTmApi({ ...soloId, agency: null }, URL_FICHA).agent, "", "sin agencia se deja vacío");
+});
+
 test("la altura pasa de metros decimales al formato de la ficha", () => {
   assert.equal(profileFromTmApi(RESPUESTA, URL_FICHA).height, "1,70 m");
   const sinAltura = { ...RESPUESTA, player: { ...RESPUESTA.player, attributes: { ...RESPUESTA.player.attributes, height: 0 } } };
