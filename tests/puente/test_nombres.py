@@ -20,6 +20,13 @@ def test_un_nombre_mas_corto_en_sus_partidos_es_el_mismo():
     assert bg._mismo_jugador("José Pérez", "jose perez")
 
 
+def test_el_nombre_propio_sin_el_del_padre_es_el_mismo():
+    # Nombres malayos: sus partidos dicen "Wan Kuzain" y la temporada "Wan Kuzain Wan Kamal".
+    assert bg._mismo_jugador("Wan Kuzain Wan Kamal", "Wan Kuzain")
+    assert bg._mismo_jugador("Wan Kuzain", "Wan Kuzain Wan Kamal")
+    assert not bg._mismo_jugador("Wan", "Wan Kuzain Wan Kamal")  # una palabra no basta
+
+
 def test_no_casa_otro_jugador():
     assert not bg._mismo_jugador("Oliver Smith", "Oliver Kawo")
     assert not bg._mismo_jugador("Kawo", "Oliver Kawo")  # un apellido suelto no basta

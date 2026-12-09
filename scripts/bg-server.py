@@ -493,6 +493,12 @@ def _mismo_jugador(a, b) -> bool:
     ("Oliver Isak Ferial Kass Kawo" en la temporada, "Oliver Isak Kass Kawo"
     en sus partidos). Vale el nombre exacto, o uno contenido en el otro en el
     mismo orden, con el mismo primer nombre y el mismo apellido final.
+
+    También vale el principio del nombre, de dos palabras o más: con los
+    nombres malayos el corto es el nombre propio y el largo le suma el del
+    padre ("Wan Kuzain" en sus partidos, "Wan Kuzain Wan Kamal" en la
+    temporada). La forma solo lo busca entre los de su equipo y exige un
+    único jugador que case, así que dos con el mismo principio no se mezclan.
     """
     x, y = _sin_tildes(a or "").split(), _sin_tildes(b or "").split()
     if not x or not y:
@@ -500,6 +506,8 @@ def _mismo_jugador(a, b) -> bool:
     if x == y:
         return True
     corto, largo = (x, y) if len(x) <= len(y) else (y, x)
+    if len(corto) >= 2 and largo[:len(corto)] == corto:
+        return True
     if len(corto) < 2 or corto[0] != largo[0] or corto[-1] != largo[-1]:
         return False
     resto = iter(largo)
