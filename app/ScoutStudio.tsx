@@ -663,8 +663,8 @@ export default function ScoutStudio() {
   /** "2025 + 2026": con qué temporadas se mide, para la ficha ampliada y Similitud. */
   const textoDelPeriodoDelJugador = medirTodasLasTemporadas ? "" : textoDelPeriodo(temporadasDelPeriodo, periodoDelJugador);
   /** La pregunta de temporadas del jugador principal: la misma en ficha, comparación y ficha ampliada. */
-  const preguntaDePeriodo = (donde: string) => temporadaDeReferencia && !medirTodasLasTemporadas
-    ? <PeriodoDelJugador jugador={String(filaElegida?.Player ?? "")} temporadas={temporadasDelPeriodo} periodo={periodoDelJugador}
+  const preguntaDePeriodo = (donde: string, periodo: Periodo = periodoDelJugador) => temporadaDeReferencia && !medirTodasLasTemporadas
+    ? <PeriodoDelJugador jugador={String(filaElegida?.Player ?? "")} temporadas={temporadasDelPeriodo} periodo={periodo}
       respondido={periodoContestado} onCambiar={(periodo) => cambiarPeriodo(claveDelJugador, periodo)} donde={donde} deshabilitado={reportLoading} />
     : null;
   const indiceDelInforme = cruceDeTemporadas && indiceEnElCruce >= 0 ? indiceEnElCruce : selectedPlayer;
@@ -677,14 +677,41 @@ export default function ScoutStudio() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [temporadaDeReferencia, basesActivas, filasDelInforme, indiceDelInforme, lang]);
   /*
-   * La ficha ampliada mide al jugador con las MISMAS temporadas que la ficha
-   * y que Similitud: familias, Top 10 y parecidos salen de ese período, cada
-   * uno con la media de esas temporadas. Los mapas siguen siendo de los
-   * partidos de la temporada de referencia —son eventos de esos partidos—, y
-   * la hoja lo dice.
+   * La Ficha ampliada, mientras no se conteste la pregunta de temporadas de
+   * este jugador, se mide con la media de todas sus temporadas cargadas
+   * (ponderada por minutos), y sus mapas suman los partidos de todas: es la
+   * hoja para leer su perfil de dos o más temporadas. Contestada, manda la
+   * respuesta, igual que en la ficha y en Similitud.
    */
-  const filasDeLasPiezas = filasDelInforme;
-  const indiceDeLasPiezas = indiceDelInforme;
+  const ordenados = (anios: number[]) => [...anios].sort((a, b) => a - b);
+  const periodoDeLaAmpliada: Periodo = periodoValido
+    ?? (aniosConMetricas.length > 1 ? { modo: "media", anios: ordenados(aniosConMetricas) } : periodoDelJugador);
+  const aniosDeLaAmpliada = periodoDeLaAmpliada.modo === "media" ? ordenados(periodoDeLaAmpliada.anios) : ordenados(aniosDelInforme);
+  const ampliadaComoLaFicha = medirTodasLasTemporadas || aniosDeLaAmpliada.join(",") === ordenados(aniosDelInforme).join(",");
+  // Si sus temporadas son todas las cargadas, la base entera ya es esa media.
+  // El cruce se hace solo con la hoja abierta (o al imprimirla); mientras
+  // tanto, la base entera: son todas sus temporadas, así que su fila ya es la
+  // media, y solo el grupo con el que se compara se afina al terminar.
+  const claveDeLaAmpliada = !ampliadaComoLaFicha && paginaMontada(SNAPSHOT_PAGE) && basesActivas.some((dataset) => !aniosDeLaAmpliada.includes(dataset.season)) ? aniosDeLaAmpliada.join(",") : "";
+  const cruceDeLaAmpliada = useCruceDeAnios(basesActivas, claveDeLaAmpliada);
+  const filasDeLaAmpliada = ampliadaComoLaFicha ? null : (claveDeLaAmpliada && cruceDeLaAmpliada) || reportRows;
+  const indiceEnLaAmpliada = useMemo(() => {
+    if (!filasDeLaAmpliada || !filaElegida) return -1;
+    const nombre = String(filaElegida.Player ?? "");
+    const nacimiento = String(filaElegida["Birth date"] ?? "");
+    return filasDeLaAmpliada.findIndex((fila) => String(fila.Player ?? "") === nombre
+      && (!nacimiento || !fila["Birth date"] || String(fila["Birth date"]) === nacimiento));
+  }, [filasDeLaAmpliada, filaElegida]);
+  // Mientras se cruza la media, la ficha ampliada enseña lo de la ficha y lo dice así.
+  const conLaMediaDeLaAmpliada = Boolean(filasDeLaAmpliada) && indiceEnLaAmpliada >= 0;
+  const periodoDeLasPiezas = conLaMediaDeLaAmpliada ? periodoDeLaAmpliada : periodoDelJugador;
+  const filasDeLasPiezas = conLaMediaDeLaAmpliada && filasDeLaAmpliada ? filasDeLaAmpliada : filasDelInforme;
+  const indiceDeLasPiezas = conLaMediaDeLaAmpliada ? indiceEnLaAmpliada : indiceDelInforme;
+  const textoDelPeriodoDeLasPiezas = medirTodasLasTemporadas ? "" : textoDelPeriodo(temporadasDelPeriodo, periodoDeLasPiezas);
+  // Las temporadas cuyos partidos suman los mapas: las de la media, si la hay.
+  const temporadasDeLosMapas = periodoDeLasPiezas.modo === "media" && !medirTodasLasTemporadas
+    ? temporadasDeLaFila.filter((temporada) => periodoDeLasPiezas.anios.includes(temporada.anio)).map((temporada) => temporada.etiqueta)
+    : [];
   /** Un jugador de las filas de las piezas, en la base entera (para abrir su ficha). */
   const enLaBase = (indice: number) => {
     if (filasDeLasPiezas === reportRows) return indice;
@@ -3050,8 +3077,9 @@ export default function ScoutStudio() {
                   diálogo la pusiera tercera. Lo vigila
                   tests/orden-del-pdf.test.mjs. */}
               {espacio === "cavalry" && report && paginaMontada(SNAPSHOT_PAGE) && (
-                <SnapshotPage rows={filasDeLasPiezas} indice={indiceDeLasPiezas} informe={report} perfilTm={profile} minutosMin={minimumMinutes} claseHoja={claseHoja(SNAPSHOT_PAGE)} temporada={temporadaDeReferencia?.etiqueta} temporadasDelPeriodo={textoDelPeriodoDelJugador}
-                  periodo={!printRun ? <div className="periodo-host">{preguntaDePeriodo(t("la ficha ampliada"))}</div> : null}
+                <SnapshotPage rows={filasDeLasPiezas} indice={indiceDeLasPiezas} informe={report} perfilTm={profile} minutosMin={minimumMinutes} claseHoja={claseHoja(SNAPSHOT_PAGE)} temporada={temporadaDeReferencia?.etiqueta}
+                  temporadasDelPeriodo={textoDelPeriodoDeLasPiezas} temporadasDeLosMapas={temporadasDeLosMapas}
+                  periodo={!printRun ? <div className="periodo-host">{preguntaDePeriodo(t("la ficha ampliada"), periodoDeLasPiezas)}</div> : null}
                   clavesPorFila={ligasDeLasPiezas} ligasDeFila={ligasDeLasPiezas} feedOpta={feedOpta} avisoSkillcorner={avisoSc}
                   destinatario={reportRecipientName} logoDestinatario={reportRecipientLogoUrl} onAbrirJugador={(indice) => { const enBase = enLaBase(indice); if (enBase >= 0) selectPlayer(enBase); }} />
               )}

@@ -34,7 +34,9 @@ import {
   esPaseEnJuego,
   familiasCompuestas,
   fuenteStatsbomb,
+  fuentesStatsbomb,
   grupoDeRecepcion,
+  juntarEventos,
   mapaDeGanadas,
   ofensivasGanadas,
   rejilla,
@@ -66,8 +68,13 @@ export type ContextoFicha = {
   onAbrirJugador?: (indice: number) => void;
   /** La temporada que se mira en la ficha ("2026", "2025/2026"); sin ella, la más reciente del jugador. */
   temporada?: string;
-  /** Con qué temporadas se mide ("2025 + 2026"); los mapas siguen siendo de `temporada`. */
+  /** Con qué temporadas se mide ("2025 + 2026"). */
   temporadasDelPeriodo?: string;
+  /**
+   * Las temporadas de los mapas ("2025", "2026"). Con dos o más, se piden los
+   * partidos de cada una y se dibujan juntos; sin ellas, los de `temporada`.
+   */
+  temporadasDeLosMapas?: string[];
   /** Las claves "liga año" de cada fila cuando se mide contra su liga; sin ellas, contra todas. */
   clavesPorFila?: string[][] | null;
   /** Los Opta Power Rankings, para decir el nivel de su liga junto al grupo. */
@@ -149,11 +156,22 @@ function deCache<T>(tabla: WeakMap<DataRow[], Map<string, T>>, rows: DataRow[], 
   return porClave.get(clave)!;
 }
 
-function pedirEventos(clave: string) {
+/** Entre las temporadas de una misma clave (liga|temporada|club|jugador de cada una). */
+const ENTRE_TEMPORADAS = "‖";
+
+function pedirEventos(clave: string): Promise<EventosJugador> {
   let promesa = enCamino.get(clave);
   if (!promesa) {
-    const [liga, temporada, club, nombre] = clave.split("|");
-    promesa = fetchEventosJugador(liga, temporada, club, nombre)
+    const partes = clave.split(ENTRE_TEMPORADAS);
+    promesa = (partes.length > 1
+      // Varias temporadas: cada una se pide (y se recuerda) por su lado y se
+      // juntan las que lleguen; si no llega ninguna, el error de la primera.
+      ? Promise.allSettled(partes.map(pedirEventos)).then((resultados) => {
+        const llegadas = resultados.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+        if (!llegadas.length) throw (resultados[0] as PromiseRejectedResult).reason;
+        return juntarEventos(llegadas);
+      })
+      : (() => { const [liga, temporada, club, nombre] = clave.split("|"); return fetchEventosJugador(liga, temporada, club, nombre); })())
       .then((respuesta) => { memoria.set(clave, respuesta); return respuesta; })
       .finally(() => enCamino.delete(clave));
     enCamino.set(clave, promesa);
@@ -231,9 +249,16 @@ export function useDatosFicha(contexto: ContextoFicha, conEventos: boolean, conR
   const jugador = String(fila?.Player ?? informe.player);
   const fuente = fuenteStatsbomb(fila?.["Data sources"], contexto.temporada);
   // El club de ESA temporada y liga, no el actual: es con el que jugó esos partidos.
-  const temporadaDeLaFuente = fuente ? temporadasDeFila(fila).find((temporada) => temporada.etiqueta === fuente.temporada) : undefined;
-  const equipo = (fuente && temporadaDeLaFuente?.equipoPorLiga[fuente.liga]) || String(fila?.Team ?? informe.team);
-  const clave = fuente ? `${fuente.liga}|${fuente.temporada}|${equipo}|${jugador}` : "";
+  const susTemporadas = temporadasDeFila(fila);
+  const clubDe = (de: { liga: string; temporada: string }) => susTemporadas.find((temporada) => temporada.etiqueta === de.temporada)?.equipoPorLiga[de.liga];
+  const equipo = (fuente && clubDe(fuente)) || String(fila?.Team ?? informe.team);
+  // Con la media de varias temporadas, los mapas suman los partidos de todas
+  // las que tienen StatsBomb; si no, los de la temporada que se mira.
+  const fuentesDeLosMapas = (contexto.temporadasDeLosMapas?.length ?? 0) > 1
+    ? fuentesStatsbomb(fila?.["Data sources"], contexto.temporadasDeLosMapas ?? [])
+    : [];
+  const deLosMapas = fuentesDeLosMapas.length > 1 ? fuentesDeLosMapas : fuente ? [fuente] : [];
+  const clave = deLosMapas.map((de) => `${de.liga}|${de.temporada}|${clubDe(de) || equipo}|${jugador}`).join(ENTRE_TEMPORADAS);
   const { eventos, estado } = useEventos(clave, conEventos, equipo);
   const { roles: rolesLiga, estado: estadoRoles } = useRoles(fuente?.liga ?? "", fuente?.temporada ?? "", conRoles);
 
@@ -323,6 +348,8 @@ export function useDatosFicha(contexto: ContextoFicha, conEventos: boolean, conR
     jugador,
     equipo,
     fuente,
+    /** Las temporadas de los partidos de los mapas, de la más vieja a la más reciente. */
+    temporadasDeLosMapas: deLosMapas.map((de) => de.temporada),
     eventos,
     estado,
     sinEventos: !eventos || !eventos.partidos,

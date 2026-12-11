@@ -623,7 +623,8 @@ export function carriles(
  * le encontraba ningún partido —Sean Young: CPL 2025 con Pacific, USL 2026
  * con Loudoun; se pedía "CPL 2025 · Loudoun United"— y los mapas salían vacíos.
  */
-export function fuenteStatsbomb(fuentes: unknown, temporadaPedida?: string): { liga: string; temporada: string } | null {
+/** Las competiciones de StatsBomb de una fila ("StatsBomb · Liga 2026, …"), en su orden. */
+function competicionesStatsbomb(fuentes: unknown): Array<{ liga: string; temporada: string }> {
   const todas: Array<{ liga: string; temporada: string }> = [];
   for (const parte of String(fuentes ?? "").split(",")) {
     const limpia = parte.trim();
@@ -633,6 +634,43 @@ export function fuenteStatsbomb(fuentes: unknown, temporadaPedida?: string): { l
     if (corte < 0) continue;
     todas.push({ liga: resto.slice(0, corte), temporada: resto.slice(corte + 1) });
   }
+  return todas;
+}
+
+/**
+ * Las de varias temporadas, de la más vieja a la más reciente: los mapas de
+ * la Ficha ampliada cuando se mide con la media de dos o más. Solo las que
+ * están; una temporada sin StatsBomb (un Excel de Wyscout) no aporta mapas.
+ */
+export function fuentesStatsbomb(fuentes: unknown, temporadas: string[]): Array<{ liga: string; temporada: string }> {
+  const todas = competicionesStatsbomb(fuentes);
+  const inicio = (temporada: string) => Number(temporada.match(/\d{4}/)?.[0] ?? 0);
+  return [...new Set(temporadas)].sort((a, b) => inicio(a) - inicio(b))
+    .flatMap((temporada) => todas.filter((fuente) => fuente.temporada === temporada));
+}
+
+/**
+ * Los eventos de varias temporadas, juntos: partidos y minutos por puesto se
+ * suman, los eventos se encadenan y el dorsal es el de la última. Van en
+ * orden, de la más vieja a la más reciente.
+ */
+export function juntarEventos(lista: EventosJugador[]): EventosJugador {
+  const suma: Record<string, number> = {};
+  for (const parte of lista) for (const [puesto, minutos] of Object.entries(parte.posiciones ?? {})) suma[puesto] = (suma[puesto] ?? 0) + minutos;
+  // De más a menos minutos, como llega cada temporada: el reparto se lee en ese orden.
+  const posiciones = Object.fromEntries(Object.entries(suma).sort((a, b) => b[1] - a[1]));
+  return {
+    jugador: lista.find((parte) => parte.jugador)?.jugador ?? "",
+    partidos: lista.reduce((suma, parte) => suma + (parte.partidos || 0), 0),
+    partidosEquipo: lista.reduce((suma, parte) => suma + (parte.partidosEquipo || 0), 0),
+    dorsal: [...lista].reverse().find((parte) => parte.dorsal != null)?.dorsal ?? null,
+    posiciones,
+    eventos: lista.flatMap((parte) => parte.eventos ?? []),
+  };
+}
+
+export function fuenteStatsbomb(fuentes: unknown, temporadaPedida?: string): { liga: string; temporada: string } | null {
+  const todas = competicionesStatsbomb(fuentes);
   if (!todas.length) return null;
   const pedida = temporadaPedida ? todas.find((fuente) => fuente.temporada === temporadaPedida) : undefined;
   if (pedida) return pedida;
