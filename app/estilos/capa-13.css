@@ -818,3 +818,17 @@ body[data-retrato="carta"] .duel-header-photo::after { display: none; }
    después se pintaban sobre el jugador: el rojo dentro de la cara y la
    rejilla sobre la camiseta. Así el neón queda solo en su borde. */
 body[data-retrato="neon"] :is(.jordhy-report .dossier-player-image, .snap-retrato .snap-retrato-foto, .duel-header-photo .comparison-player-image) { position: relative; z-index: 2; }
+
+/* Neón en Similitud con hoja oscura: las reglas del tema oscuro
+   (.similarity-report-theme[data-oscuro] …) pesaban más que las del Neón y
+   dejaban el fondo gris, el velo oscuro de abajo, el contorno blanco de
+   sticker en la foto y el dorsal plano. Con la clase de la hoja delante,
+   ganan las del Neón. */
+body[data-retrato="neon"] .similarity-report-theme .duel-header-photo { background: linear-gradient(180deg, #0b0c12, #05060a); }
+body[data-retrato="neon"] .similarity-report-theme .duel-header-photo::after { inset: 0; height: auto; z-index: 1; background: radial-gradient(58% 46% at 50% 36%, color-mix(in srgb, var(--rt-a) 40%, transparent), transparent 72%); }
+body[data-retrato="neon"] .similarity-report-theme .duel-header-photo .comparison-player-image { filter: drop-shadow(0 0 1px var(--rt-a)) drop-shadow(0 0 calc(10px * var(--rt-k)) color-mix(in srgb, var(--rt-a) 70%, transparent)) drop-shadow(0 calc(8px * var(--rt-k)) calc(16px * var(--rt-k)) rgba(0,0,0,.5)); }
+body[data-retrato="neon"] .similarity-report-theme .duel-header-photo .duel-header-number { top: calc(22px * var(--rt-k)); right: calc(22px * var(--rt-k)); z-index: 4; color: transparent; -webkit-text-stroke: .9px var(--rt-a); font-size: calc(54px * var(--rt-k)); line-height: 1; text-shadow: 0 0 calc(14px * var(--rt-k)) color-mix(in srgb, var(--rt-a) 85%, transparent); filter: none; }
+/* El dorsal de Similitud con el brillo como sombra de texto salía con un
+   recuadro gris detrás (Chrome lo pinta así con relleno transparente y
+   contorno); como filtro, el brillo sigue la forma de las cifras. */
+body[data-retrato="neon"] .similarity-report-theme .duel-header-photo .duel-header-number { text-shadow: none; filter: drop-shadow(0 0 calc(8px * var(--rt-k)) color-mix(in srgb, var(--rt-a) 80%, transparent)); }
