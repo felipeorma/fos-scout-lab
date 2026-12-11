@@ -832,3 +832,24 @@ body[data-retrato="neon"] .similarity-report-theme .duel-header-photo .duel-head
    recuadro gris detrás (Chrome lo pinta así con relleno transparente y
    contorno); como filtro, el brillo sigue la forma de las cifras. */
 body[data-retrato="neon"] .similarity-report-theme .duel-header-photo .duel-header-number { text-shadow: none; filter: drop-shadow(0 0 calc(8px * var(--rt-k)) color-mix(in srgb, var(--rt-a) 80%, transparent)); }
+
+/* Neón: el dorsal relleno, con el degradado del radar (de oscuro abajo a
+   claro arriba, en el color del jugador) y su brillo alrededor. Solo con el
+   contorno fino no se leía. El brillo es filtro, no sombra de texto: así
+   sigue la forma de las cifras y no deja un recuadro detrás. */
+body[data-retrato="neon"] :is(.jordhy-report .shirt-number, .snap-retrato .snap-retrato-dorsal, .similarity-report-theme .duel-header-photo .duel-header-number, .duel-header-photo .duel-header-number) {
+  color: transparent; -webkit-text-stroke: 0; text-shadow: none; font-weight: 900;
+  /* El relleno solo se pinta dentro de su caja: sin espaciado negativo y con margen, la cifra no se corta. */
+  letter-spacing: 0; padding: 0 .08em;
+  background: linear-gradient(0deg, color-mix(in srgb, var(--rt-a) 50%, #000) 0%, var(--rt-a) 55%, color-mix(in srgb, var(--rt-a) 45%, #fff) 100%);
+  -webkit-background-clip: text; background-clip: text;
+  filter: drop-shadow(0 0 calc(10px * var(--rt-k)) color-mix(in srgb, var(--rt-a) 65%, transparent));
+}
+/* En el PDF de la app (la hoja escalada para que quepa) Chrome pierde el
+   relleno recortado al texto y el dorsal desaparecía: impreso va en el color
+   sólido del jugador, con el mismo brillo. */
+@media print {
+  body[data-retrato="neon"] :is(.jordhy-report .shirt-number, .snap-retrato .snap-retrato-dorsal, .similarity-report-theme .duel-header-photo .duel-header-number, .duel-header-photo .duel-header-number) {
+    color: var(--rt-a); background: none; -webkit-background-clip: border-box; background-clip: border-box;
+  }
+}
