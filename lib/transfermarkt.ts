@@ -124,7 +124,7 @@ export function parseTransfermarktProfile(html: string, sourceUrl: string): Tran
   const joined = text(capture(clubBox, /(?:Joined|Fichado):?\s*<span[^>]*data-header__content[^>]*>([\s\S]*?)<\/span>/i));
   const contract = text(capture(clubBox, /(?:Contract expires|Contrato hasta):?\s*<span[^>]*data-header__content[^>]*>([\s\S]*?)<\/span>/i));
 
-  return {
+  return sinClubFicticio({
     ...EMPTY_PROFILE,
     sourceUrl,
     name,
@@ -148,7 +148,7 @@ export function parseTransfermarktProfile(html: string, sourceUrl: string): Tran
     contract: contract || infoTableValue(html, ["Contract expires:", "Contrato hasta:"]),
     joined,
     lastUpdate,
-  };
+  });
 }
 
 // Claves de almacenamiento por jugador. El nombre solo no basta: Wyscout
@@ -179,7 +179,30 @@ export function profileStorageKey(player: string, team = "") {
 
 /** El perfil guardado: el JSON de localStorage con sus imágenes de IndexedDB (ver lib/almacen). */
 export function readStoredJson<T>(newKey: string, legacyKey: string): T | null {
-  return leerConImagenes<T>(newKey, legacyKey);
+  const leido = leerConImagenes<T>(newKey, legacyKey);
+  // Los perfiles guardados antes de filtrar los clubes que no son club, también limpios.
+  return leido && typeof leido === "object" ? sinClubFicticio(leido as T & { club?: string; clubLogo?: string }) : leido;
+}
+
+/**
+ * Los «clubes» de Transfermarkt que no son un club: Sin club (515), Retirado
+ * (123), Desconocido (75) y Pausa (2113). Su escudo es un dibujo —una señal
+ * de prohibido, unas botas colgadas, una interrogación— y no dice dónde jugó.
+ */
+const CLUBES_QUE_NO_SON_CLUB = new Set(["515", "123", "75", "2113"]);
+
+/** El número de club de un escudo de Transfermarkt (…/wappen/big/515.png?lm=…), o "". */
+export function idDelEscudo(url: string) {
+  return /\/wappen\/[^/]+\/(\d+)\.(?:png|jpe?g|svg|webp)/i.exec(url)?.[1] ?? "";
+}
+
+/**
+ * Sin club ni escudo si Transfermarkt le pone uno de esos: la ficha usa
+ * entonces el club de los datos (el escudo de API-Football o sus iniciales).
+ * Pasa, por ejemplo, con quien acaba contrato y Transfermarkt ya da por libre.
+ */
+export function sinClubFicticio<T extends { club?: string; clubLogo?: string }>(perfil: T): T {
+  return CLUBES_QUE_NO_SON_CLUB.has(idDelEscudo(perfil.clubLogo ?? "")) ? { ...perfil, club: "", clubLogo: "" } : perfil;
 }
 
 
@@ -235,7 +258,7 @@ export function profileFromTmApi(api: TmApiPayload, sourceUrl: string): Transfer
     : "";
   const enMayuscula = (texto: string) => (texto ? texto[0].toLocaleUpperCase("es") + texto.slice(1) : "");
 
-  return {
+  return sinClubFicticio({
     ...EMPTY_PROFILE,
     sourceUrl,
     name: jugador.name ?? "",
@@ -260,5 +283,5 @@ export function profileFromTmApi(api: TmApiPayload, sourceUrl: string): Transfer
     contract: atributos.contractUntil ?? "",
     joined: api.joined ?? "",
     lastUpdate: valor?.determined ?? "",
-  };
+  });
 }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { profileFromTmApi } from "../lib/transfermarkt.ts";
+import { idDelEscudo, profileFromTmApi, sinClubFicticio } from "../lib/transfermarkt.ts";
 
 /**
  * La ficha reconstruida desde la API de Transfermarkt.
@@ -92,4 +92,20 @@ test("una respuesta vacía no rompe la ficha", () => {
   assert.equal(perfil.height, "");
   assert.equal(perfil.marketValue, "");
   assert.equal(perfil.sourceUrl, URL_FICHA);
+});
+
+test("«Sin club», «Retirado», «Desconocido» y «Pausa» no son un club: ni nombre ni escudo", () => {
+  // Su escudo es una señal de prohibido o unas botas colgadas; la ficha usa el club de los datos.
+  const sinClub = { ...RESPUESTA, club: { name: "Without Club", crestUrl: "https://img.a.transfermarkt.technology/wappen/big/515.png?lm=1789459197" } };
+  const perfil = profileFromTmApi(sinClub, URL_FICHA);
+  assert.equal(perfil.club, "");
+  assert.equal(perfil.clubLogo, "");
+  for (const id of ["515", "123", "75", "2113"]) {
+    assert.equal(sinClubFicticio({ club: "x", clubLogo: `https://tmssl.akamaized.net/images/wappen/big/${id}.png` }).clubLogo, "", id);
+  }
+  // Un club de verdad se queda como estaba.
+  const miami = { club: "Inter Miami CF", clubLogo: "https://tmssl.akamaized.net/images/wappen/big/69261.png" };
+  assert.deepEqual(sinClubFicticio(miami), miami);
+  assert.equal(idDelEscudo("https://tmssl.akamaized.net/images/wappen/big/69261.png"), "69261");
+  assert.equal(idDelEscudo("https://media.api-sports.io/football/teams/1614.png"), "");
 });

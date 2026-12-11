@@ -812,3 +812,9 @@ body[data-retrato="carta"] .duel-header-photo::after { display: none; }
 
 /* Cabecera: un dato que falta se ve como hueco, no como dato. */
 .jordhy-report .dossier-meta-grid > div.vacio > b { color: color-mix(in srgb, var(--report-muted) 70%, transparent); font-weight: 500; }
+
+/* Neón: la foto va encima del halo y de la rejilla, que son fondo. En las
+   hojas oscuras la foto tenía z-index 1, el mismo que esas capas, y como van
+   después se pintaban sobre el jugador: el rojo dentro de la cara y la
+   rejilla sobre la camiseta. Así el neón queda solo en su borde. */
+body[data-retrato="neon"] :is(.jordhy-report .dossier-player-image, .snap-retrato .snap-retrato-foto, .duel-header-photo .comparison-player-image) { position: relative; z-index: 2; }
